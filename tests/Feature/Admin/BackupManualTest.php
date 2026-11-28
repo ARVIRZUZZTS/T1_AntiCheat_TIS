@@ -81,7 +81,7 @@ class BackupManualTest extends TestCase
         $this->assertSame('admin970', $lista[0]['autor']);
     }
 
-    public function test_el_respaldo_automatico_ya_no_esta_programado(): void
+    public function test_el_respaldo_automatico_mensual_convive_con_el_manual(): void
     {
         /** @var Schedule $schedule */
         $schedule = app(Schedule::class);
@@ -93,6 +93,8 @@ class BackupManualTest extends TestCase
 
         $programado = collect($comandos)->contains(fn (string $c): bool => str_contains($c, 'db:respaldar-automatico'));
 
-        $this->assertFalse($programado, 'El respaldo automático debería estar desactivado.');
+        // El respaldo automático mensual está programado y además existe el
+        // botón manual del administrador (probado arriba): los dos conviven.
+        $this->assertTrue($programado, 'El respaldo automático mensual debería estar programado.');
     }
 }

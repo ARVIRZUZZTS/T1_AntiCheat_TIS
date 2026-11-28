@@ -159,26 +159,15 @@ class RespaldoAutomaticoTest extends TestCase
         $this->assertFileExists($rutas[3]);
     }
 
-    public function test_el_respaldo_automatico_quedo_desactivado(): void
+    public function test_el_respaldo_automatico_es_mensual(): void
     {
-        // La lógica de elegibilidad quincenal (PlanificacionRespaldo) sigue
-        // existiendo y siendo válida por si se reactivara...
-        $planificacion = new PlanificacionRespaldo;
+        // El respaldo automático corre una vez al mes (día 1 a las 08:20), y
+        // convive con el botón manual del administrador (ver routes/console.php).
+        $evento = $this->eventoRespaldo();
 
-        $elegible = fn (string $fecha): bool => $planificacion->esElegible(
-            CarbonImmutable::parse($fecha.' 08:20', PlanificacionRespaldo::ZONA)
-        );
-
-        $this->assertTrue($elegible('2026-11-24'));
-        $this->assertFalse($elegible('2026-12-01'));
-        $this->assertTrue($elegible('2026-12-08'));
-
-        // ...pero el respaldo YA NO está programado: ahora es manual, lo ejecuta
-        // el administrador desde su panel (ver routes/console.php).
-        $this->assertNull(
-            $this->eventoRespaldo(),
-            'El respaldo automático debe estar desactivado (ahora es manual).',
-        );
+        $this->assertNotNull($evento, 'El respaldo automático mensual debe estar programado.');
+        $this->assertSame('20 8 1 * *', $evento->expression);
+        $this->assertSame(PlanificacionRespaldo::ZONA, $evento->timezone);
     }
 
     public function test_el_aviso_va_solo_a_docentes_con_fecha_exacta_y_sin_acciones(): void
