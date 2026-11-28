@@ -246,11 +246,10 @@
             ['label' => 'Ver examenes', 'route' => 'auxiliar.examenes'],
         ]],
         $monitorAuxiliar !== [] ? ['label' => 'Monitor en vivo', 'children' => $monitorAuxiliar] : null,
-        // Coordinador: un auxiliar con permiso de crear (Crear y Eliminar) y/o
+        // Coordinador: un auxiliar con permiso de crear (Crear) y/o
         // de asignar (Asignar) auxiliares.
         $usuario && ($usuario->puede_crear_auxiliares || $usuario->puede_asignar_auxiliares) ? ['label' => 'Auxiliares', 'children' => array_values(array_filter([
             $usuario->puede_crear_auxiliares ? ['label' => 'Crear auxiliar', 'route' => 'auxiliares.crear'] : null,
-            $usuario->puede_crear_auxiliares ? ['label' => 'Eliminar auxiliar', 'route' => 'auxiliares.eliminar'] : null,
             $usuario->puede_asignar_auxiliares ? ['label' => 'Asignar auxiliar', 'route' => 'auxiliares.asignar'] : null,
         ]))] : null,
     ]));

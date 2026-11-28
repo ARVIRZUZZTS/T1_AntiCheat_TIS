@@ -19,6 +19,8 @@
  * - 2026-11-28  [Valery D. Ortuno P]  test: solo se elimina al auxiliar sin nada
  *   asociado (cursos activos o anteriores, examenes); el aviso sale en su fila.
  *   Se quitan los tests de los filtros de estado y materia.
+ * - 2026-11-28  [Valery D. Ortuno P]  test: el auxiliar coordinador ya no
+ *   elimina auxiliares (ni los que creo) ni entra a Eliminar auxiliar.
  */
 
 namespace Tests\Feature\Auxiliares;
@@ -34,6 +36,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -134,7 +137,7 @@ class EliminarAuxiliarTest extends TestCase
         try {
             app(EliminarAuxiliarService::class)->ejecutar(Usuario::findOrFail(self::DOCENTE), Usuario::findOrFail(self::AUX_A));
             $this->fail('Se elimino un auxiliar con cursos activos.');
-        } catch (\Illuminate\Validation\ValidationException $error) {
+        } catch (ValidationException $error) {
             $this->assertSame([EliminarAuxiliarService::MENSAJE_CURSOS_ACTIVOS], $error->errors()['auxiliar']);
         }
         $this->assertSame('habilitada', Usuario::findOrFail(self::AUX_A)->estado_cuenta);
@@ -164,19 +167,14 @@ class EliminarAuxiliarTest extends TestCase
         }
     }
 
-    public function test_el_coordinador_solo_elimina_a_los_que_creo(): void
+    public function test_el_coordinador_no_elimina_ni_a_los_que_creo(): void
     {
         $coord = Usuario::findOrFail(self::COORD);
 
-        // Puede con el que él creó (AUX_B), no con el del docente (AUX_A) ni el ajeno.
-        $this->assertTrue(Gate::forUser($coord)->allows('eliminar', Usuario::findOrFail(self::AUX_B)));
+        // Eliminar auxiliar es solo del docente: ni el que él creó (AUX_B).
+        $this->assertFalse(Gate::forUser($coord)->allows('eliminar', Usuario::findOrFail(self::AUX_B)));
         $this->assertFalse(Gate::forUser($coord)->allows('eliminar', Usuario::findOrFail(self::AUX_A)));
         $this->assertFalse(Gate::forUser($coord)->allows('eliminar', Usuario::findOrFail(self::AUX_C)));
-
-        // Su lista solo muestra a AUX_B.
-        $ids = Livewire::actingAs($coord)->test(EliminarAuxiliar::class)
-            ->instance()->filtradas()->pluck('id')->all();
-        $this->assertSame([self::AUX_B], $ids);
     }
 
     public function test_el_docente_elimina_a_sus_auxiliares_pero_no_a_los_ajenos(): void
@@ -206,10 +204,10 @@ class EliminarAuxiliarTest extends TestCase
             ->get(route('auxiliares.eliminar'))
             ->assertOk();
 
-        // El coordinador también.
+        // El coordinador no: solo crea y asigna.
         $this->actingAs(Usuario::findOrFail(self::COORD))
             ->get(route('auxiliares.eliminar'))
-            ->assertOk();
+            ->assertForbidden();
     }
 
     public function test_un_auxiliar_eliminado_no_puede_iniciar_sesion(): void

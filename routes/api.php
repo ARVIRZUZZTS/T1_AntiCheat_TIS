@@ -41,6 +41,9 @@
  * - 2026-11-28  [Valery D. Ortuno P]  refactor: se quita POST
  *   /invitaciones/{invitacion}/cancelar: una invitación enviada ya no se
  *   cancela, la responde el invitado (HU 131).
+ * - 2026-11-28  [Valery D. Ortuno P]  feat: GET /mis-examenes y
+ *   /mis-examenes/{examen}/detalle, el listado y el detalle de Ver examenes
+ *   del auxiliar (mismo formato que los del docente).
  */
 
 use App\Http\Controllers\Api\AmbienteController;
@@ -63,6 +66,7 @@ use App\Http\Controllers\Api\NotificacionController;
 use App\Http\Controllers\Api\RegistroController;
 use App\Http\Controllers\Api\ReporteHorarioIngresoController;
 use App\Http\Controllers\Api\ResolverIncidenciaController;
+use App\Http\Controllers\ExamenesAuxiliarController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->group(function (): void {
@@ -107,6 +111,14 @@ Route::middleware(['web', 'auth:web'])->group(function (): void {
     Route::patch('/notificaciones/{idNotificacion}/ocultar', [NotificacionController::class, 'ocultar'])
         ->whereNumber('idNotificacion')
         ->name('api.notificaciones.ocultar');
+
+    // Ver examenes del auxiliar: solo sus examenes asignados (el controlador
+    // exige el rol auxiliar).
+    Route::get('/mis-examenes', [ExamenesAuxiliarController::class, 'listar'])
+        ->name('api.auxiliar.examenes');
+    Route::get('/mis-examenes/{examen}/detalle', [ExamenesAuxiliarController::class, 'detalle'])
+        ->whereNumber('examen')
+        ->name('api.auxiliar.examenes.detalle');
 
     Route::get('/examenes', [ExamenDocenteController::class, 'index'])
         ->middleware('docente')

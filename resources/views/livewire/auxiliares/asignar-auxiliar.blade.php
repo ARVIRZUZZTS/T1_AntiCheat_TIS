@@ -35,6 +35,8 @@
       (solo el docente) los permisos "Puede crear auxiliares" y "Puede asignar
       auxiliares". Sale "Quitar" de las asignaciones y su modal: eso se hace
       en "Desvincular auxiliar".
+    - 2026-11-28  [Valery D. Ortuno P]  fix: la linea de permisos de coordinador
+      de cada auxiliar solo la ve el docente.
 
     @see  App\Livewire\Auxiliares\AsignarAuxiliar
 --}}
@@ -228,7 +230,8 @@
                         <div class="min-w-0">
                             <p class="text-lg font-semibold text-heading wrap-break-word">{{ $auxiliar['nombre'] }}</p>
                             <p class="text-xs text-body wrap-break-word">Usuario: {{ $auxiliar['usuario'] }}</p>
-                            @if ($auxiliar['puedeCrear'] || $auxiliar['puedeAsignar'])
+                            {{-- Los permisos de coordinador solo los ve (y da) el docente. --}}
+                            @if ($this->esDocente && ($auxiliar['puedeCrear'] || $auxiliar['puedeAsignar']))
                                 <p class="mt-1 text-xs font-medium text-fg-brand">
                                     {{ implode(' · ', array_filter([$auxiliar['puedeCrear'] ? 'Puede crear auxiliares' : null, $auxiliar['puedeAsignar'] ? 'Puede asignar auxiliares' : null])) }}
                                 </p>

@@ -16,6 +16,8 @@
  * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (permiso de coordinador).
  * - 2026-11-28  [Valery D. Ortuno P]  feat: parametro `crear` / `asignar` para
  *   exigir uno de los dos permisos de coordinador.
+ * - 2026-11-28  [Valery D. Ortuno P]  docs: `crear` ya solo cubre Crear
+ *   auxiliar (Eliminar auxiliar pasa a ser solo de docentes).
  *
  * @see  App\Models\Usuario::puedeGestionarAuxiliares()
  */
@@ -29,7 +31,7 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsurePuedeGestionarAuxiliares
 {
     /**
-     * @param  string|null  $permiso  'crear' (Crear y Eliminar auxiliar),
+     * @param  string|null  $permiso  'crear' (Crear auxiliar),
      *                                'asignar' (Asignar auxiliar) o null
      *                                (cualquiera de los dos).
      */
