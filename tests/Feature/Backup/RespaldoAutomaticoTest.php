@@ -36,10 +36,10 @@
 
 namespace Tests\Feature\Backup;
 
+use App\Models\Usuario;
 use App\Services\Backup\PlanificacionRespaldo;
 use App\Services\Backup\RespaldarBaseDatosService;
 use App\Services\Notificacion\NotificacionService;
-use App\Models\Usuario;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
@@ -159,23 +159,26 @@ class RespaldoAutomaticoTest extends TestCase
         $this->assertFileExists($rutas[3]);
     }
 
-    public function test_la_programacion_es_quincenal_los_martes_a_las_0820(): void
+    public function test_el_respaldo_automatico_quedo_desactivado(): void
     {
+        // La lógica de elegibilidad quincenal (PlanificacionRespaldo) sigue
+        // existiendo y siendo válida por si se reactivara...
         $planificacion = new PlanificacionRespaldo;
 
         $elegible = fn (string $fecha): bool => $planificacion->esElegible(
             CarbonImmutable::parse($fecha.' 08:20', PlanificacionRespaldo::ZONA)
         );
 
-        $this->assertTrue($elegible('2026-11-24'), 'Debe correr el martes 24/11/2026.');
-        $this->assertFalse($elegible('2026-12-01'), 'NO debe correr el martes 01/12/2026.');
-        $this->assertTrue($elegible('2026-12-08'), 'Debe correr de nuevo el martes 08/12/2026.');
+        $this->assertTrue($elegible('2026-11-24'));
+        $this->assertFalse($elegible('2026-12-01'));
+        $this->assertTrue($elegible('2026-12-08'));
 
-        $evento = $this->eventoRespaldo();
-
-        $this->assertNotNull($evento, 'El respaldo debe estar programado en el Scheduler.');
-        $this->assertSame('20 8 * * 2', $evento->expression);
-        $this->assertSame(PlanificacionRespaldo::ZONA, $evento->timezone);
+        // ...pero el respaldo YA NO está programado: ahora es manual, lo ejecuta
+        // el administrador desde su panel (ver routes/console.php).
+        $this->assertNull(
+            $this->eventoRespaldo(),
+            'El respaldo automático debe estar desactivado (ahora es manual).',
+        );
     }
 
     public function test_el_aviso_va_solo_a_docentes_con_fecha_exacta_y_sin_acciones(): void
