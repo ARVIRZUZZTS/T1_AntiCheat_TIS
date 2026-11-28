@@ -515,7 +515,7 @@ class MonitorEnVivo extends Component
             return [
                 'id' => $examen->id_examen,
                 'materias' => $examen->cursos->pluck('nombre_curso')->implode(', '),
-                'tipo' => $examen->tipoExamen?->nombre_tipo_examen ?? 'Sin tipo',
+                'tipo' => trim((string) ($examen->nombre_examen ?? '')) ?: ($examen->tipoExamen->nombre_tipo_examen ?? 'Sin tipo'),
                 'fecha' => $examen->fecha,
                 'hora_inicio' => substr((string) $examen->hora_inicio, 0, 5),
                 'hora_fin' => $examen->hora_fin ? substr((string) $examen->hora_fin, 0, 5) : null,

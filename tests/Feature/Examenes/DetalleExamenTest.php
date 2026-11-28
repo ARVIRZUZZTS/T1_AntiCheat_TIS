@@ -26,6 +26,8 @@
  *   examen inexistente (404) y permiso revisado por el servicio.
  * - 2026-11-23  [Valery D. Ortuno P]  test: las reglas y materiales son los del
  *   examen para todos sus docentes, no los de la configuracion de cada uno.
+ * - 2026-11-28  [Valery D. Ortuno P]  test: el auxiliar asignado al examen (por
+ *   su curso activo) ve el detalle desde su Ver examenes; sin asignacion, no.
  *
  * @see App\Http\Controllers\Api\ExamenDetalleController
  * @see App\Services\Examen\ObtenerDetalleExamenService
@@ -152,6 +154,21 @@ class DetalleExamenTest extends TestCase
         $this->actingAs(Usuario::findOrFail(self::AUXILIAR))
             ->getJson(route('api.examenes.detalle', ['examen' => self::EXAMEN]))
             ->assertForbidden();
+    }
+
+    public function test_el_auxiliar_asignado_ve_el_detalle_desde_su_ver_examenes(): void
+    {
+        // Sin asignacion no lo ve.
+        $this->actingAs(Usuario::findOrFail(self::AUXILIAR))
+            ->getJson(route('api.auxiliar.examenes.detalle', ['examen' => self::EXAMEN]))
+            ->assertForbidden();
+
+        // Asignado a un curso activo del examen, si.
+        DB::table('auxiliar_curso')->insert(['id_auxiliar' => self::AUXILIAR, 'id_curso' => 11, 'estado' => 'Activo']);
+        $this->actingAs(Usuario::findOrFail(self::AUXILIAR))
+            ->getJson(route('api.auxiliar.examenes.detalle', ['examen' => self::EXAMEN]))
+            ->assertOk()
+            ->assertJsonPath('datos.id', self::EXAMEN);
     }
 
     public function test_un_examen_que_no_existe_da_404(): void
@@ -305,6 +322,18 @@ class DetalleExamenTest extends TestCase
             $tabla->integer('id_configuracion_examen');
             $tabla->integer('numero_material');
             $tabla->string('descripcion_material');
+        });
+        // El auxiliar asignado (por curso o suelto) tambien ve el detalle.
+        Schema::create('auxiliar_curso', function (Blueprint $tabla): void {
+            $tabla->integer('id_auxiliar');
+            $tabla->integer('id_curso');
+            $tabla->string('estado');
+        });
+        Schema::create('auxiliar_examen', function (Blueprint $tabla): void {
+            $tabla->integer('id_auxiliar');
+            $tabla->integer('id_examen');
+            $tabla->boolean('ver_ingreso')->default(true);
+            $tabla->boolean('ver_monitor')->default(true);
         });
         Schema::create('invitacion_examen_compartido', function (Blueprint $tabla): void {
             $tabla->integer('id_invitacion')->primary();

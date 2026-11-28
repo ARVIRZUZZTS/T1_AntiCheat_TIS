@@ -23,6 +23,13 @@
  * - 2026-11-22  [Valery D. Ortuno P]  test: "Ver examenes" del auxiliar.
  * - 2026-11-22  [Valery D. Ortuno P]  test: no se asignan examenes de cursos
  *   archivados.
+ * - 2026-11-28  [Valery D. Ortuno P]  test: Ver examenes del auxiliar con la
+ *   vista y el formato del docente (filtro por curso); el coordinador no ve ni
+ *   da permisos de coordinador y no entra a Eliminar auxiliar.
+ * - 2026-11-28  [Valery D. Ortuno P]  test: permisos de coordinador separados
+ *   (crear / asignar) que da el docente al asignar a un curso; el coordinador
+ *   solo ve a los auxiliares que creo. Columnas de permisos en el esquema.
+ *   Quitar asignaciones se prueba en el servicio (la pagina ya no lo tiene).
  * - 2026-11-24  [Valery D. Ortuno P]  test: no se muestran cursos archivados ni
  *   examenes pasados, y el orden por el examen mas proximo.
  *
@@ -44,6 +51,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -162,7 +170,7 @@ class AsignarAuxiliarTest extends TestCase
             ->test(AsignarAuxiliar::class)
             ->call('asignarCurso', self::ANA, self::ALGEBRA)
             ->assertReturned('')
-            ->assertSet('mensaje', 'Se asigno a Ana Rojas al curso Algebra I - Grupo 1. Vera Ingreso y Monitor en todos sus examenes.');
+            ->assertSet('mensaje', 'Se asigno a Ana Rojas al curso Algebra I - Grupo 1. Podra ver Ingreso y Monitor de todos sus examenes.');
 
         $this->assertDatabaseHas('auxiliar_curso', ['id_auxiliar' => self::ANA, 'id_curso' => self::ALGEBRA, 'estado' => 'Activo']);
     }
@@ -254,31 +262,113 @@ class AsignarAuxiliarTest extends TestCase
 
     public function test_quitar_un_curso_lo_da_de_baja_y_quitar_un_examen_lo_borra(): void
     {
+        // Lo usa "Desvincular auxiliar" (la pagina Asignar ya no tiene Quitar).
         DB::table('auxiliar_examen')->insert([
             'id_auxiliar' => self::ANA, 'id_examen' => self::PARCIAL_ALGEBRA,
             'ver_ingreso' => true, 'ver_monitor' => true, 'asignado_por' => self::ROBERTO,
         ]);
-        $componente = Livewire::actingAs($this->usuario(self::ROBERTO))->test(AsignarAuxiliar::class);
+        $servicio = app(AsignarAuxiliarService::class);
 
-        $componente->call('quitarCurso', self::LUIS, self::CALCULO)->assertReturned('');
-        $componente->call('quitarExamen', self::ANA, self::PARCIAL_ALGEBRA)->assertReturned('');
+        $servicio->quitarCurso(self::ROBERTO, self::LUIS, self::CALCULO);
+        $servicio->quitarExamen(self::ROBERTO, self::ANA, self::PARCIAL_ALGEBRA);
 
         $this->assertSame('Baja', DB::table('auxiliar_curso')->where('id_auxiliar', self::LUIS)->value('estado'));
         $this->assertSame(0, DB::table('auxiliar_examen')->count());
 
         // Ya no existen.
-        $componente->call('quitarCurso', self::LUIS, self::CALCULO)->assertReturned(AsignarAuxiliarService::MENSAJE_NO_EXISTE);
-        $componente->call('quitarExamen', self::ANA, self::PARCIAL_ALGEBRA)->assertReturned(AsignarAuxiliarService::MENSAJE_NO_EXISTE);
+        $this->assertSame(AsignarAuxiliarService::MENSAJE_NO_EXISTE, $this->errorDe(fn () => $servicio->quitarCurso(self::ROBERTO, self::LUIS, self::CALCULO)));
+        $this->assertSame(AsignarAuxiliarService::MENSAJE_NO_EXISTE, $this->errorDe(fn () => $servicio->quitarExamen(self::ROBERTO, self::ANA, self::PARCIAL_ALGEBRA)));
     }
 
     public function test_un_docente_no_quita_asignaciones_de_cursos_ajenos(): void
     {
-        Livewire::actingAs($this->usuario(self::PATRICIA))
-            ->test(AsignarAuxiliar::class)
-            ->call('quitarCurso', self::LUIS, self::CALCULO)
-            ->assertReturned(AsignarAuxiliarService::MENSAJE_NO_EXISTE);
+        $error = $this->errorDe(fn () => app(AsignarAuxiliarService::class)->quitarCurso(self::PATRICIA, self::LUIS, self::CALCULO));
 
+        $this->assertSame(AsignarAuxiliarService::MENSAJE_NO_EXISTE, $error);
         $this->assertSame('Activo', DB::table('auxiliar_curso')->where('id_auxiliar', self::LUIS)->value('estado'));
+    }
+
+    public function test_la_pagina_asignar_ya_no_tiene_quitar(): void
+    {
+        Livewire::actingAs($this->usuario(self::ROBERTO))
+            ->test(AsignarAuxiliar::class)
+            ->assertSee('Curso: Calculo I - Grupo 1')
+            ->assertDontSee('Quitar asignacion');
+
+        $this->assertFalse(method_exists(AsignarAuxiliar::class, 'quitarCurso'));
+    }
+
+    /** Primer mensaje de error de la accion, o '' si no fallo. */
+    private function errorDe(callable $accion): string
+    {
+        try {
+            $accion();
+        } catch (ValidationException $error) {
+            return (string) collect($error->errors())->flatten()->first();
+        }
+
+        return '';
+    }
+
+    public function test_al_asignar_a_un_curso_el_docente_da_los_permisos(): void
+    {
+        Livewire::actingAs($this->usuario(self::ROBERTO))
+            ->test(AsignarAuxiliar::class)
+            ->call('asignarCurso', self::ANA, self::ALGEBRA, true, false)
+            ->assertReturned('');
+
+        $ana = DB::table('usuario')->where('id_usuario', self::ANA)->first();
+        $this->assertTrue((bool) $ana->puede_crear_auxiliares);
+        $this->assertFalse((bool) $ana->puede_asignar_auxiliares);
+    }
+
+    public function test_reasignar_el_mismo_curso_solo_actualiza_los_permisos(): void
+    {
+        // Luis ya esta en Calculo I: reasignarlo cambia sus permisos.
+        Livewire::actingAs($this->usuario(self::ROBERTO))
+            ->test(AsignarAuxiliar::class)
+            ->call('asignarCurso', self::LUIS, self::CALCULO, false, true)
+            ->assertReturned('')
+            ->assertSet('mensaje', 'Se actualizaron los permisos de Luis Perez.')
+            // Sin cambios en los permisos sigue siendo "ya asignado".
+            ->call('asignarCurso', self::LUIS, self::CALCULO, false, true)
+            ->assertReturned(AsignarAuxiliarService::MENSAJE_YA_EN_CURSO);
+
+        $this->assertTrue((bool) DB::table('usuario')->where('id_usuario', self::LUIS)->value('puede_asignar_auxiliares'));
+        $this->assertSame(1, DB::table('auxiliar_curso')->where('id_auxiliar', self::LUIS)->count());
+    }
+
+    public function test_el_coordinador_solo_ve_a_los_auxiliares_que_creo(): void
+    {
+        // Luis coordina (asignar) y creo a Ana; Abel lo creo otro.
+        DB::table('usuario')->where('id_usuario', self::LUIS)->update(['puede_asignar_auxiliares' => true, 'id_docente_responsable' => self::ROBERTO]);
+        DB::table('usuario')->where('id_usuario', self::ANA)->update(['id_creador' => self::LUIS]);
+        DB::table('usuario')->insert(['id_usuario' => 12, 'cod_sis' => 'SIS12', 'password' => 'x', 'nombre_usuario' => 'Abel', 'apellido' => 'Soto']);
+        DB::table('rol_usuario')->insert(['id_usuario' => 12, 'id_rol' => 2]);
+
+        $datos = Livewire::actingAs($this->usuario(self::LUIS))->test(AsignarAuxiliar::class)->instance()->datos;
+
+        $this->assertSame([self::ANA], array_column($datos['auxiliares'], 'id'));
+        // Solo su curso (Calculo I) como opcion.
+        $this->assertSame([self::CALCULO], array_column($datos['cursos'], 'id'));
+    }
+
+    public function test_los_permisos_de_crear_y_asignar_son_separados(): void
+    {
+        DB::table('usuario')->where('id_usuario', self::LUIS)->update(['puede_asignar_auxiliares' => true]);
+        $luis = $this->usuario(self::LUIS);
+
+        $this->assertTrue($luis->puedeAsignarAuxiliares());
+        $this->assertFalse($luis->puedeCrearAuxiliares());
+        // Con solo "asignar" no entra a Crear ni a Eliminar auxiliar.
+        $this->actingAs($luis)->get(route('auxiliares.crear'))->assertForbidden();
+        $this->actingAs($luis)->get(route('auxiliares.eliminar'))->assertForbidden();
+
+        // Con "crear" entra a Crear pero tampoco a Eliminar: es solo del docente.
+        DB::table('usuario')->where('id_usuario', self::LUIS)->update(['puede_crear_auxiliares' => true]);
+        $luis = $this->usuario(self::LUIS);
+        $this->actingAs($luis)->get(route('auxiliares.crear'))->assertOk();
+        $this->actingAs($luis)->get(route('auxiliares.eliminar'))->assertForbidden();
     }
 
     public function test_un_auxiliar_no_entra_a_asignar(): void
@@ -368,52 +458,64 @@ class AsignarAuxiliarTest extends TestCase
 
         // Proximos primero (del mas cercano) y el finalizado al final.
         $this->assertSame([self::PARCIAL_CALCULO, self::FINAL_CALCULO, self::PASADO_CALCULO], array_column($examenes, 'id'));
+        // Mismo formato que el listado del docente (la vista es la misma).
         $this->assertSame([
             'id' => self::PARCIAL_CALCULO,
-            'tipo' => 'Examen primer parcial',
-            'cursos' => 'Calculo I - Grupo 1',
-            'fecha' => '22/11/2026',
-            'horario' => '14:00 - 15:30',
-            'ambientes' => 'Aula 623, Aula 691B',
+            'es_propio' => true,
+            'es_anfitrion' => false,
+            'tipo' => 'examen primer parcial',
+            'fecha' => '2026-11-22',
+            'hora_inicio' => '14:00',
+            'hora_fin' => '15:30',
+            'duracion' => 90,
+            'cursos' => [['id' => self::CALCULO, 'nombre' => 'Calculo I - Grupo 1']],
+            'curso' => 'Calculo I - Grupo 1',
+            'ingresados' => 1,
+            'ambientes' => [['id' => 2, 'nombre' => 'Aula 623'], ['id' => 1, 'nombre' => 'Aula 691B']],
             'estado' => ListarExamenesAuxiliarService::PROGRAMADO,
-            'acceso' => 'Ingreso y Monitor',
-            'origen' => 'Por el curso Calculo I - Grupo 1',
         ], $examenes[0]);
         $this->assertSame(ListarExamenesAuxiliarService::FINALIZADO, $examenes[2]['estado']);
     }
 
-    public function test_ver_examenes_muestra_solo_el_examen_suelto_con_sus_paginas(): void
+    public function test_ver_examenes_muestra_solo_el_examen_suelto_y_filtra_por_curso(): void
     {
         DB::table('auxiliar_examen')->insert([
             'id_auxiliar' => self::ANA, 'id_examen' => self::PARCIAL_ALGEBRA,
             'ver_ingreso' => false, 'ver_monitor' => true, 'asignado_por' => self::ROBERTO,
         ]);
+        $servicio = app(ListarExamenesAuxiliarService::class);
 
-        $examenes = app(ListarExamenesAuxiliarService::class)->ejecutar(self::ANA);
-
+        $examenes = $servicio->ejecutar(self::ANA);
         $this->assertSame([self::PARCIAL_ALGEBRA], array_column($examenes, 'id'));
-        $this->assertSame('Solo Monitor', $examenes[0]['acceso']);
-        $this->assertSame('Asignado a este examen', $examenes[0]['origen']);
-        $this->assertSame('—', $examenes[0]['ambientes']);
+        $this->assertSame('Algebra I - Grupo 1', $examenes[0]['curso']);
+        $this->assertSame([], $examenes[0]['ambientes']);
+
+        // Con el filtro de curso solo salen los de ese curso.
+        $this->assertSame([self::PARCIAL_ALGEBRA], array_column($servicio->ejecutar(self::ANA, self::ALGEBRA), 'id'));
+        $this->assertSame([], $servicio->ejecutar(self::ANA, self::CALCULO));
     }
 
-    public function test_la_pagina_ver_examenes_del_auxiliar(): void
+    public function test_la_pagina_ver_examenes_del_auxiliar_usa_la_vista_del_docente(): void
     {
+        // La pagina es la del docente con el selector de sus cursos.
         $this->actingAs($this->usuario(self::LUIS))
             ->get(route('auxiliar.examenes'))
             ->assertOk()
-            ->assertSee('Examen primer parcial - Calculo I - Grupo 1')
-            ->assertSee('Por el curso Calculo I - Grupo 1')
-            ->assertSee('Proximos 2')
-            ->assertSee('Finalizados 1')
+            ->assertSee('Todos los cursos')
+            ->assertSee('<option value="'.self::CALCULO.'">Calculo I - Grupo 1</option>', false)
+            ->assertDontSee('Algebra I - Grupo 1')
+            ->assertSee(str_replace('/', '\/', route('api.auxiliar.examenes')), false)
             ->assertSee('href="'.route('auxiliar.examenes').'"', false);
 
-        // Sin asignaciones (curso de baja): mensaje vacio.
-        DB::table('auxiliar_curso')->update(['estado' => 'Baja']);
+        // Su JSON: solo sus examenes; con ?curso= solo los de ese curso.
         $this->actingAs($this->usuario(self::LUIS))
-            ->get(route('auxiliar.examenes'))
+            ->getJson(route('api.auxiliar.examenes'))
             ->assertOk()
-            ->assertSee('Todavia no tienes examenes asignados.');
+            ->assertJsonCount(3, 'datos');
+        $this->actingAs($this->usuario(self::LUIS))
+            ->getJson(route('api.auxiliar.examenes', ['curso' => self::ALGEBRA]))
+            ->assertOk()
+            ->assertJsonCount(0, 'datos');
     }
 
     public function test_un_docente_no_entra_a_ver_examenes_del_auxiliar(): void
@@ -421,6 +523,33 @@ class AsignarAuxiliarTest extends TestCase
         $this->actingAs($this->usuario(self::ROBERTO))
             ->get(route('auxiliar.examenes'))
             ->assertForbidden();
+        $this->actingAs($this->usuario(self::ROBERTO))
+            ->getJson(route('api.auxiliar.examenes'))
+            ->assertForbidden();
+    }
+
+    public function test_el_coordinador_no_ve_ni_da_permisos_de_coordinador(): void
+    {
+        // Luis coordina (crear y asignar) y creo a Ana, que tiene permisos.
+        DB::table('usuario')->where('id_usuario', self::LUIS)->update(['puede_crear_auxiliares' => true, 'puede_asignar_auxiliares' => true, 'id_docente_responsable' => self::ROBERTO]);
+        DB::table('usuario')->where('id_usuario', self::ANA)->update(['id_creador' => self::LUIS, 'puede_crear_auxiliares' => true]);
+
+        Livewire::actingAs($this->usuario(self::LUIS))
+            ->test(AsignarAuxiliar::class)
+            ->assertDontSee('Puede crear auxiliares')
+            ->assertDontSee('Puede asignar auxiliares')
+            // Aunque los mande, el servidor no los guarda.
+            ->call('asignarCurso', self::ANA, self::CALCULO, false, true)
+            ->assertReturned('');
+
+        $ana = DB::table('usuario')->where('id_usuario', self::ANA)->first();
+        $this->assertTrue((bool) $ana->puede_crear_auxiliares);
+        $this->assertFalse((bool) $ana->puede_asignar_auxiliares);
+
+        // El docente si ve los permisos.
+        Livewire::actingAs($this->usuario(self::ROBERTO))
+            ->test(AsignarAuxiliar::class)
+            ->assertSee('Puede crear auxiliares');
     }
 
     private function usuario(int $id): Usuario
@@ -439,6 +568,11 @@ class AsignarAuxiliarTest extends TestCase
             $tabla->string('nombre')->nullable();
             $tabla->string('correo')->nullable();
             $tabla->string('estado_cuenta')->default('habilitada');
+            // Coordinador: quien lo creo y sus permisos de crear / asignar auxiliares.
+            $tabla->integer('id_creador')->nullable();
+            $tabla->integer('id_docente_responsable')->nullable();
+            $tabla->boolean('puede_crear_auxiliares')->default(false);
+            $tabla->boolean('puede_asignar_auxiliares')->default(false);
         });
         Schema::create('rol', function (Blueprint $tabla): void {
             $tabla->integer('id_rol')->primary();
@@ -484,6 +618,12 @@ class AsignarAuxiliarTest extends TestCase
         Schema::create('examen_ambiente', function (Blueprint $tabla): void {
             $tabla->integer('id_examen');
             $tabla->integer('id_ambiente');
+        });
+        // Ver examenes cuenta los ingresos de cada examen.
+        Schema::create('registro_asistencia', function (Blueprint $tabla): void {
+            $tabla->integer('id_ingreso')->primary();
+            $tabla->integer('id_examen');
+            $tabla->string('id_estudiante');
         });
         // El sidebar del docente cuenta sus invitaciones pendientes.
         Schema::create('invitacion_examen_compartido', function (Blueprint $tabla): void {
@@ -547,6 +687,8 @@ class AsignarAuxiliarTest extends TestCase
             ['id_examen' => self::PARCIAL_CALCULO, 'id_ambiente' => 1],
             ['id_examen' => self::PARCIAL_CALCULO, 'id_ambiente' => 2],
         ]);
+
+        DB::table('registro_asistencia')->insert(['id_ingreso' => 1, 'id_examen' => self::PARCIAL_CALCULO, 'id_estudiante' => '202100001']);
 
         // Luis ya esta asignado a Calculo I.
         DB::table('auxiliar_curso')->insert(['id_auxiliar' => self::LUIS, 'id_curso' => self::CALCULO, 'estado' => 'Activo']);

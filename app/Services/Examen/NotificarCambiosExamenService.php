@@ -86,7 +86,7 @@ class NotificarCambiosExamenService
 
         $detalles = [
             'examen_id' => (int) $examen->id_examen,
-            'examen' => $examen->tipoExamen?->nombre_tipo_examen ?: $examen->nombre_examen ?: 'Examen',
+            'examen' => trim((string) ($examen->nombre_examen ?? '')) ?: ($examen->tipoExamen->nombre_tipo_examen ?? 'Examen'),
             'materias' => $examen->cursos->pluck('nombre_curso')->filter()->values()->all(),
             'editor' => $this->nombreCompleto($editor),
             'cambios' => $cambios,

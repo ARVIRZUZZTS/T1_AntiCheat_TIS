@@ -29,6 +29,7 @@
 
 namespace App\Services\Examen;
 
+use App\Enums\TipoExamen;
 use App\Models\TipoExamen as TipoExamenCatalogo;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -114,6 +115,25 @@ trait NormalizaDatosExamen
         }
 
         return (int) $id;
+    }
+
+    private function nombreExamen(string $codigo, mixed $nombre): ?string
+    {
+        if ($codigo !== TipoExamen::Otro->value) {
+            return null;
+        }
+
+        $texto = is_string($nombre) ? trim($nombre) : '';
+
+        if ($texto === '') {
+            throw new InvalidArgumentException('Ingrese el nombre del examen.');
+        }
+
+        if (mb_strlen($texto) > 100) {
+            throw new InvalidArgumentException('El nombre del examen no debe superar los 100 caracteres.');
+        }
+
+        return $texto;
     }
 
     /**

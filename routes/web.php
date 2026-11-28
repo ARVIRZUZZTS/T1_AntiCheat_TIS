@@ -116,6 +116,10 @@
  *   conectar los cursos asignados al auxiliar con el listado compartido.
  * - 2026-11-27  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  refactor: retirar la ruta de edición de cursos.
  * - 2026-11-27  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  feat: agregar desvinculación de auxiliares.
+ * - 2026-11-28  [Valery D. Ortuno P]  feat: Crear y Eliminar auxiliar exigen el
+ *   permiso de crear; Asignar auxiliar, el de asignar.
+ * - 2026-11-28  [Valery D. Ortuno P]  feat: /cursos/eliminar-estudiantes para
+ *   quitar la lista de estudiantes de un curso (HU 34).
  */
 
 use App\Http\Controllers\AuthController;
@@ -123,6 +127,7 @@ use App\Http\Controllers\ConfirmarRegistroController;
 use App\Http\Controllers\CursoController;
 use App\Http\Controllers\CursosAuxiliarController;
 use App\Http\Controllers\ExamenController;
+use App\Http\Controllers\ExamenesAuxiliarController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\Reporte\ExportarReporteAsistenciaController;
 use App\Http\Controllers\Reporte\ExportarReporteIngresosIlegalesController;
@@ -132,9 +137,9 @@ use App\Livewire\Auxiliares\AsignarAuxiliar;
 use App\Livewire\Auxiliares\CrearAuxiliar;
 use App\Livewire\Auxiliares\DesvincularAuxiliar;
 use App\Livewire\Auxiliares\EliminarAuxiliar;
-use App\Livewire\Auxiliares\ExamenesAuxiliar;
 use App\Livewire\Auxiliares\GestionAuxiliares;
 use App\Livewire\Cursos\ArchivarRestaurarCurso;
+use App\Livewire\Cursos\EliminarEstudiantes;
 use App\Livewire\Examenes\EstudiantesCurso;
 use App\Livewire\Invitaciones\Index as InvitacionesIndex;
 use App\Enums\CursoEstado;
@@ -153,9 +158,10 @@ Route::middleware('auth')->group(function (): void {
     Route::redirect('/inicio', '/');
     // El auxiliar solo consulta los cursos con asignacion activa.
     Route::get('/mis-cursos', CursosAuxiliarController::class)->name('auxiliar.cursos');
-    // Examenes > Ver examenes del auxiliar (HU 24): solo los examenes a los
-    // que esta asignado (los de sus cursos y los sueltos). Solo auxiliares.
-    Route::get('/mis-examenes', ExamenesAuxiliar::class)->name('auxiliar.examenes');
+    // Examenes > Ver examenes del auxiliar (HU 24): la misma vista que el
+    // docente, solo con los examenes a los que esta asignado (los de sus
+    // cursos y los sueltos). Solo auxiliares.
+    Route::get('/mis-examenes', [ExamenesAuxiliarController::class, 'index'])->name('auxiliar.examenes');
     Route::get('/monitoreo/proximos', AccesoMonitor::class)->name('monitoreo.proximos');
     Route::get('/monitoreo/ingreso', MonitorEnVivo::class)->defaults('modo', 'ingreso')->name('monitoreo.ingreso');
     Route::get('/monitoreo', MonitorEnVivo::class)->defaults('modo', 'monitor')->name('monitoreo');
@@ -167,7 +173,7 @@ Route::middleware('auth')->group(function (): void {
     // a un examen futuro del docente, eligiendo si ve Ingreso, Monitor o las
     // dos. Docentes y auxiliares con permiso de coordinador.
     Route::get('/auxiliares/asignar', AsignarAuxiliar::class)
-        ->middleware('puede-gestionar-auxiliares')
+        ->middleware('puede-gestionar-auxiliares:asignar')
         ->name('auxiliares.asignar');
     // Solo el docente propietario puede desvincular auxiliares de sus cursos.
     Route::get('/auxiliares/desvincular', DesvincularAuxiliar::class)
@@ -177,17 +183,17 @@ Route::middleware('auth')->group(function (): void {
     // modal dentro de GestionAuxiliares). Al guardar vuelve a la lista.
     // Docentes y auxiliares con permiso de coordinador.
     Route::get('/auxiliares/crear', CrearAuxiliar::class)
-        ->middleware('puede-gestionar-auxiliares')
+        ->middleware('puede-gestionar-auxiliares:crear')
         ->name('auxiliares.crear');
     // Auxiliares · Editar: marcador hasta que se implemente.
     Route::view('/auxiliares/editar', 'pages.en-desarrollo', [
         'titulo' => 'Editar auxiliar',
         'descripcion' => 'La edicion de auxiliares esta en desarrollo.',
     ])->name('auxiliares.editar');
-    // Auxiliares · Eliminar: eliminación lógica de un auxiliar. El docente
-    // responsable y el coordinador (solo a los que creó) pueden eliminar.
+    // Auxiliares · Eliminar: eliminación lógica de un auxiliar. Solo el
+    // docente responsable; el auxiliar coordinador no elimina.
     Route::get('/auxiliares/eliminar', EliminarAuxiliar::class)
-        ->middleware('puede-gestionar-auxiliares')
+        ->middleware('docente')
         ->name('auxiliares.eliminar');
 
     // Invitaciones: hoy un solo componente con pestanhas Enviar/Recibir. Se
@@ -270,6 +276,10 @@ Route::middleware(['auth', 'docente'])->group(function (): void {
     ))->name('cursos.ver');
     Route::get('/cursos/ver-estudiantes', [CursoController::class, 'verEstudiantes'])
         ->name('cursos.ver-estudiantes');
+    // Cursos · Eliminar estudiantes (HU 34): quita la lista de un curso activo
+    // si todavia no tomo examenes ni tiene ingresos.
+    Route::get('/cursos/eliminar-estudiantes', EliminarEstudiantes::class)
+        ->name('cursos.eliminar-estudiantes');
     Route::get('/cursos/habilitar-estudiantes', [CursoController::class, 'habilitarEstudiantes'])
         ->name('cursos.habilitar-estudiantes');
     Route::get('/cursos/cargar-csv', function (Request $request) {

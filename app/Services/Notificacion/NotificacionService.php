@@ -48,6 +48,8 @@
  *   tabla si quien llama ya la bloqueo (`$tablaBloqueada`).
  *   `notificarRespuestaInvitacion()` reapunta el aviso con un solo UPDATE y
  *   solo bloquea e inserta si no existia.
+ * - 2026-11-28  [Valery D. Ortuno P]  refactor: se quita `ocultarDeInvitacion()`,
+ *   que solo usaba la cancelación de invitaciones (ya no existe).
  * - 2026-11-24  [Equipo T1]  fix: el badge cuenta solo avisos `recibido` y al
  *   abrir la bandeja se marcan todos como `visto`.
  * - 2026-11-24  [Equipo T1]  feat: aviso de cambios de ambientes, fecha u hora
@@ -504,20 +506,6 @@ class NotificacionService
     }
 
     /**
-     * Oculta el aviso de una invitación (borrado lógico). Se usa al cancelar:
-     * el invitado deja de ver en su bandeja una invitación que ya no puede
-     * responder.
-     *
-     * @param  int  $idInvitacion  Invitación cuyo aviso se oculta.
-     */
-    public function ocultarDeInvitacion(int $idInvitacion): void
-    {
-        NotificacionDocente::query()
-            ->where('id_invitacion', $idInvitacion)
-            ->update(['oculta' => true]);
-    }
-
-    /**
      * Cursos activos (`estado = EnCurso`) en los que cursa el estudiante del
      * caso, de más reciente a más antiguo para un reparto determinista.
      */
@@ -709,7 +697,8 @@ class NotificacionService
         $estudiante = $registro?->estudiante;
         $examen = $registro?->examen;
         $materia = (string) ($notificacion->curso->nombre_curso ?? $registro?->materia() ?? '');
-        $nombreExamen = $examen?->tipoExamen->nombre_tipo_examen ?? ($examen !== null ? 'Examen #'.$examen->id_examen : '');
+        $nombreExamen = trim((string) ($examen->nombre_examen ?? ''))
+            ?: ($examen->tipoExamen->nombre_tipo_examen ?? 'Examen #'.$examen->id_examen);
         $tipo = $notificacion->tipo ?? self::TIPO_POSIBLE_TRAMPOSO;
         $esCentral = $tipo === self::TIPO_CENTRAL_RIESGO;
 
@@ -750,7 +739,7 @@ class NotificacionService
         $examen = $invitacion?->examen;
         $invitador = $invitacion?->invitador;
         $tipoExamen = $examen !== null
-            ? $examen->tipoExamen->nombre_tipo_examen
+            ? (trim((string) ($examen->nombre_examen ?? '')) ?: ($examen->tipoExamen->nombre_tipo_examen ?? ''))
             : '';
         $materias = $examen === null
             ? []
@@ -795,7 +784,9 @@ class NotificacionService
         $invitacion = $notificacion->invitacion;
         $examen = $invitacion?->examen;
         $invitado = $invitacion?->invitado;
-        $tipoExamen = $examen !== null ? $examen->tipoExamen->nombre_tipo_examen : '';
+        $tipoExamen = $examen !== null
+            ? (trim((string) ($examen->nombre_examen ?? '')) ?: ($examen->tipoExamen->nombre_tipo_examen ?? ''))
+            : '';
         $materias = $examen === null
             ? []
             : $examen->cursos->pluck('nombre_curso')->filter()->values()->all();

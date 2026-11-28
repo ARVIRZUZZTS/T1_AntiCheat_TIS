@@ -90,6 +90,7 @@ class ActualizarExamenService
             $examen->hora_inicio = $this->horaIso($datos['hora_inicio']);
             $examen->duracion = (int) $datos['duracion'];
             $examen->tipo_examen = $this->idTipoExamen((string) $datos['tipo_examen']);
+            $examen->nombre_examen = $this->nombreExamen((string) $datos['tipo_examen'], $datos['nombre_examen'] ?? null);
             // El curso (examen_curso) y el creador no se tocan: se conservan.
             $examen->save();
 

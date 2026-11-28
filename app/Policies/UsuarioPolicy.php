@@ -15,14 +15,15 @@
  *  - Nadie puede eliminarse a sí mismo.
  *  - El **docente responsable** (`id_docente_responsable`) puede eliminar a sus
  *    auxiliares.
- *  - El **coordinador** (auxiliar con `puede_crear_auxiliares`) solo puede
- *    eliminar a los auxiliares que él creó (`id_creador`).
+ *  - El auxiliar coordinador no elimina: solo crea y asigna auxiliares.
  *
  * Laravel descubre la policy por convención de nombre (modelo `Usuario` →
  * `UsuarioPolicy`), igual que `CursoPolicy` y `ExamenPolicy`.
  *
  * @changelog
  * - 2026-11-27  [Diego Tejerina]  feat: creación inicial con eliminar().
+ * - 2026-11-28  [Valery D. Ortuno P]  fix: solo el docente responsable
+ *   elimina; el auxiliar coordinador ya no puede eliminar.
  *
  * @see  App\Services\Auxiliar\EliminarAuxiliarService
  */
@@ -36,9 +37,9 @@ class UsuarioPolicy
     /**
      * Indica si $actor puede eliminar (lógicamente) la cuenta $auxiliar.
      *
-     * @param  Usuario  $actor     Usuario autenticado que intenta eliminar.
+     * @param  Usuario  $actor  Usuario autenticado que intenta eliminar.
      * @param  Usuario  $auxiliar  Cuenta de auxiliar que se quiere eliminar.
-     * @return bool  Si la eliminación está permitida.
+     * @return bool Si la eliminación está permitida.
      *
      * @author Diego Tejerina <josediegotejerinamolina@gmail.com>
      *
@@ -54,16 +55,9 @@ class UsuarioPolicy
             return false;
         }
 
-        if ($actor->esDocente()) {
-            return $auxiliar->id_docente_responsable !== null
-                && (int) $auxiliar->id_docente_responsable === (int) $actor->id_usuario;
-        }
-
-        if ($actor->esAuxiliar() && (bool) $actor->puede_crear_auxiliares) {
-            return $auxiliar->id_creador !== null
-                && (int) $auxiliar->id_creador === (int) $actor->id_usuario;
-        }
-
-        return false;
+        // Solo el docente responsable; el auxiliar coordinador no elimina.
+        return $actor->esDocente()
+            && $auxiliar->id_docente_responsable !== null
+            && (int) $auxiliar->id_docente_responsable === (int) $actor->id_usuario;
     }
 }

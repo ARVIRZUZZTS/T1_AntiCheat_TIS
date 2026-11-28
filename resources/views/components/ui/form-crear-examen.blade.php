@@ -209,6 +209,8 @@
     @see  App\Services\Ambiente\ListarAmbientesService
     @see  App\Services\Material\ListarMaterialesService
     @see  App\Services\Norma\ListarNormasService
+    - 2026-11-28  [Valery D. Ortuno P]  fix: aviso de examen el mismo dia sin
+      acentos.
 --}}
 
 @php
@@ -314,7 +316,14 @@
                 .replace('__CURSO__', this.cursoId)
                 .replace('__ID__', this.examenId);
         },
+        get esOtro() {
+            return this.tipo === @js(TipoExamen::Otro->value);
+        },
+        get nombreExamenEnviado() {
+            return this.esOtro ? this.nombreExamen.trim() : '';
+        },
         tipo: @js(old('tipo_examen', '')),
+        nombreExamen: @js(old('nombre_examen', '')),
         fecha: @js(old('fecha', '')),
         horaInicio: @js(old('hora_inicio', '')),
         horaMinima: @js($horaMinima),
@@ -361,7 +370,8 @@
             // Lo vuelve a revisar el servidor al guardar. La fecha apaga tambien
             // el de la hora, porque 'hora pasada' depende del dia elegido.
             const camposConError = {
-                tipo: ['tipo_examen'],
+                tipo: ['tipo_examen', 'nombre_examen'],
+                nombreExamen: ['nombre_examen'],
                 fecha: ['fecha', 'hora_inicio'],
                 horaInicio: ['hora_inicio'],
                 duracion: ['duracion'],
@@ -501,7 +511,7 @@
             }
 
             if (await this.hayExamenEnFecha(fecha)) {
-                this.mensajeMismoDia = `Ya tiene un examen programado para el ${this.fecha}. ¿Está seguro de crear otro examen para ese día?`;
+                this.mensajeMismoDia = `Ya tiene un examen programado para el ${this.fecha}. ¿Esta seguro de crear otro examen para ese dia?`;
                 this.avisoMismoDia = true;
 
                 return;
@@ -545,6 +555,7 @@
             this.cursoId = datos.curso_id ?? this.cursoId;
             this.nombreCurso = datos.curso_nombre ?? this.nombreCurso;
             this.tipo = datos.tipo_examen ?? '';
+            this.nombreExamen = datos.nombre_examen ?? '';
             this.fechaOriginal = datos.fecha ?? '';
             this.confirmacionAceptada = false;
             this.confirmacionEdicionAceptada = false;
@@ -582,7 +593,7 @@
 
                 if (fecha !== '' && this.fecha !== this.fechaOriginal
                     && await this.hayExamenEnFecha(fecha, this.examenId)) {
-                    this.mensajeMismoDia = `Ya tiene un examen programado para el ${this.fecha}. ¿Está seguro de guardar el examen en ese día?`;
+                    this.mensajeMismoDia = `Ya tiene un examen programado para el ${this.fecha}. ¿Esta seguro de guardar el examen en ese dia?`;
                     this.avisoMismoDia = true;
 
                     return;
@@ -651,6 +662,7 @@
         cargaUtil() {
             return {
                 tipo_examen: this.tipo,
+                nombre_examen: this.nombreExamenEnviado,
                 fecha: this.fecha,
                 hora_inicio: this.horaInicio,
                 duracion: this.duracion,
@@ -1131,6 +1143,22 @@
             required
         />
         <p x-show="errorDe('tipo_examen')" x-text="errorDe('tipo_examen')"
+           class="mt-1 text-sm text-fg-danger-strong"></p>
+
+        <x-ui.input
+            label="Nombre del examen"
+            id="{{ $idPrefijo }}_nombre_examen"
+            name="nombre_examen"
+            x-model="nombreExamen"
+            maxlength="100"
+            placeholder="Escriba el nombre del examen"
+            x-show="esOtro"
+            x-bind:required="esOtro"
+            x-bind:disabled="! esOtro"
+            x-bind:class="claseErrorDe('nombre_examen')"
+            x-bind:aria-invalid="errorDe('nombre_examen') ? 'true' : null"
+        />
+        <p x-show="esOtro && errorDe('nombre_examen')" x-text="errorDe('nombre_examen')"
            class="mt-1 text-sm text-fg-danger-strong"></p>
 
         <x-ui.input

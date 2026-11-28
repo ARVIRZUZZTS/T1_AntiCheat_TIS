@@ -23,12 +23,12 @@
 | `estado_notificacion` | `visto`, `recibido` |
 | `estado_usuario` | `Activo`, `Baja` |
 | `estudiante_examen_estado` | `habilitado`, `deshabilitado` |
-| `invitacion_estado` | `aceptado`, `rechazado`, `pendiente`, `cancelado` |
+| `invitacion_estado` | `aceptado`, `rechazado`, `pendiente` |
 | `motivo` | `intento de ingreso no autorizado`, `uso de dispositivos electronicos`, `copia o intercambio de respuestas`, `uso de material no autorizado`, `suplantacion de identidad`, `otro`, `intento de ingreso duplicado`, `aula equivocada`, `intento de ingreso de material no autorizado`, `en examen sin registro de ingreso` |
 | `nombre_tipo_gestion` | `primer semestre`, `invierno`, `segundo semestre`, `verano` |
 | `registrador_tipo` | `docente`, `auxiliar` |
 | `roles` | `docente`, `auxiliar` |
-| `tipo_examen_nombre` | `examen primer parcial`, `examen segundo parcial`, `evaluacion corriente`, `examen final`, `segunda instancia` |
+| `tipo_examen_nombre` | `examen primer parcial`, `examen segundo parcial`, `otro`, `examen final`, `segunda instancia` |
 | `tipo_infraccion` | `tramposo`, `sospechoso` |
 
 ---
@@ -182,7 +182,7 @@ Clave primaria `(id_solicitante, id_validador)`; ambas FK a `usuario.id_usuario`
 | id_tipo_examen | integer | NO | NULL |
 | nombre_tipo_examen | enum `tipo_examen_nombre` | NO | NULL |
 
-**Datos:** `1=examen primer parcial`, `2=examen final`, `3=segunda instancia`, `4=examen segundo parcial`, `5=evaluacion corriente`
+**Datos:** `1=examen primer parcial`, `2=examen final`, `3=segunda instancia`, `4=examen segundo parcial`, `5=otro`
 
 ---
 
