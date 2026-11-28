@@ -10,12 +10,12 @@
  * @description
  * Examenes del auxiliar para su seccion "Examenes > Ver examenes" (HU 24):
  * todos los examenes de sus cursos activos y los examenes a los que lo
- * asignaron sueltos. Cada uno trae sus datos (tipo, cursos, fecha, horario,
- * ambientes y estado) y el acceso del auxiliar: por curso ve Ingreso y
- * Monitor; por examen, las paginas que el docente marco.
+ * asignaron sueltos. Devuelve cada examen con el mismo formato que el listado
+ * del docente (GET /api/examenes), porque la pagina del auxiliar usa la misma
+ * vista (partials/examenes-lista). Se puede acotar a uno de sus cursos.
  *
  * Sale en dos consultas (la base remota pesa ~380 ms por viaje): una con los
- * examenes y sus cursos, y otra con los ambientes.
+ * examenes, sus cursos y sus ingresos, y otra con los ambientes.
  *
  * @changelog
  * - 2026-11-22  [Valery D. Ortuno P]  feat: creacion inicial (HU 24).
@@ -23,8 +23,11 @@
  *   excluir asignaciones a examenes sin permisos habilitados.
  * - 2026-11-24  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  feat:
  *   entregar los nombres por separado para filtrar examenes compartidos.
+ * - 2026-11-28  [Valery D. Ortuno P]  refactor: mismo formato que el listado
+ *   del docente (Ver examenes del auxiliar usa su misma vista) y filtro por
+ *   curso; salen acceso y origen, que eran de la vista anterior.
  *
- * @see  App\Livewire\Auxiliares\ExamenesAuxiliar
+ * @see  App\Http\Controllers\Api\ExamenAuxiliarController
  * @see  App\Services\Auxiliar\AccesoAuxiliarService
  */
 
@@ -35,7 +38,6 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class ListarExamenesAuxiliarService
 {
@@ -46,12 +48,15 @@ class ListarExamenesAuxiliarService
     public const FINALIZADO = 'Finalizado';
 
     /**
-     * @return list<array{id: int, tipo: string, cursos: string, fecha: string, horario: string, ambientes: string, estado: string, acceso: string, origen: string}>
+     * @param  int  $idAuxiliar  Auxiliar autenticado.
+     * @param  int|null  $idCurso  Solo los examenes de este curso (null = todos).
+     * @return list<array<string, mixed>> Proximos primero (del mas cercano) y
+     *                                    los finalizados al final.
      */
-    public function ejecutar(int $idAuxiliar): array
+    public function ejecutar(int $idAuxiliar, ?int $idCurso = null): array
     {
         // Una fila por (examen, curso del examen), con la marca de si el
-        // auxiliar tiene ese curso activo y las paginas de su asignacion suelta.
+        // auxiliar tiene ese curso activo.
         $filas = DB::table('examen as e')
             ->join('examen_curso as ec', 'ec.id_examen', '=', 'e.id_examen')
             ->join('curso as c', 'c.id_curso', '=', 'ec.id_curso')
@@ -60,15 +65,18 @@ class ListarExamenesAuxiliarService
                 ->on('ac.id_curso', '=', 'c.id_curso')
                 ->where('ac.id_auxiliar', '=', $idAuxiliar)
                 ->where('ac.estado', '=', AccesoAuxiliarService::ESTADO_ACTIVO))
-            ->leftJoin('auxiliar_examen as ae', fn (JoinClause $union) => $union
-                ->on('ae.id_examen', '=', 'e.id_examen')
-                ->where('ae.id_auxiliar', '=', $idAuxiliar))
             ->whereIn('e.id_examen', $this->idsAsignados($idAuxiliar))
             ->select([
-                'e.id_examen', 'e.fecha', 'e.hora_inicio', 'e.duracion', 't.nombre_tipo_examen',
-                'c.nombre_curso', 'ac.id_auxiliar as curso_asignado', 'ae.ver_ingreso', 'ae.ver_monitor',
+                'e.id_examen', 'e.fecha', 'e.hora_inicio', 'e.duracion', 'e.nombre_examen', 't.nombre_tipo_examen',
+                'c.id_curso', 'c.nombre_curso', 'ac.id_auxiliar as curso_asignado',
             ])
+            ->selectRaw('(select count(*) from registro_asistencia ra where ra.id_examen = e.id_examen) as ingresados')
             ->get();
+
+        if ($idCurso !== null) {
+            $conCurso = $filas->where('id_curso', $idCurso)->pluck('id_examen')->unique()->all();
+            $filas = $filas->whereIn('id_examen', $conCurso);
+        }
 
         if ($filas->isEmpty()) {
             return [];
@@ -78,7 +86,7 @@ class ListarExamenesAuxiliarService
             ->join('ambiente as a', 'a.id_ambiente', '=', 'ea.id_ambiente')
             ->whereIn('ea.id_examen', $filas->pluck('id_examen')->unique()->values())
             ->orderBy('a.nombre_ambiente')
-            ->get(['ea.id_examen', 'a.nombre_ambiente'])
+            ->get(['ea.id_examen', 'a.id_ambiente', 'a.nombre_ambiente'])
             ->groupBy('id_examen');
 
         $ahora = now();
@@ -112,6 +120,8 @@ class ListarExamenesAuxiliarService
     }
 
     /**
+     * Un examen con el formato del listado del docente.
+     *
      * @param  Collection<int, object>  $grupo  Filas del examen (una por curso).
      * @param  Collection<int, object>  $ambientes
      * @return array<string, mixed>
@@ -119,9 +129,8 @@ class ListarExamenesAuxiliarService
     private function examen(Collection $grupo, Collection $ambientes, Carbon $ahora): array
     {
         $fila = $grupo->first();
-        $cursosAsignados = $grupo->whereNotNull('curso_asignado')->pluck('nombre_curso')->unique()->sort()->values();
 
-        $inicio = $fila->fecha && $fila->hora_inicio ? Carbon::parse($fila->fecha.' '.$fila->hora_inicio) : null;
+        $inicio = $fila->fecha && $fila->hora_inicio ? Carbon::parse(substr((string) $fila->fecha, 0, 10).' '.$fila->hora_inicio) : null;
         $fin = $inicio && $fila->duracion ? $inicio->copy()->addMinutes((int) $fila->duracion) : null;
 
         $estado = match (true) {
@@ -130,30 +139,32 @@ class ListarExamenesAuxiliarService
             default => self::FINALIZADO,
         };
 
-        // Por curso ve las dos paginas; si no, lo que marco el docente.
-        if ($cursosAsignados->isNotEmpty()) {
-            $acceso = 'Ingreso y Monitor';
-            $origen = 'Por el curso '.$cursosAsignados->implode(', ');
-        } else {
-            $ingreso = (bool) $fila->ver_ingreso;
-            $monitor = (bool) $fila->ver_monitor;
-            $acceso = $ingreso && $monitor ? 'Ingreso y Monitor' : ($ingreso ? 'Solo Ingreso' : 'Solo Monitor');
-            $origen = 'Asignado a este examen';
-        }
-
-        $tipo = trim((string) $fila->nombre_tipo_examen);
+        $cursos = $grupo->unique('id_curso')->sortBy('nombre_curso')
+            ->map(fn (object $curso): array => ['id' => (int) $curso->id_curso, 'nombre' => (string) $curso->nombre_curso])
+            ->values()->all();
+        // Como el docente ve sus cursos propios: el auxiliar ve los suyos, o
+        // todos si lo asignaron al examen suelto.
+        $asignados = $grupo->whereNotNull('curso_asignado')->pluck('nombre_curso')->unique()->sort()->values();
+        $tipo = trim((string) ($fila->nombre_examen ?: $fila->nombre_tipo_examen));
 
         return [
             'id' => (int) $fila->id_examen,
-            'tipo' => $tipo === '' ? 'Examen' : Str::ucfirst($tipo),
-            'cursos' => $grupo->pluck('nombre_curso')->unique()->sort()->implode(', '),
-            'nombres_cursos' => $grupo->pluck('nombre_curso')->unique()->sort()->values()->all(),
-            'fecha' => $inicio?->format('d/m/Y') ?? ($fila->fecha ? Carbon::parse($fila->fecha)->format('d/m/Y') : 'Sin fecha'),
-            'horario' => $inicio ? $inicio->format('H:i').($fin ? ' - '.$fin->format('H:i') : '') : '—',
-            'ambientes' => $ambientes->pluck('nombre_ambiente')->implode(', ') ?: '—',
+            // El auxiliar no es dueño ni anfitrion: sin etiquetas de compartido.
+            'es_propio' => true,
+            'es_anfitrion' => false,
+            'tipo' => $tipo === '' ? null : $tipo,
+            'fecha' => $fila->fecha === null ? null : substr((string) $fila->fecha, 0, 10),
+            'hora_inicio' => $inicio?->format('H:i'),
+            'hora_fin' => $fin?->format('H:i'),
+            'duracion' => $fila->duracion === null ? null : (int) $fila->duracion,
+            'cursos' => $cursos,
+            'curso' => ($asignados->isNotEmpty() ? $asignados : collect($cursos)->pluck('nombre'))->implode(', '),
+            'ingresados' => (int) $fila->ingresados,
+            'ambientes' => $ambientes->map(fn (object $ambiente): array => [
+                'id' => (int) $ambiente->id_ambiente,
+                'nombre' => (string) $ambiente->nombre_ambiente,
+            ])->values()->all(),
             'estado' => $estado,
-            'acceso' => $acceso,
-            'origen' => $origen,
             // Proximos primero (del mas cercano al mas lejano); los finalizados
             // al final, del mas reciente al mas antiguo. Orden numerico: hay
             // fechas viejas (1900) cuyo timestamp es negativo.
