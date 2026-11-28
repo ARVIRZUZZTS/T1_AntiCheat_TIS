@@ -43,6 +43,9 @@
  *   coordinador (`puedeCrear`, `puedeAsignar`); el coordinador solo ve a los
  *   auxiliares que creo y, ademas de los examenes de sus cursos, los que tiene
  *   asignados.
+ * - 2026-11-28  [Valery D. Ortuno P]  fix: las filas de cursos traen
+ *   `nombre_examen` (null) para que el UNION tenga las mismas columnas que
+ *   las de examenes; sin eso la pagina Asignar auxiliar daba error.
  *
  * @see  App\Livewire\Auxiliares\AsignarAuxiliar
  */
@@ -176,7 +179,7 @@ class ListarAsignacionesAuxiliaresService
             ->where('c.estado', CursoEstado::EnCurso->value)
             ->where('ac.estado', AccesoAuxiliarService::ESTADO_ACTIVO)
             ->selectRaw(
-                "'asignacion' as origen, 'curso' as tipo, ac.id_auxiliar, c.id_curso as id, c.nombre_curso as texto, null as tipo_examen, null as fecha, null as hora_inicio, null as ver_ingreso, null as ver_monitor, {$proximoDelCurso} as proximo",
+                "'asignacion' as origen, 'curso' as tipo, ac.id_auxiliar, c.id_curso as id, c.nombre_curso as texto, null as nombre_examen, null as tipo_examen, null as fecha, null as hora_inicio, null as ver_ingreso, null as ver_monitor, {$proximoDelCurso} as proximo",
                 [$ahora->toDateString(), $ahora->toDateString(), $ahora->format('H:i:s')],
             );
 
@@ -209,7 +212,7 @@ class ListarAsignacionesAuxiliaresService
             ->where('c.sis_doc', $idDocente)
             ->where('c.estado', CursoEstado::EnCurso->value)
             ->when($idCoordinador !== null, fn ($consulta) => $this->soloCursosDelCoordinador($consulta, $idCoordinador))
-            ->selectRaw("'opcion' as origen, 'curso' as tipo, null as id_auxiliar, c.id_curso as id, c.nombre_curso as texto, null as tipo_examen, null as fecha, null as hora_inicio, null as ver_ingreso, null as ver_monitor, null as proximo");
+            ->selectRaw("'opcion' as origen, 'curso' as tipo, null as id_auxiliar, c.id_curso as id, c.nombre_curso as texto, null as nombre_examen, null as tipo_examen, null as fecha, null as hora_inicio, null as ver_ingreso, null as ver_monitor, null as proximo");
 
         $examenes = DB::table('examen as e')
             ->join('examen_curso as ec', 'ec.id_examen', '=', 'e.id_examen')
