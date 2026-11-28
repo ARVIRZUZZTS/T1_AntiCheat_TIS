@@ -10,7 +10,7 @@
     nombre, apellido, tipo de auxiliar (UMSS con código SIS / externo con carnet
     opcional) y correo, y muestra en vivo el usuario de acceso que se generará.
     "Crear auxiliar" abre el modal "Confirmar creación"; "Cancelar" vuelve a la
-    lista. El permiso de coordinador ya no se da aquí (irá en las asignaciones).
+    lista (el auxiliar coordinador vuelve a sus cursos). El permiso de coordinador ya no se da aquí (irá en las asignaciones).
 
     @changelog
     - 2026-11-08  [David E. Chavez T.]  feat: formulario de alta (modal original).
@@ -22,6 +22,8 @@
       auxiliares"; el usuario de acceso se ve en vivo al escribir nombre y
       apellido, sin el texto "Se genera automaticamente...". El carnet de
       identidad es obligatorio. Textos sin acentos.
+    - 2026-11-28  [Valery D. Ortuno P]  fix: "Cancelar" lleva al auxiliar a
+      "Ver cursos" (la lista de auxiliares es solo del docente).
 
     @see  app/Livewire/Auxiliares/CrearAuxiliar.php
 --}}
@@ -85,7 +87,7 @@
                         <span wire:loading.remove wire:target="revisar">Crear auxiliar</span>
                         <span wire:loading wire:target="revisar">Revisando…</span>
                     </x-ui.button>
-                    <x-ui.button variant="secondary" :href="route('auxiliares')" class="w-full justify-center sm:w-auto">
+                    <x-ui.button variant="secondary" :href="auth()->user()?->esDocente() ? route('auxiliares') : route('auxiliar.cursos')" class="w-full justify-center sm:w-auto">
                         Cancelar
                     </x-ui.button>
                 </div>
