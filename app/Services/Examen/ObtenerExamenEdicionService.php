@@ -35,6 +35,7 @@ class ObtenerExamenEdicionService
      * @return array{
      *     id: int,
      *     tipo_examen: string|null,
+     *     nombre_examen: string|null,
      *     fecha: string,
      *     hora_inicio: string|null,
      *     duracion: int|null,
@@ -61,6 +62,7 @@ class ObtenerExamenEdicionService
         return [
             'id' => (int) $examen->id_examen,
             'tipo_examen' => $examen->tipoExamen?->nombre_tipo_examen,
+            'nombre_examen' => $examen->nombre_examen,
             'fecha' => $this->fechaFormulario($examen->fecha),
             'hora_inicio' => $examen->hora_inicio === null
                 ? null

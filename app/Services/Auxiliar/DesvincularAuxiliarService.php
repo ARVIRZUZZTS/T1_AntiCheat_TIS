@@ -2,9 +2,13 @@
 
 /**
  * @file    DesvincularAuxiliarService.php
+ *
  * @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
+ *
  * @created 2026-11-27
+ *
  * @description Retira asignaciones de auxiliares sin eliminar sus cuentas.
+ *
  * @changelog
  * - 2026-11-27  [Alisson D. Alvarado]  feat: desvincular cursos y exámenes individuales.
  */
@@ -14,6 +18,7 @@ namespace App\Services\Auxiliar;
 use App\Enums\CursoEstado;
 use App\Models\Rol;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /** Agrupa las asignaciones y reutiliza las comprobaciones de propiedad existentes. */
 class DesvincularAuxiliarService
@@ -21,8 +26,9 @@ class DesvincularAuxiliarService
     /**
      * Lista auxiliares y asignaciones relacionadas con cursos activos del docente.
      *
-     * @param int $idDocente Docente autenticado.
+     * @param  int  $idDocente  Docente autenticado.
      * @return array Lista de auxiliares con cursos y exámenes.
+     *
      * @author Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
      */
     public function listar(int $idDocente): array
@@ -62,7 +68,7 @@ class DesvincularAuxiliarService
                 'examenes' => $examenes->get($auxiliar->id_usuario, collect())->groupBy('id_examen')
                     ->map(function ($filas): array {
                         $examen = $filas->first();
-                        $nombre = $examen->nombre_tipo_examen ?: ($examen->nombre_examen ?: 'Examen');
+                        $nombre = trim((string) ($examen->nombre_examen ?? '')) ?: ($examen->nombre_tipo_examen ?: 'Examen');
 
                         return [
                             'id' => (int) $examen->id_examen,
@@ -77,11 +83,12 @@ class DesvincularAuxiliarService
     /**
      * Retira el curso y sus asignaciones directas a exámenes en una transacción.
      *
-     * @param int $idDocente Propietario del curso.
-     * @param int $idAuxiliar Auxiliar seleccionado.
-     * @param int $idCurso Curso seleccionado.
-     * @return void
-     * @throws \Illuminate\Validation\ValidationException Si la asignación no es válida.
+     * @param  int  $idDocente  Propietario del curso.
+     * @param  int  $idAuxiliar  Auxiliar seleccionado.
+     * @param  int  $idCurso  Curso seleccionado.
+     *
+     * @throws ValidationException Si la asignación no es válida.
+     *
      * @author Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
      */
     public function quitarCurso(int $idDocente, int $idAuxiliar, int $idCurso): void

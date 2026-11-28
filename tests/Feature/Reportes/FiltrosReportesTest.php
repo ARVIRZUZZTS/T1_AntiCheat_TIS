@@ -247,9 +247,8 @@ class FiltrosReportesTest extends TestCase
     {
         $banderas = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT;
         $primero = substr((string) json_encode($texto, $banderas), 1, -1);
-        $segundo = substr((string) json_encode($primero, $banderas), 1, -1);
 
-        return $segundo;
+        return substr((string) json_encode($primero, $banderas), 1, -1);
     }
 
     private function crearEsquema(): void
@@ -303,6 +302,7 @@ class FiltrosReportesTest extends TestCase
             $tabla->integer('duracion')->nullable();
             $tabla->integer('creador');
             $tabla->integer('tipo_examen');
+            $tabla->string('nombre_examen')->nullable();
         });
         Schema::create('examen_curso', function (Blueprint $tabla): void {
             $tabla->integer('id_examen');

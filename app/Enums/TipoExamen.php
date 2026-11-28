@@ -7,7 +7,7 @@
  *
  * @created 2026-10-05
  *
- * @updated 2026-11-24
+ * @updated 2026-11-28
  *
  * @description
  * Enum de dominio con los tipos de examen admitidos por la base de datos
@@ -15,7 +15,8 @@
  * valores válidos y de su significado: el listado de exámenes de la materia y
  * el selector del formulario de alta toman de acá el nombre a mostrar, en vez
  * de dejar los valores crudos del catálogo sueltos en las pantallas. `examen
- * parcial` se dividió en primer parcial, segundo parcial y evaluación corriente.
+ * parcial` se dividió en primer parcial, segundo parcial y `otro`, que admite
+ * nombre libre.
  *
  * Ojo con el nombre: este enum NO es {@see \App\Models\TipoExamen}, que mapea la
  * tabla `tipo_examen` para leerla con Eloquent.
@@ -42,7 +43,7 @@ enum TipoExamen: string
 
     case ExamenSegundoParcial = 'examen segundo parcial';
 
-    case EvaluacionCorriente = 'evaluacion corriente';
+    case Otro = 'otro';
 
     case ExamenFinal = 'examen final';
 
@@ -57,7 +58,7 @@ enum TipoExamen: string
         return match ($this) {
             self::ExamenPrimerParcial => 'Examen primer parcial',
             self::ExamenSegundoParcial => 'Examen segundo parcial',
-            self::EvaluacionCorriente => 'Evaluacion corriente',
+            self::Otro => 'Otro',
             self::ExamenFinal => 'Examen final',
             self::SegundaInstancia => 'Segunda instancia',
         };
@@ -70,10 +71,16 @@ enum TipoExamen: string
      *
      * @param  ?string  $valor  Valor de `nombre_tipo_examen` (o null si el
      *                          examen no tiene tipo).
+     * @param  ?string  $nombre  Nombre libre guardado en `examen.nombre_examen`;
+     *                           gana cuando el tipo es `otro`.
      * @return ?string Nombre legible, o null si no hay tipo.
      */
-    public static function etiquetaDe(?string $valor): ?string
+    public static function etiquetaDe(?string $valor, ?string $nombre = null): ?string
     {
+        if ($nombre !== null && trim($nombre) !== '') {
+            return trim($nombre);
+        }
+
         if ($valor === null) {
             return null;
         }

@@ -7,7 +7,7 @@
  *
  * @created 2026-10-21
  *
- * @updated 2026-11-27
+ * @updated 2026-11-28
  *
  * @description
  * Arma los datos de los dos selectores de la pantalla de reportes: la lista de
@@ -50,6 +50,8 @@
  *   para que los tres reportes compartan el mismo titulo/subtitulo.
  * - 2026-11-27  [Alex Candia]  fix: los selectores muestran solo cursos/examenes
  *   con datos del reporte y el curso incluye su gestion.
+ * - 2026-11-28  [Equipo T1]  fix: la etiqueta del examen usa el nombre libre
+ *   guardado en `examen.nombre_examen` cuando el tipo es `otro`.
  */
 
 namespace App\Services\Reporte;
@@ -238,6 +240,7 @@ class ListarFiltrosReporteService
                 'examen.fecha',
                 'examen.hora_inicio',
                 'examen.duracion',
+                'examen.nombre_examen',
                 'tipo_examen.nombre_tipo_examen',
             );
 
@@ -286,7 +289,7 @@ class ListarFiltrosReporteService
     /**
      * Etiqueta legible del examen.
      *
-     * @param  object{nombre_tipo_examen: ?string, fecha: ?string}  $examen
+     * @param  object{nombre_tipo_examen: ?string, nombre_examen: ?string, fecha: ?string}  $examen
      */
     private function etiquetaExamen(object $examen): string
     {
@@ -296,11 +299,11 @@ class ListarFiltrosReporteService
     /**
      * Tipo de examen legible para el subtítulo de los reportes.
      *
-     * @param  object{nombre_tipo_examen: ?string}  $examen
+     * @param  object{nombre_tipo_examen: ?string, nombre_examen: ?string}  $examen
      */
     private function tipoExamen(object $examen): string
     {
-        return TipoExamen::etiquetaDe($examen->nombre_tipo_examen) ?? 'Sin tipo';
+        return TipoExamen::etiquetaDe($examen->nombre_tipo_examen, $examen->nombre_examen) ?? 'Sin tipo';
     }
 
     /**

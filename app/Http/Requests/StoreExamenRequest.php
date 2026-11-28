@@ -304,6 +304,12 @@ class StoreExamenRequest extends FormRequest
             // messages(), así que el mensaje siempre salía en inglés. La lista
             // sale igual del enum, que sigue siendo la única fuente de valores.
             'tipo_examen' => ['required', 'in:'.implode(',', array_column(TipoExamen::cases(), 'value'))],
+            'nombre_examen' => [
+                'nullable',
+                'string',
+                'max:100',
+                'required_if:tipo_examen,'.TipoExamen::Otro->value,
+            ],
             // El regex exige los cuatro dígitos del año: `date_format` acepta
             // `10/12/262` y eso se guardaba como el año 0262. El año en sí lo
             // completa el modal con el año en curso.
@@ -352,6 +358,9 @@ class StoreExamenRequest extends FormRequest
     {
         return [
             'tipo_examen.required' => 'Seleccione el tipo de examen.',
+            'nombre_examen.required_if' => 'Ingrese el nombre del examen.',
+            'nombre_examen.string' => 'Ingrese un nombre valido.',
+            'nombre_examen.max' => 'El nombre del examen no debe superar los 100 caracteres.',
             'fecha.required' => 'Ingrese la fecha.',
             'fecha.regex' => 'Ingrese una fecha valida.',
             'fecha.date_format' => 'Ingrese una fecha valida.',
@@ -390,6 +399,7 @@ class StoreExamenRequest extends FormRequest
     {
         return [
             'tipo_examen' => 'tipo de examen',
+            'nombre_examen' => 'nombre del examen',
             'fecha' => 'fecha',
             'hora_inicio' => 'hora de inicio',
             'duracion' => 'duracion',

@@ -52,6 +52,7 @@ namespace App\Services\Auxiliar;
 use App\Enums\CursoEstado;
 use App\Enums\EstadoCuenta;
 use App\Models\Rol;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -160,7 +161,7 @@ class ListarAsignacionesAuxiliaresService
      * curso activo asignado y una por (examen por venir asignado, curso activo
      * del docente). Lo archivado o pasado no se muestra (sigue en la base).
      *
-     * @return list<\Illuminate\Database\Query\Builder>
+     * @return list<Builder>
      */
     private function asignaciones(int $idDocente, Carbon $ahora): array
     {
@@ -187,7 +188,7 @@ class ListarAsignacionesAuxiliaresService
             ->where('c.sis_doc', $idDocente)
             ->where('c.estado', CursoEstado::EnCurso->value)
             ->where(fn ($consulta) => $this->futuro($consulta, $ahora))
-            ->selectRaw("'asignacion' as origen, 'examen' as tipo, ae.id_auxiliar, e.id_examen as id, c.nombre_curso as texto, t.nombre_tipo_examen as tipo_examen, e.fecha, e.hora_inicio, ae.ver_ingreso, ae.ver_monitor, null as proximo");
+            ->selectRaw("'asignacion' as origen, 'examen' as tipo, ae.id_auxiliar, e.id_examen as id, c.nombre_curso as texto, e.nombre_examen as nombre_examen, t.nombre_tipo_examen as tipo_examen, e.fecha, e.hora_inicio, ae.ver_ingreso, ae.ver_monitor, null as proximo");
 
         return [$cursos, $examenes];
     }
@@ -200,7 +201,7 @@ class ListarAsignacionesAuxiliaresService
      * docente responsable en los que el coordinador mismo esta asignado, y los
      * examenes de esos cursos.
      *
-     * @return list<\Illuminate\Database\Query\Builder>
+     * @return list<Builder>
      */
     private function opciones(int $idDocente, Carbon $ahora, ?int $idCoordinador = null): array
     {
@@ -228,7 +229,7 @@ class ListarAsignacionesAuxiliaresService
                     ->where('aec.id_auxiliar', $idCoordinador)
                     ->selectRaw('1'))))
             ->where(fn ($consulta) => $this->futuro($consulta, $ahora))
-            ->selectRaw("'opcion' as origen, 'examen' as tipo, null as id_auxiliar, e.id_examen as id, c.nombre_curso as texto, t.nombre_tipo_examen as tipo_examen, e.fecha, e.hora_inicio, null as ver_ingreso, null as ver_monitor, null as proximo");
+            ->selectRaw("'opcion' as origen, 'examen' as tipo, null as id_auxiliar, e.id_examen as id, c.nombre_curso as texto, e.nombre_examen as nombre_examen, t.nombre_tipo_examen as tipo_examen, e.fecha, e.hora_inicio, null as ver_ingreso, null as ver_monitor, null as proximo");
 
         return [$cursos, $examenes];
     }
@@ -266,7 +267,8 @@ class ListarAsignacionesAuxiliaresService
         return $filas->groupBy('id')
             ->map(function (Collection $grupo): array {
                 $fila = $grupo->first();
-                $tipo = trim((string) $fila->tipo_examen);
+                $tipo = trim((string) ($fila->nombre_examen ?? ''));
+                $tipo = $tipo === '' ? trim((string) $fila->tipo_examen) : $tipo;
                 $cursos = $grupo->pluck('texto')->filter()->unique()->sort()->implode(', ');
                 $cuando = $fila->fecha === null
                     ? 'Sin fecha'

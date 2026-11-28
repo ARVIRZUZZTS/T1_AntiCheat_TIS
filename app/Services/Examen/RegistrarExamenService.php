@@ -137,6 +137,7 @@ class RegistrarExamenService
             $examen->duracion = (int) $datos['duracion'];
             $examen->creador = $creador;
             $examen->tipo_examen = $this->idTipoExamen((string) $datos['tipo_examen']);
+            $examen->nombre_examen = $this->nombreExamen((string) $datos['tipo_examen'], $datos['nombre_examen'] ?? null);
             $examen->save();
 
             $examen->cursos()->attach($this->idsDeCursos($cursos));

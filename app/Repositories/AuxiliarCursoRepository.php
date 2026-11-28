@@ -89,6 +89,7 @@ class AuxiliarCursoRepository
                 'ae.id_auxiliar',
                 'e.id_examen',
                 'e.fecha',
+                'e.nombre_examen',
                 't.nombre_tipo_examen',
             ]);
     }
