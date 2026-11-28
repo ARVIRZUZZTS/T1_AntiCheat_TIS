@@ -42,6 +42,8 @@
  *   pendientes (sin "Asociar a un curso" aparte).
  * - 2026-11-23  [Valery D. Ortuno P]  test: rechazar y cancelar devuelven el
  *   error para el modal (los avisos son modales de la vista).
+ * - 2026-11-28  [Valery D. Ortuno P]  test: `auxiliar_curso` y
+ *   `auxiliar_examen` en el esquema (el detalle del examen las consulta).
  *
  * @see App\Livewire\Invitaciones\Index
  * @see App\Services\Invitacion\AsociarCursosInvitacionService
@@ -390,6 +392,9 @@ class ExamenCompartidoCursosTest extends TestCase
                 $t->integer('tipo_examen')->nullable();
             },
             'examen_curso' => fn (Blueprint $t) => [$t->integer('id_examen'), $t->integer('id_curso')],
+            // El detalle del examen tambien deja pasar al auxiliar asignado.
+            'auxiliar_curso' => fn (Blueprint $t) => [$t->integer('id_auxiliar'), $t->integer('id_curso'), $t->string('estado')],
+            'auxiliar_examen' => fn (Blueprint $t) => [$t->integer('id_auxiliar'), $t->integer('id_examen'), $t->boolean('ver_ingreso')->default(true), $t->boolean('ver_monitor')->default(true)],
             'ambiente' => fn (Blueprint $t) => [$t->integer('id_ambiente')->primary(), $t->string('nombre_ambiente')],
             'examen_ambiente' => fn (Blueprint $t) => [$t->integer('id_examen'), $t->integer('id_ambiente')],
             'estudiante' => function (Blueprint $t): void {

@@ -1,5 +1,22 @@
 <?php
 
+/**
+ * @file    FiltrosReportesTest.php
+ *
+ * @author  Alex Candia <alex.leonar.candia@gmail.com>
+ *
+ * @created 2026-11-27
+ *
+ * @description
+ * Cubre los selectores compartidos de Reportes. Cada subopción debe traer solo
+ * los cursos y exámenes con datos del reporte correspondiente, con la gestión
+ * en la etiqueta del curso. También verifica que no queden datos de prueba en
+ * el HTML. Corre sobre SQLite en memoria para no depender de PostgreSQL.
+ *
+ * @see  App\Services\Reporte\ListarFiltrosReporteService
+ * @see  resources/views/pages/reportes.blade.php
+ */
+
 namespace Tests\Feature\Reportes;
 
 use App\Enums\Motivo;

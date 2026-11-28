@@ -29,6 +29,8 @@
  * - 2026-11-19  [Valery D. Ortuno P]  feat: creacion inicial.
  * - 2026-11-23  [Valery D. Ortuno P]  fix: reglas y materiales del examen, no de
  *   la configuracion de cada docente: en un examen compartido son los mismos.
+ * - 2026-11-28  [Valery D. Ortuno P]  feat: tambien lo ve el auxiliar asignado
+ *   al examen (por su curso activo o suelto), para su Ver examenes.
  *
  * @see  App\Http\Controllers\Api\ExamenDetalleController
  * @see  App\Services\Monitoreo\GenerarReporteAsistenciaService
@@ -37,6 +39,7 @@
 namespace App\Services\Examen;
 
 use App\Enums\InvitacionEstado;
+use App\Services\Auxiliar\AccesoAuxiliarService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -82,8 +85,12 @@ class ObtenerDetalleExamenService
                 .' or exists (select 1 from examen_curso ec join curso c on c.id_curso = ec.id_curso where ec.id_examen = e.id_examen and c.sis_doc = ?)'
                 .' or exists (select 1 from configuracion_examen_docente ced where ced.id_examen = e.id_examen and ced.id_docente = ?)'
                 .' or exists (select 1 from invitacion_examen_compartido i where i.id_examen = e.id_examen and i.id_docente_invitado = ? and i.estado = ?)'
+                // El auxiliar asignado: por un curso activo del examen o suelto.
+                .' or exists (select 1 from auxiliar_curso ac join examen_curso ec2 on ec2.id_curso = ac.id_curso where ec2.id_examen = e.id_examen and ac.id_auxiliar = ? and ac.estado = ?)'
+                .' or exists (select 1 from auxiliar_examen ae where ae.id_examen = e.id_examen and ae.id_auxiliar = ? and (ae.ver_ingreso = ? or ae.ver_monitor = ?))'
                 .' then 1 else 0 end as puede_ver',
-                [$idDocente, $idDocente, $idDocente, $idDocente, InvitacionEstado::Aceptada->value],
+                [$idDocente, $idDocente, $idDocente, $idDocente, InvitacionEstado::Aceptada->value,
+                    $idDocente, AccesoAuxiliarService::ESTADO_ACTIVO, $idDocente, true, true],
             )
             ->first();
 

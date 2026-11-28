@@ -39,6 +39,8 @@
     - 2026-11-18  [Alex Candia]  refactor: deja de usar el parcial con pestañas;
       ahora incluye examenes-lista, sin formularios ni botones de otras
       subopciones del menú.
+    - 2026-11-28  [Valery D. Ortuno P]  feat: tambien es "Ver examenes" del
+      auxiliar, que pasa las URLs de su listado y detalle.
 
     @see  App\Http\Controllers\ExamenController
     @see  App\Services\Curso\ListarCursosDocenteService
@@ -54,6 +56,9 @@
         @include('partials.examenes-lista', [
             'cursos' => $cursos,
             'cursoInicial' => $cursoInicial,
+            'urlListaGlobal' => $urlListaGlobal ?? null,
+            'urlListaCurso' => $urlListaCurso ?? null,
+            'urlDetalle' => $urlDetalle ?? null,
         ])
     </div>
 @endsection

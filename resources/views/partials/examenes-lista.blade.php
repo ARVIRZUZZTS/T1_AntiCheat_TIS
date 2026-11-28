@@ -42,6 +42,9 @@
       numero ("Todos 35"). El selector de curso vuelve a mostrar solo el nombre.
     - 2026-11-24  [Valery D. Ortuno P]  style: el selector de curso es mas ancho en
       escritorio (en movil sigue ocupando todo el ancho).
+    - 2026-11-28  [Valery D. Ortuno P]  feat: las URLs del listado y del detalle
+      se pueden pasar desde la pagina, asi Ver examenes del auxiliar usa esta
+      misma vista con sus examenes asignados.
     - 2026-11-20  [OchoaCesar]  refactor: la eliminación de examen pasa a la
       página propia /examenes/eliminar (subopción del sidebar); se retiran de
       aquí el botón "Eliminar" de la tarjeta, el aviso de bloqueo y sus
@@ -56,8 +59,10 @@
     $cursos = $cursos ?? ($curso !== null ? collect([$curso]) : collect());
     // La página lista solo cursos activos con examenes; el selector de la vista acota el resultado.
     $listadoGlobal = $curso === null;
-    $urlListaGlobal = route('api.examenes.listar');
-    $urlListaCurso = route('api.cursos.examenes.listar', ['idCurso' => '__CURSO__']);
+    // El auxiliar pasa las suyas (solo sus examenes asignados).
+    $urlListaGlobal = $urlListaGlobal ?? route('api.examenes.listar');
+    $urlListaCurso = $urlListaCurso ?? route('api.cursos.examenes.listar', ['idCurso' => '__CURSO__']);
+    $urlDetalle = $urlDetalle ?? route('api.examenes.detalle', ['examen' => '__ID__']);
 
     // Solo el nombre: "Anfitrion" / "Invitado" es de un examen compartido,
     // no de un curso (lo muestran las tarjetas de cada examen).
@@ -73,7 +78,7 @@
          cursoFijo: @js((string) ($curso?->id_curso ?? '')),
          urlListaGlobal: @js($urlListaGlobal),
          urlListaCurso: @js($urlListaCurso),
-         urlDetalle: @js(route('api.examenes.detalle', ['examen' => '__ID__'])),
+         urlDetalle: @js($urlDetalle),
          // Vacio = todos los cursos.
          cursoLista: @js($listadoGlobal ? '' : (string) ($curso?->id_curso ?? '')),
          examenes: [],

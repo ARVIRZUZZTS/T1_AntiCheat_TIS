@@ -1,4 +1,4 @@
-﻿{{--
+{{--
     @file    ingresos-ilegales.blade.php
     @author  Alex Candia <alex.leonar.candia@gmail.com>
     @created 2026-10-23
