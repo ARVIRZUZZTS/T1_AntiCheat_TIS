@@ -124,7 +124,6 @@
 
 use App\Enums\CursoEstado;
 use App\Http\Controllers\Admin\BackupController;
-use App\Http\Controllers\Admin\InicioAdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConfirmarRegistroController;
 use App\Http\Controllers\CursoController;
@@ -140,6 +139,9 @@ use App\Livewire\Admin\Backups as AdminBackups;
 use App\Livewire\Admin\Bitacora as AdminBitacora;
 use App\Livewire\Admin\CrearUsuario as AdminCrearUsuario;
 use App\Livewire\Admin\GestionUsuarios as AdminGestionUsuarios;
+use App\Livewire\Admin\Reportes\Cursos as AdminReportesCursos;
+use App\Livewire\Admin\Reportes\Docentes as AdminReportesDocentes;
+use App\Livewire\Admin\Reportes\Sistema as AdminReportesSistema;
 use App\Livewire\Auxiliares\AsignarAuxiliar;
 use App\Livewire\Auxiliares\CrearAuxiliar;
 use App\Livewire\Auxiliares\DesvincularAuxiliar;
@@ -260,11 +262,17 @@ Route::get('/registro/confirmar/{usuario}', ConfirmarRegistroController::class)
 // Panel del administrador (rol administrador). Docentes y auxiliares reciben
 // 403 a todo esto, también por URL (middleware `administrador`).
 Route::middleware(['auth', 'administrador'])->prefix('admin')->name('admin.')->group(function (): void {
-    Route::get('/', InicioAdminController::class)->name('inicio');
+    // El administrador no tiene pantalla de inicio: entra directo a Usuarios.
+    Route::redirect('/', '/admin/usuarios');
     Route::get('/usuarios', AdminGestionUsuarios::class)->name('usuarios');
     Route::get('/usuarios/crear', AdminCrearUsuario::class)->name('usuarios.crear');
     Route::view('/roles', 'pages.admin.roles')->name('roles');
     Route::get('/bitacora', AdminBitacora::class)->name('bitacora');
+    // Reportes generales / del sistema (solo lectura), en subsecciones.
+    Route::redirect('/reportes', '/admin/reportes/docentes');
+    Route::get('/reportes/docentes', AdminReportesDocentes::class)->name('reportes.docentes');
+    Route::get('/reportes/cursos', AdminReportesCursos::class)->name('reportes.cursos');
+    Route::get('/reportes/sistema', AdminReportesSistema::class)->name('reportes.sistema');
     Route::get('/backups', AdminBackups::class)->name('backups');
     Route::get('/backups/descargar/{archivo}', [BackupController::class, 'descargar'])
         ->name('backups.descargar');

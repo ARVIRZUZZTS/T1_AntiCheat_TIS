@@ -21,7 +21,7 @@ class InicioController extends Controller
         $roles = $usuario->roles;
 
         if ($roles->contains('nombre_rol', Rol::NOMBRE_ADMINISTRADOR)) {
-            return 'admin.inicio';
+            return 'admin.usuarios';
         }
 
         if ($roles->contains('nombre_rol', Rol::NOMBRE_AUXILIAR)) {

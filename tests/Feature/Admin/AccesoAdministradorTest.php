@@ -81,21 +81,29 @@ class AccesoAdministradorTest extends TestCase
     {
         $this->actingAs(Usuario::findOrFail(self::ADMIN));
 
-        $this->get(route('admin.inicio'))->assertOk();
+        // El admin no tiene inicio: /admin redirige a Usuarios.
+        $this->get('/admin')->assertRedirect(route('admin.usuarios'));
         $this->get(route('admin.usuarios'))->assertOk();
         $this->get(route('admin.usuarios.crear'))->assertOk();
         $this->get(route('admin.roles'))->assertOk();
         $this->get(route('admin.bitacora'))->assertOk();
+        $this->get(route('admin.reportes.docentes'))->assertOk();
+        $this->get(route('admin.reportes.cursos'))->assertOk();
+        $this->get(route('admin.reportes.sistema'))->assertOk();
         $this->get(route('admin.backups'))->assertOk();
+        // El admin también tiene la bandeja de notificaciones (solo lectura).
+        $this->get(route('notificaciones'))->assertOk();
     }
 
     public function test_un_docente_recibe_403_en_el_panel_admin(): void
     {
         $this->actingAs(Usuario::findOrFail(self::DOCENTE));
 
-        $this->get(route('admin.inicio'))->assertForbidden();
+        $this->get('/admin')->assertForbidden();
         $this->get(route('admin.usuarios'))->assertForbidden();
         $this->get(route('admin.bitacora'))->assertForbidden();
+        $this->get(route('admin.reportes.docentes'))->assertForbidden();
+        $this->get(route('admin.reportes.sistema'))->assertForbidden();
         $this->get(route('admin.backups'))->assertForbidden();
     }
 
@@ -103,7 +111,7 @@ class AccesoAdministradorTest extends TestCase
     {
         $this->actingAs(Usuario::findOrFail(self::AUXILIAR));
 
-        $this->get(route('admin.inicio'))->assertForbidden();
+        $this->get('/admin')->assertForbidden();
         $this->get(route('admin.usuarios'))->assertForbidden();
     }
 
