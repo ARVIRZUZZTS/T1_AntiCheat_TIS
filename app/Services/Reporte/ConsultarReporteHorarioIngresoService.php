@@ -68,7 +68,7 @@ class ConsultarReporteHorarioIngresoService
             ],
             'examen' => [
                 'id' => (int) $examen->id_examen,
-                'tipo' => TipoExamen::etiquetaDe($examen->tipoExamen?->nombre_tipo_examen) ?? 'Sin tipo',
+                'tipo' => TipoExamen::etiquetaDe($examen->tipoExamen?->nombre_tipo_examen, $examen->nombre_examen) ?? 'Sin tipo',
                 'fecha' => $examen->fecha,
                 'fecha_formateada' => $examen->fecha === null
                     ? null
@@ -94,15 +94,15 @@ class ConsultarReporteHorarioIngresoService
                 'ultimo_ingreso' => $this->formatearHora($horas->max()),
             ],
             'estudiantes' => $estudiantes
-            ->map(fn (array $estudiante): array => [
-                'sis' => $estudiante['sis'],
-                'nombres' => $estudiante['nombres'],
-                'apellidos' => $estudiante['apellidos'],
-                'aula' => $estudiante['aula'],
-                'hora_ingreso' => $estudiante['hora_ingreso'],
-                'hora_salida' => $estudiante['hora_salida'] ?? null,
-                'fecha_ingreso' => $examen->fecha,
-            ])
+                ->map(fn (array $estudiante): array => [
+                    'sis' => $estudiante['sis'],
+                    'nombres' => $estudiante['nombres'],
+                    'apellidos' => $estudiante['apellidos'],
+                    'aula' => $estudiante['aula'],
+                    'hora_ingreso' => $estudiante['hora_ingreso'],
+                    'hora_salida' => $estudiante['hora_salida'] ?? null,
+                    'fecha_ingreso' => $examen->fecha,
+                ])
                 ->values()
                 ->all(),
             'sin_datos' => $estudiantes->isEmpty(),

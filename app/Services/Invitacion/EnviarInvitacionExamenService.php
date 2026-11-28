@@ -128,7 +128,7 @@ class EnviarInvitacionExamenService
             .'(select u.correo from usuario u where u.id_usuario = ?) as correo_invitado, '
             .'exists (select 1 from invitacion_examen_compartido i where i.id_examen = ? and i.id_docente_invitado = ? and i.estado in (?, ?)) as ya_invitado, '
             .'exists (select 1 from examen_curso ec join curso c on c.id_curso = ec.id_curso where ec.id_examen = ? and c.sis_doc = ?) as comparte, '
-            .'(select t.nombre_tipo_examen from tipo_examen t where t.id_tipo_examen = ?) as tipo, '
+            .'coalesce(nullif(?, \'\'), (select t.nombre_tipo_examen from tipo_examen t where t.id_tipo_examen = ?)) as tipo, '
             .'(select '.$materias.' from examen_curso ec join curso c on c.id_curso = ec.id_curso where ec.id_examen = ?) as materias',
             [
                 $invitador->id_usuario, Rol::NOMBRE_DOCENTE,
@@ -137,7 +137,7 @@ class EnviarInvitacionExamenService
                 $idInvitado, $idInvitado, $idInvitado, $idInvitado,
                 $examen->id_examen, $idInvitado, InvitacionEstado::Pendiente->value, InvitacionEstado::Aceptada->value,
                 $examen->id_examen, $idInvitado,
-                $examen->tipo_examen,
+                $examen->nombre_examen, $examen->tipo_examen,
                 $examen->id_examen,
             ],
         );

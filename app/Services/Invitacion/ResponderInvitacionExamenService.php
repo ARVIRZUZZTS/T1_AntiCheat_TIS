@@ -5,6 +5,7 @@ namespace App\Services\Invitacion;
 use App\Enums\InvitacionEstado;
 use App\Models\InvitacionExamenCompartido;
 use App\Models\Usuario;
+use App\Services\Curso\AsegurarCursoEditableService;
 use App\Services\Examen\ConfiguracionExamenDocenteService;
 use App\Services\Notificacion\NotificacionService;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ class ResponderInvitacionExamenService
     public function __construct(
         private readonly NotificacionService $notificaciones,
         private readonly ConfiguracionExamenDocenteService $configuraciones,
-        private readonly \App\Services\Curso\AsegurarCursoEditableService $editable,
+        private readonly AsegurarCursoEditableService $editable,
     ) {}
 
     /**
@@ -117,7 +118,7 @@ class ResponderInvitacionExamenService
             'estado' => $invitacion->estado->value,
             'examen' => [
                 'id' => (int) $examen->id_examen,
-                'tipo' => $examen->tipoExamen?->nombre_tipo_examen,
+                'tipo' => trim((string) ($examen->nombre_examen ?? '')) ?: $examen->tipoExamen?->nombre_tipo_examen,
                 'materias' => $examen->cursos->pluck('nombre_curso')->values()->all(),
             ],
             'invitador' => [

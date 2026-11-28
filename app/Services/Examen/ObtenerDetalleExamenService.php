@@ -76,7 +76,7 @@ class ObtenerDetalleExamenService
             ->leftJoin('usuario as u', 'u.id_usuario', '=', 'e.creador')
             ->where('e.id_examen', $idExamen)
             ->selectRaw(
-                't.nombre_tipo_examen as tipo, e.fecha, e.hora_inicio, e.duracion, e.creador as id_creador, '
+                't.nombre_tipo_examen as tipo, e.nombre_examen, e.fecha, e.hora_inicio, e.duracion, e.creador as id_creador, '
                 .sprintf(self::NOMBRE_USUARIO, 'u').' as creador, '
                 .'case when e.creador = ?'
                 .' or exists (select 1 from examen_curso ec join curso c on c.id_curso = ec.id_curso where ec.id_examen = e.id_examen and c.sis_doc = ?)'
@@ -103,7 +103,7 @@ class ObtenerDetalleExamenService
 
         return [
             'id' => $idExamen,
-            'tipo' => $this->texto($cabecera?->tipo) === null ? null : Str::ucfirst($this->texto($cabecera->tipo)),
+            'tipo' => $this->texto($cabecera->nombre_examen ?? $cabecera->tipo) === null ? null : Str::ucfirst($this->texto($cabecera->nombre_examen ?? $cabecera->tipo)),
             'fecha' => $cabecera->fecha === null ? null : Carbon::parse($cabecera->fecha)->format('d/m/Y'),
             'hora_inicio' => $inicio?->format('H:i'),
             // Misma regla que Examen::hora_fin: inicio + duracion.

@@ -64,7 +64,7 @@
  * - 2026-11-24  [Equipo T1]  test: toda etiqueta de examen lleva gestion, con
  *   mapa completo de cursos propios y texto de respaldo.
  * - 2026-11-24  [Equipo T1]  test: el alta toma los tipos de TipoExamen, que ya
- *   incluye primer/segundo parcial y evaluacion corriente.
+ *   incluye primer/segundo parcial y otro con nombre libre.
  * - 2026-11-27  [Equipo T1]  test: alta y edicion consultan los examenes del
  *   docente y muestran el aviso cuando la fecha ya esta ocupada.
  */
@@ -292,10 +292,31 @@ class ListadoExamenesVistaTest extends TestCase
         $this->assertSame([
             'examen primer parcial' => 'Examen primer parcial',
             'examen segundo parcial' => 'Examen segundo parcial',
-            'evaluacion corriente' => 'Evaluacion corriente',
+            'otro' => 'Otro',
             'examen final' => 'Examen final',
             'segunda instancia' => 'Segunda instancia',
         ], TipoExamen::opciones());
+
+        $this->assertSame('Examen de recuperación', TipoExamen::etiquetaDe('otro', '  Examen de recuperación  '));
+        $this->assertSame('Otro', TipoExamen::etiquetaDe('otro'));
+    }
+
+    public function test_el_formulario_pide_nombre_libre_para_el_tipo_otro(): void
+    {
+        $formulario = $this->fuente(resource_path('views/components/ui/form-crear-examen.blade.php'));
+        $peticion = $this->fuente(app_path('Http/Requests/StoreExamenRequest.php'));
+        $registrar = $this->fuente(app_path('Services/Examen/RegistrarExamenService.php'));
+        $actualizar = $this->fuente(app_path('Services/Examen/ActualizarExamenService.php'));
+
+        $this->assertStringContainsString("nombreExamen: @js(old('nombre_examen', ''))", $formulario);
+        $this->assertStringContainsString('get esOtro()', $formulario);
+        $this->assertStringContainsString('x-show="esOtro"', $formulario);
+        $this->assertStringContainsString('x-bind:required="esOtro"', $formulario);
+        $this->assertStringContainsString('nombre_examen: this.nombreExamenEnviado,', $formulario);
+        $this->assertStringContainsString("this.nombreExamen = datos.nombre_examen ?? '';", $formulario);
+        $this->assertStringContainsString("'required_if:tipo_examen,'.TipoExamen::Otro->value", $peticion);
+        $this->assertStringContainsString('$this->nombreExamen(', $registrar);
+        $this->assertStringContainsString('$this->nombreExamen(', $actualizar);
     }
 
     public function test_el_formulario_avisa_si_el_docente_ya_tiene_examen_ese_dia(): void
@@ -308,11 +329,11 @@ class ListadoExamenesVistaTest extends TestCase
         $this->assertStringContainsString("String(examen.id ?? '') !== String(idExcluido ?? '')", $formulario);
         $this->assertStringContainsString('x-on:submit="confirmarCreacion($event)"', $formulario);
         $this->assertStringContainsString('async confirmarCreacion(evento)', $formulario);
-        $this->assertStringContainsString('¿Está seguro de crear otro examen para ese día?', $formulario);
+        $this->assertStringContainsString('¿Esta seguro de crear otro examen para ese dia?', $formulario);
         $this->assertStringContainsString('this.fecha !== this.fechaOriginal', $formulario);
         $this->assertStringContainsString('this.fechaOriginal = this.fecha;', $formulario);
         $this->assertStringContainsString('async guardar()', $formulario);
-        $this->assertStringContainsString('¿Está seguro de guardar el examen en ese día?', $formulario);
+        $this->assertStringContainsString('¿Esta seguro de guardar el examen en ese dia?', $formulario);
         $this->assertStringContainsString('confirmarEdicion()', $formulario);
         $this->assertStringContainsString('Ya tiene un examen programado para el', $formulario);
         $this->assertStringContainsString('Examen ya programado', $formulario);

@@ -697,7 +697,8 @@ class NotificacionService
         $estudiante = $registro?->estudiante;
         $examen = $registro?->examen;
         $materia = (string) ($notificacion->curso->nombre_curso ?? $registro?->materia() ?? '');
-        $nombreExamen = $examen?->tipoExamen->nombre_tipo_examen ?? ($examen !== null ? 'Examen #'.$examen->id_examen : '');
+        $nombreExamen = trim((string) ($examen->nombre_examen ?? ''))
+            ?: ($examen->tipoExamen->nombre_tipo_examen ?? 'Examen #'.$examen->id_examen);
         $tipo = $notificacion->tipo ?? self::TIPO_POSIBLE_TRAMPOSO;
         $esCentral = $tipo === self::TIPO_CENTRAL_RIESGO;
 
@@ -738,7 +739,7 @@ class NotificacionService
         $examen = $invitacion?->examen;
         $invitador = $invitacion?->invitador;
         $tipoExamen = $examen !== null
-            ? $examen->tipoExamen->nombre_tipo_examen
+            ? (trim((string) ($examen->nombre_examen ?? '')) ?: ($examen->tipoExamen->nombre_tipo_examen ?? ''))
             : '';
         $materias = $examen === null
             ? []
@@ -783,7 +784,9 @@ class NotificacionService
         $invitacion = $notificacion->invitacion;
         $examen = $invitacion?->examen;
         $invitado = $invitacion?->invitado;
-        $tipoExamen = $examen !== null ? $examen->tipoExamen->nombre_tipo_examen : '';
+        $tipoExamen = $examen !== null
+            ? (trim((string) ($examen->nombre_examen ?? '')) ?: ($examen->tipoExamen->nombre_tipo_examen ?? ''))
+            : '';
         $materias = $examen === null
             ? []
             : $examen->cursos->pluck('nombre_curso')->filter()->values()->all();

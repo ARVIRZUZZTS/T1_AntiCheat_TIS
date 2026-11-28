@@ -79,7 +79,7 @@ class NotificarEliminacionExamenService
 
         $detalles = [
             'examen_id' => (int) $examen->id_examen,
-            'examen' => $examen->tipoExamen?->nombre_tipo_examen ?: $examen->nombre_examen ?: 'Examen',
+            'examen' => trim((string) ($examen->nombre_examen ?? '')) ?: ($examen->tipoExamen->nombre_tipo_examen ?? 'Examen'),
             'curso_id' => (int) $curso->id_curso,
             'curso' => $curso->nombre_curso,
             'eliminado_por' => $this->nombreCompleto($docente),

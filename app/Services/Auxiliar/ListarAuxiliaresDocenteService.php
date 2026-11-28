@@ -112,7 +112,8 @@ class ListarAuxiliaresDocenteService
     /** Etiqueta corta de un examen asignado: "Examen parcial · 22/11/2026". */
     private function etiquetaExamen(object $examen): string
     {
-        $tipo = trim((string) ($examen->nombre_tipo_examen ?? ''));
+        $tipo = trim((string) ($examen->nombre_examen ?? ''));
+        $tipo = $tipo === '' ? trim((string) ($examen->nombre_tipo_examen ?? '')) : $tipo;
         $tipo = $tipo === '' ? 'Examen' : ucfirst($tipo);
         $fecha = $examen->fecha !== null
             ? Carbon::parse($examen->fecha)->format('d/m/Y')

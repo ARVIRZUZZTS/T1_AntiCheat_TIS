@@ -65,7 +65,7 @@ class ListarExamenesAuxiliarService
                 ->where('ae.id_auxiliar', '=', $idAuxiliar))
             ->whereIn('e.id_examen', $this->idsAsignados($idAuxiliar))
             ->select([
-                'e.id_examen', 'e.fecha', 'e.hora_inicio', 'e.duracion', 't.nombre_tipo_examen',
+                'e.id_examen', 'e.fecha', 'e.hora_inicio', 'e.duracion', 'e.nombre_examen', 't.nombre_tipo_examen',
                 'c.nombre_curso', 'ac.id_auxiliar as curso_asignado', 'ae.ver_ingreso', 'ae.ver_monitor',
             ])
             ->get();
@@ -141,7 +141,8 @@ class ListarExamenesAuxiliarService
             $origen = 'Asignado a este examen';
         }
 
-        $tipo = trim((string) $fila->nombre_tipo_examen);
+        $tipo = trim((string) ($fila->nombre_examen ?? ''));
+        $tipo = $tipo === '' ? trim((string) $fila->nombre_tipo_examen) : $tipo;
 
         return [
             'id' => (int) $fila->id_examen,
