@@ -254,8 +254,23 @@
         ]))] : null,
     ]));
 
-    // El menu del auxiliar no debe sustituirse por opciones de otro rol.
-    if ($rolUsuario === \App\Models\Rol::NOMBRE_AUXILIAR) {
+    // El administrador tiene su propio menu: Usuarios, Roles y permisos,
+    // Bitacora y Backups. No ve las vistas de docente ni de auxiliar.
+    $adminItems = [
+        ['label' => 'Inicio', 'route' => 'admin.inicio'],
+        ['label' => 'Usuarios', 'children' => [
+            ['label' => 'Ver usuarios', 'route' => 'admin.usuarios'],
+            ['label' => 'Crear usuario', 'route' => 'admin.usuarios.crear'],
+        ]],
+        ['label' => 'Roles y permisos', 'route' => 'admin.roles'],
+        ['label' => 'Bitacora', 'route' => 'admin.bitacora'],
+        ['label' => 'Backups', 'route' => 'admin.backups'],
+    ];
+
+    // El menu del auxiliar o del administrador no se sustituye por el de otro rol.
+    if ($rolUsuario === \App\Models\Rol::NOMBRE_ADMINISTRADOR) {
+        $nav = $adminItems;
+    } elseif ($rolUsuario === \App\Models\Rol::NOMBRE_AUXILIAR) {
         $nav = $auxiliarItems;
     } elseif ($items) {
         $nav = $items;
@@ -374,6 +389,8 @@
         </ul>
 
         <div class="mt-auto pt-4">
+            {{-- El administrador no tiene bandeja de notificaciones. --}}
+            @if ($rolUsuario !== \App\Models\Rol::NOMBRE_ADMINISTRADOR)
             <a href="{{ route('notificaciones') }}" data-drawer-hide="{{ $id }}" @class([
                 'flex items-center px-3 py-2 rounded-base group',
                 'bg-neutral-primary-soft text-fg-brand' => $notificacionesActivas,
@@ -382,6 +399,7 @@
                 <span class="ms-3 flex-1 whitespace-nowrap">Notificaciones</span>
                 <span id="notificaciones-badge" class="hidden inline-flex items-center justify-center min-w-5 h-5 px-1.5 ms-2 text-xs font-medium bg-danger-soft text-fg-danger-strong rounded-full">0</span>
             </a>
+            @endif
 
             {{-- Bloque del usuario autenticado: avatar + nombre + rol. Sale
                  de auth()->user() (tabla `usuario`, login por cod_sis); sin
