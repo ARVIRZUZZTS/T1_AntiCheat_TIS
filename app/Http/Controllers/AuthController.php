@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\EstadoCuenta;
 use App\Models\Usuario;
 use App\Services\Auth\AutenticarUsuarioService;
+use App\Services\Bitacora\RegistrarBitacoraService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,8 +13,8 @@ class AuthController extends Controller
 {
     public function __construct(
         private readonly AutenticarUsuarioService $autenticador,
-    ) {
-    }
+        private readonly RegistrarBitacoraService $bitacora,
+    ) {}
 
     /**
      * Inicia sesión por el formulario web con el nombre de usuario (estándar) o
@@ -47,6 +48,14 @@ class AuthController extends Controller
 
         Auth::login($usuario);
         $request->session()->regenerate();
+
+        $this->bitacora->registrar(
+            RegistrarBitacoraService::INICIO_SESION,
+            $usuario,
+            'usuario',
+            $usuario->id_usuario,
+            'Inicio de sesión.',
+        );
 
         return redirect()->intended(route(InicioController::destino($usuario)));
     }
