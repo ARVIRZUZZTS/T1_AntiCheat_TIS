@@ -43,11 +43,11 @@ enum TipoExamen: string
 
     case ExamenSegundoParcial = 'examen segundo parcial';
 
-    case Otro = 'otro';
-
     case ExamenFinal = 'examen final';
 
     case SegundaInstancia = 'segunda instancia';
+
+    case Otro = 'otro';
 
     /**
      * Nombre del tipo tal como se lo muestra a la persona usuaria: el valor de
@@ -58,9 +58,9 @@ enum TipoExamen: string
         return match ($this) {
             self::ExamenPrimerParcial => 'Examen primer parcial',
             self::ExamenSegundoParcial => 'Examen segundo parcial',
-            self::Otro => 'Otro',
             self::ExamenFinal => 'Examen final',
             self::SegundaInstancia => 'Segunda instancia',
+            self::Otro => 'Otro',
         };
     }
 
