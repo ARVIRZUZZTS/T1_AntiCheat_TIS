@@ -13,6 +13,7 @@
     @updated 2026-11-23
     @updated 2026-11-24
     @updated 2026-11-28
+    @updated 2026-11-29
 
     @description
     Sidebar de navegacion del panel, en formato acordeon. Cada seccion
@@ -109,6 +110,21 @@
       asignar.
     - 2026-11-28  [Valery D. Ortuno P]  feat: "Eliminar estudiantes" debajo de
       "Ver estudiantes" (HU 34).
+    - 2026-11-29  [Valery D. Ortuno P]  fix: sale "Proximos Examenes" de
+      "Monitor en vivo" (docente y auxiliar): no es parte del sistema;
+      quedan Ingreso y Monitor.
+    - 2026-11-29  [Valery D. Ortuno P]  refactor: "Docentes" (Validar
+      registros) y "Mi cuenta" (Cambiar contrasena) del docente se unen en
+      "Administrar cuenta", al final, con el contador de solicitudes. El
+      "Mi cuenta" del auxiliar tambien pasa a "Administrar cuenta", para que
+      el grupo se llame igual en los dos menus.
+    - 2026-11-29  [Valery D. Ortuno P]  style: arriba el logo con el nombre de
+      la app y abajo Notificaciones, el usuario y Cerrar sesion quedan fijos;
+      solo el menu del medio hace scroll. Una linea separa el logo del menu y
+      otra el menu (Notificaciones incluido) del usuario. Sale el circulo con
+      las iniciales.
+      El alto pasa a `h-dvh` para que en el celular la barra del navegador no
+      tape Cerrar sesion.
 --}}
 
 
@@ -191,7 +207,6 @@
             ['label' => 'Dividir examen', 'route' => 'examenes.dividir'],
         ]],
         ['label' => 'Monitor en vivo', 'children' => [
-            ['label' => 'Próximos Exámenes', 'route' => 'monitoreo.proximos'],
             ['label' => 'Ingreso', 'route' => 'monitoreo.ingreso'],
             ['label' => 'Monitor', 'route' => 'monitoreo'],
         ]],
@@ -207,12 +222,6 @@
             ['label' => 'Asignar auxiliar', 'route' => 'auxiliares.asignar'],
             ['label' => 'Desvincular auxiliar', 'route' => 'auxiliares.desvincular'],
         ]],
-        // Validacion del registro de docentes (HU 26): el contador muestra las
-        // solicitudes pendientes y se actualiza al aprobar o rechazar.
-        ['label' => 'Docentes', 'countEvent' => 'solicitudes-registro',
-            'count' => $contarSolicitudesRegistro, 'children' => [
-            ['label' => 'Validar registros', 'route' => 'docentes'],
-        ]],
         ['label' => 'Invitaciones', 'countEvent' => 'invitaciones-pendientes',
             'count' => $contarPendientesInvitaciones, 'children' => [
             ['label' => 'Enviar invitacion', 'route' => 'invitaciones.enviar'],
@@ -222,7 +231,12 @@
             ['label' => 'Incidencias confirmadas', 'route' => 'central-riesgo.incidencias'],
             ['label' => 'Incidencias pendientes', 'route' => 'central-riesgo.sospechosos'],
         ]],
-        ['label' => 'Mi cuenta', 'children' => [
+        // Validacion del registro de docentes (HU 26) y la cuenta propia. El
+        // contador muestra las solicitudes pendientes y se actualiza al
+        // aprobar o rechazar.
+        ['label' => 'Administrar cuenta', 'countEvent' => 'solicitudes-registro',
+            'count' => $contarSolicitudesRegistro, 'children' => [
+            ['label' => 'Validar registros', 'route' => 'docentes'],
             ['label' => 'Cambiar contrasena', 'route' => 'perfil.cambiar-contrasena'],
         ]],
     ];
@@ -234,7 +248,6 @@
         : ['ingreso' => false, 'monitor' => false];
 
     $monitorAuxiliar = array_values(array_filter([
-        $paginasAuxiliar['ingreso'] ? ['label' => 'Próximos Exámenes', 'route' => 'monitoreo.proximos'] : null,
         $paginasAuxiliar['ingreso'] ? ['label' => 'Ingreso', 'route' => 'monitoreo.ingreso'] : null,
         $paginasAuxiliar['monitor'] ? ['label' => 'Monitor', 'route' => 'monitoreo'] : null,
     ]));
@@ -255,7 +268,7 @@
             $usuario->puede_crear_auxiliares ? ['label' => 'Crear auxiliar', 'route' => 'auxiliares.crear'] : null,
             $usuario->puede_asignar_auxiliares ? ['label' => 'Asignar auxiliar', 'route' => 'auxiliares.asignar'] : null,
         ]))] : null,
-        ['label' => 'Mi cuenta', 'children' => [
+        ['label' => 'Administrar cuenta', 'children' => [
             ['label' => 'Cambiar contrasena', 'route' => 'perfil.cambiar-contrasena'],
         ]],
     ]));
@@ -293,15 +306,16 @@
     $notificacionesActivas = $current !== '' && request()->routeIs('notificaciones', 'notificaciones.*');
 @endphp
 
-<aside id="{{ $id }}" class="shrink-0 fixed inset-y-0 start-0 z-40 h-screen w-72 lg:sticky lg:top-0 lg:z-auto lg:w-[18%] bg-surface-sidebar text-neutral-primary transition-transform -translate-x-full lg:translate-x-0" aria-label="Sidebar">
+<aside id="{{ $id }}" class="shrink-0 fixed inset-y-0 start-0 z-40 h-dvh w-72 lg:sticky lg:top-0 lg:z-auto lg:w-[18%] bg-surface-sidebar text-neutral-primary transition-transform -translate-x-full lg:translate-x-0" aria-label="Sidebar">
     <button type="button" data-drawer-hide="{{ $id }}" aria-controls="{{ $id }}"
             class="lg:hidden absolute top-2.5 end-2.5 flex items-center justify-center text-neutral-primary hover:bg-brand-strong rounded-base w-9 h-9">
         <span class="sr-only">Close sidebar</span>
         <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 17.94 6M18 18 6.06 6"/></svg>
     </button>
 
-    <div class="flex flex-col h-full px-4 py-5 overflow-y-auto">
-        <a href="{{ route('inicio') }}" class="flex items-center mb-8">
+    <div class="flex flex-col h-full py-5">
+        {{-- Fijo arriba: logo y nombre de la app. --}}
+        <a href="{{ route('inicio') }}" class="flex shrink-0 items-center mx-4 mb-4 border-b border-brand-medium/40 pb-5 max-lg:pe-8">
             @if (! empty($logo))
                 {{ $logo }}
             @else
@@ -319,7 +333,8 @@
             @endif
         </a>
 
-        <ul class="space-y-1 font-medium">
+        {{-- Solo el menu hace scroll; arriba y abajo quedan fijos. --}}
+        <ul class="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 font-medium">
             @foreach ($nav as $indice => $item)
                 @php $children = $item['children'] ?? null; @endphp
 
@@ -398,7 +413,8 @@
             @endforeach
         </ul>
 
-        <div class="mt-auto pt-4">
+        {{-- Fijo abajo: notificaciones, usuario y cerrar sesion. --}}
+        <div class="shrink-0 mt-3 px-4">
             {{-- Notificaciones: la misma bandeja de solo lectura para docente,
                  auxiliar y administrador (cada uno ve los avisos a su id). --}}
             <a href="{{ route('notificaciones') }}" data-drawer-hide="{{ $id }}" @class([
@@ -410,13 +426,12 @@
                 <span id="notificaciones-badge" class="hidden inline-flex items-center justify-center min-w-5 h-5 px-1.5 ms-2 text-xs font-medium bg-danger-soft text-fg-danger-strong rounded-full">0</span>
             </a>
 
-            {{-- Bloque del usuario autenticado: avatar + nombre + rol. Sale
-                 de auth()->user() (tabla `usuario`, login por cod_sis); sin
+            {{-- Bloque del usuario autenticado: nombre + rol. Sale de
+                 auth()->user() (tabla `usuario`, login por cod_sis); sin
                  sesion no se muestra nada en vez de inventar datos. --}}
             @if ($usuario)
-                <div class="mt-4 flex items-center gap-3 border-t border-brand-medium/40 pt-4">
-                    <x-ui.avatar :name="$nombreUsuario" size="sm" class="shrink-0" />
-                    <div class="min-w-0">
+                <div class="mt-3 border-t border-brand-medium/40 pt-3">
+                    <div class="min-w-0 px-3">
                         <p class="truncate text-sm font-medium text-neutral-primary">{{ $nombreUsuario }}</p>
                         @if ($rolUsuario)
                             <p class="truncate text-xs text-brand-subtle">{{ $rolUsuario }}</p>
