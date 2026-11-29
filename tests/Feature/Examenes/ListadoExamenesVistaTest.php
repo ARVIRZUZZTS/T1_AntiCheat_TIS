@@ -292,9 +292,9 @@ class ListadoExamenesVistaTest extends TestCase
         $this->assertSame([
             'examen primer parcial' => 'Examen primer parcial',
             'examen segundo parcial' => 'Examen segundo parcial',
-            'otro' => 'Otro',
             'examen final' => 'Examen final',
             'segunda instancia' => 'Segunda instancia',
+            'otro' => 'Otro',
         ], TipoExamen::opciones());
 
         $this->assertSame('Examen de recuperación', TipoExamen::etiquetaDe('otro', '  Examen de recuperación  '));
@@ -310,7 +310,7 @@ class ListadoExamenesVistaTest extends TestCase
 
         $this->assertStringContainsString("nombreExamen: @js(old('nombre_examen', ''))", $formulario);
         $this->assertStringContainsString('get esOtro()', $formulario);
-        $this->assertStringContainsString('x-show="esOtro"', $formulario);
+        $this->assertMatchesRegularExpression('/<div x-show="esOtro" x-cloak>\s*<x-ui\.input\s+label="Nombre del examen"/', $formulario);
         $this->assertStringContainsString('x-bind:required="esOtro"', $formulario);
         $this->assertStringContainsString('nombre_examen: this.nombreExamenEnviado,', $formulario);
         $this->assertStringContainsString("this.nombreExamen = datos.nombre_examen ?? '';", $formulario);
@@ -340,6 +340,31 @@ class ListadoExamenesVistaTest extends TestCase
         $this->assertStringContainsString("{{ \$esEdicion ? 'Guardar cambios' : 'Crear' }}", $formulario);
         $this->assertMatchesRegularExpression('/>\s*Cancelar\s*</', $formulario);
         $this->assertStringContainsString('enviarCreacion()', $formulario);
+    }
+
+    public function test_el_alta_valida_antes_de_mostrar_el_aviso_de_fecha_repetida(): void
+    {
+        $formulario = $this->fuente(resource_path('views/components/ui/form-crear-examen.blade.php'));
+        $rutas = $this->fuente(base_path('routes/api.php'));
+
+        $this->assertStringContainsString("urlValidarExamenBase: @js(route('api.examenes.validar'", $formulario);
+        $this->assertStringContainsString('async validarCreacion(formulario)', $formulario);
+        $this->assertStringContainsString("Route::post('/cursos/{curso}/examenes/validar'", $rutas);
+        $this->assertStringContainsString("name('api.examenes.validar')", $rutas);
+
+        $inicio = strpos($formulario, 'async confirmarCreacion(evento)');
+        $fin = strpos($formulario, 'async validarCreacion(formulario)');
+
+        $this->assertIsInt($inicio);
+        $this->assertIsInt($fin);
+
+        $bloque = substr($formulario, $inicio, $fin - $inicio);
+        $validar = strpos($bloque, 'await this.validarCreacion(');
+        $aviso = strpos($bloque, 'this.avisoMismoDia = true;');
+
+        $this->assertIsInt($validar);
+        $this->assertIsInt($aviso);
+        $this->assertLessThan($aviso, $validar);
     }
 
     public function test_el_detalle_del_curso_ya_no_tiene_pestana_examenes(): void

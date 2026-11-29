@@ -22,13 +22,12 @@
     @include('partials.marca-invitado', [
         'titulo1' => 'Control de Ingreso',
         'titulo2' => 'a Exámenes masivos',
-        'descripcion' => 'Accede con tu nombre de usuario para gestionar exámenes y monitoreo.',
-        'stats' => true,
+        'pie' => false,
     ])
 @endsection
 
 @section('content')
-    <div class="w-full max-w-md" x-data="{
+    <div class="w-full max-w-md rounded-base border border-default bg-neutral-primary-soft p-6 shadow-xs sm:p-8" x-data="{
         nombreUsuario: '{{ old('nombreUsuario') }}',
         password: '',
         verPassword: false,
@@ -59,7 +58,7 @@
             }
         }
     }">
-        <h2 class="mb-6 text-2xl font-semibold text-heading">Iniciar sesión</h2>
+        <h2 class="mb-6 text-center text-2xl font-semibold text-heading">Iniciar sesión</h2>
 
         @if (session('status'))
             <x-ui.alert type="success" title="Listo">
@@ -98,18 +97,15 @@
 
             <x-ui.button type="submit" class="w-full justify-center" x-bind:disabled="enviando">Entrar</x-ui.button>
 
-            <p class="mt-4 text-center text-sm text-body">
-                El sistema asigna la vista según tu cuenta: docente o auxiliar.
-            </p>
-            <p class="mt-2 text-center text-sm text-body">
+            <p class="mt-5 text-center text-sm text-body">
                 ¿Eres docente y no tienes cuenta?
                 <a href="{{ route('registro') }}" class="font-semibold text-fg-brand">Crear cuenta</a>
             </p>
         </form>
 
-        <div class="mt-6 rounded-base border border-dashed border-default p-4">
-            <p class="mb-3 text-sm font-medium text-heading">Acceso rápido — usuarios de prueba</p>
-            <div class="flex flex-col gap-2">
+        <div class="mt-6 border-t border-default pt-5">
+            <p class="mb-3 text-center text-xs font-medium uppercase tracking-wide text-muted">Accesos de prueba</p>
+            <div class="grid gap-2">
                 <x-ui.button variant="secondary" type="button" class="w-full justify-center"
                              @click="rellenar('Roberto', 'pass123')">Docente — Roberto Silva</x-ui.button>
                 <x-ui.button variant="secondary" type="button" class="w-full justify-center"
@@ -117,7 +113,6 @@
                 <x-ui.button variant="secondary" type="button" class="w-full justify-center"
                              @click="rellenar('Diego', 'pass789')">Auxiliar — Diego Mendoza</x-ui.button>
             </div>
-            <p class="mt-3 text-xs text-muted">Credenciales de la BD de prueba — el backend las valida.</p>
         </div>
     </div>
 @endsection

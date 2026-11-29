@@ -16,6 +16,7 @@
     'titulo2' => 'a Exámenes masivos',
     'descripcion' => '',
     'stats' => false,
+    'pie' => true,
 ])
 
 <div class="flex h-full flex-col justify-between px-4 pt-10 pb-8 sm:px-6 lg:p-12">

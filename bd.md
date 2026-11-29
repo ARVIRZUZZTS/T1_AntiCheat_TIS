@@ -28,7 +28,7 @@
 | `nombre_tipo_gestion` | `primer semestre`, `invierno`, `segundo semestre`, `verano` |
 | `registrador_tipo` | `docente`, `auxiliar` |
 | `roles` | `docente`, `auxiliar` |
-| `tipo_examen_nombre` | `examen primer parcial`, `examen segundo parcial`, `otro`, `examen final`, `segunda instancia` |
+| `tipo_examen_nombre` | `examen primer parcial`, `examen segundo parcial`, `examen final`, `segunda instancia`, `otro` |
 | `tipo_infraccion` | `tramposo`, `sospechoso` |
 
 ---
