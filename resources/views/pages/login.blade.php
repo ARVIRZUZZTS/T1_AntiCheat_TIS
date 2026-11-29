@@ -93,7 +93,7 @@
             </div>
 
             <div class="mb-4 flex flex-wrap items-center justify-end gap-3">
-                <a href="#" class="text-sm font-semibold text-fg-brand">¿Olvidaste tu contraseña?</a>
+                <a href="{{ route('password.recuperar') }}" class="text-sm font-semibold text-fg-brand">¿Olvidaste tu contraseña?</a>
             </div>
 
             <x-ui.button type="submit" class="w-full justify-center" x-bind:disabled="enviando">Entrar</x-ui.button>
