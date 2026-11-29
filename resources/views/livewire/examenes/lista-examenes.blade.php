@@ -2,6 +2,7 @@
     @file    lista-examenes.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
     @created 2026-11-15
+    @updated 2026-11-29
 
     @description
     Vista de "Ver lista de exámenes": buscador dinámico + filtros rápidos
@@ -11,6 +12,10 @@
 
     @changelog
     - 2026-11-15  [Diego Tejerina]  feat: creación de la lista plana con filtros.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
+      el buscador con los filtros se queda fijo debajo del header al bajar
+      (`barra-fija`). Los botones del filtro no se encogen en la fila con
+      scroll.
 
     @see  app/Livewire/Examenes/ListaExamenes.php
 --}}
@@ -21,13 +26,13 @@
 
 <div class="px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
     {{-- Buscador + filtros rápidos. --}}
-    <div class="bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 lg:flex-row lg:items-center">
+    <div class="barra-fija bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 lg:flex-row lg:items-center">
         <div class="flex-1 min-w-0">
             <x-ui.search-input name="busqueda-examen" placeholder="Buscar por nombre, tipo o materia"
                 :show-button="false" pill wire:model.live.debounce.300ms="busqueda" />
         </div>
 
-        <div class="flex gap-2 overflow-x-auto lg:shrink-0" role="group" aria-label="Filtro de propiedad">
+        <div class="flex gap-2 overflow-x-auto lg:shrink-0 *:shrink-0 *:whitespace-nowrap" role="group" aria-label="Filtro de propiedad">
             @foreach (['todos' => 'Todos', 'propio' => 'Propios', 'invitado' => 'Invitados'] as $valor => $etiqueta)
                 <x-ui.button type="button" variant="{{ $propiedad === $valor ? 'default' : 'secondary' }}"
                              wire:click="filtrarPropiedad('{{ $valor }}')">
@@ -36,7 +41,7 @@
             @endforeach
         </div>
 
-        <div class="flex gap-2 overflow-x-auto lg:shrink-0" role="group" aria-label="Filtro por fecha">
+        <div class="flex gap-2 overflow-x-auto lg:shrink-0 *:shrink-0 *:whitespace-nowrap" role="group" aria-label="Filtro por fecha">
             @foreach (['todos' => 'Todas', 'proximos' => 'Próximos', 'finalizados' => 'Finalizados'] as $valor => $etiqueta)
                 <x-ui.button type="button" variant="{{ $fecha === $valor ? 'default' : 'secondary' }}"
                              wire:click="filtrarFecha('{{ $valor }}')">

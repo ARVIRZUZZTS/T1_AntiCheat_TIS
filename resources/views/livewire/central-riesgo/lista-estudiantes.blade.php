@@ -8,6 +8,7 @@
     @updated 2026-10-25
     @updated 2026-11-07
     @updated 2026-11-09
+    @updated 2026-11-29
 
     @description
     Vista del componente Livewire ListaEstudiantes (HU 10): tabs de alcance
@@ -49,6 +50,10 @@
       detalle, y en la card van en su propia línea, debajo del número.
     - 2026-11-09  [Alisson D. Alvarado]  feat: pestaña para revisar sospechosos de mis materias.
     - 2026-11-09  [Alisson D. Alvarado]  fix: simplificar las acciones de revisión de sospechosos.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
+      el buscador con "Ordenar A-Z" se queda fijo debajo del header al bajar
+      (`barra-fija`). Las pestanas de ambito van en una fila con scroll de
+      lado (como en Ver examenes) en vez de bajar a otra linea.
 
     @see  App\Livewire\CentralRiesgo\ListaEstudiantes
     @see  resources/views/partials/busqueda-estudiante.blade.php
@@ -91,7 +96,7 @@
         <section class="min-w-0 lg:flex-1" aria-label="Lista de estudiantes">
             @if (! empty($alcances))
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap gap-2" role="tablist" aria-label="Ambito de la central">
+                    <div class="flex min-w-0 max-w-full gap-2 overflow-x-auto *:shrink-0 *:whitespace-nowrap" role="tablist" aria-label="Ambito de la central">
                         @foreach ($alcances as $clave => $etiqueta)
                             <button type="button" role="tab" wire:key="alcance-{{ $clave }}"
                                     wire:click="cambiarAlcance('{{ $clave }}')"
@@ -114,7 +119,7 @@
                 </p>
             @endif
 
-            <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="barra-fija mt-5 flex flex-col gap-3 sm:flex-row sm:items-center max-lg:mt-3 max-lg:-mb-2 max-lg:bg-surface-page max-lg:py-2">
                 <div class="relative min-w-0 flex-1">
                     <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3">
                         <svg class="h-4 w-4 text-body" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg>

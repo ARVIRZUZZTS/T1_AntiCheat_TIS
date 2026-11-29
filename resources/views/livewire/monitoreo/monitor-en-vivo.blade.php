@@ -4,6 +4,7 @@
     @created 2026-09-29
     @updated 2026-10-12
     @updated 2026-11-07
+    @updated 2026-11-29
 
     @description
     Vista del monitor en vivo: tarjetas de conteo, tabla de estudiantes del
@@ -75,6 +76,10 @@
       revision) según el rol en los modales (HU 5).
     - 2026-11-07  [Valery D. Ortuno P]  fix: una incidencia puede tener varios
       motivos; el badge «Incidencia» sale si alguno de ellos es de ingreso.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
+      el titulo con el buscador y los filtros se queda fijo debajo del
+      header al bajar (`barra-fija`). Los filtros van en una fila con scroll
+      de lado (como en Ver examenes) en vez de bajar a otra linea.
 --}}
 
 @section('title', $modoVista === 'monitor' ? 'Monitor en vivo' : 'Registro de ingresos')
@@ -328,7 +333,7 @@
              buscar()) y se aplican antes de paginar; antes se hacían acá con
              un script que ocultaba filas ya pintadas, por eso la página
              traía los 50 inscritos de una sola vez. --}}
-        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
+        <div class="barra-fija flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3 max-lg:-mx-6 max-lg:-mt-6 max-lg:-mb-3 max-lg:rounded-t-base max-lg:bg-neutral-primary-soft max-lg:px-6 max-lg:pt-6 max-lg:pb-3">
             <h2 class="text-lg font-semibold text-heading sm:shrink-0">{{ $modoVista === 'monitor' ? 'Monitor en vivo' : 'Registro de ingresos' }}</h2>
 
             <div class="flex-1 min-w-0 sm:min-w-[280px] relative">
@@ -356,7 +361,7 @@
                 @endif
             </div>
 
-            <div class="flex flex-wrap gap-2 sm:shrink-0">
+            <div class="flex min-w-0 max-w-full gap-2 overflow-x-auto *:shrink-0 *:whitespace-nowrap">
                 @if ($modoVista === 'ingreso')
                     <x-ui.button :variant="$filtro === 'todos' ? 'default' : 'secondary'" wire:click="filtrar('todos')">Todos</x-ui.button>
                     <x-ui.button :variant="$filtro === 'habilitados' ? 'default' : 'secondary'" wire:click="filtrar('habilitados')">Habilitados</x-ui.button>

@@ -4,6 +4,7 @@
     @created 2026-09-24
     @updated 2026-09-26
     @updated 2026-11-19
+    @updated 2026-11-29
 
     @description
     Vista del componente Livewire EstudiantesCurso: encabezado del curso,
@@ -38,6 +39,12 @@
     - 2026-11-19  [Valery D. Ortuno P]  style: el nombre del estudiante va sin
       el avatar de iniciales ("Ver estudiantes" y "Habilitar estudiantes"), en
       la tabla y en las tarjetas de mobile; se quita el closure $avatar.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
+      el buscador con los filtros se queda fijo debajo del header al bajar
+      (`barra-fija`); en "Ver/Habilitar estudiantes" queda debajo del
+      selector de curso, que tambien es fijo. Los filtros van en una fila con
+      scroll de lado (como en Ver examenes) en vez de bajar a otra linea; el
+      buscador y los filtros se ponen lado a lado desde `lg`.
 --}}
 
 @php
@@ -209,8 +216,8 @@
     {{-- Cuerpo --}}
     <div class="flex-1 lg:min-h-0 flex flex-col gap-4 p-4 sm:p-6 lg:overflow-hidden">
         {{-- Barra de busqueda + filtros --}}
-        <div class="shrink-0 bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col sm:flex-row sm:items-center gap-3">
-            <div class="flex-1 min-w-0">
+        <div class="barra-fija shrink-0 bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col lg:flex-row lg:items-center gap-3">
+            <div class="flex-1 min-w-0 lg:min-w-64">
                 <x-ui.search-input
                     name="busqueda"
                     placeholder="Buscar por nombre o código SIS"
@@ -223,7 +230,7 @@
                 />
             </div>
 
-            <div class="flex flex-wrap gap-2 shrink-0">
+            <div class="flex min-w-0 gap-2 overflow-x-auto *:shrink-0 *:whitespace-nowrap">
                 @foreach ($this->filtros as $clave => $etiqueta)
                     @if (! $this->modoHabilitacion || in_array($clave, [App\Services\Examen\ListarEstudiantesCursoConEstadoService::FILTRO_TODOS, App\Services\Examen\ListarEstudiantesCursoConEstadoService::FILTRO_HABILITADOS, App\Services\Examen\ListarEstudiantesCursoConEstadoService::FILTRO_DESHABILITADOS], true))
                     <x-ui.button
