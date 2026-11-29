@@ -11,10 +11,13 @@
  * Datos ya normalizados para dar de alta un auxiliar. El `tipoAuxiliar` decide
  * si lleva código SIS: 'UMSS' lo exige (identidad y unicidad), 'externo' no. El
  * carnet (cédula) es opcional para todos y es el documento que alimenta la
- * contraseña. `puedeCrearAuxiliares` solo lo puede pedir un docente.
+ * contraseña. El alta nunca otorga el permiso de coordinador: eso va después en
+ * las asignaciones.
  *
  * @changelog
  * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (alta de auxiliar).
+ * - 2026-11-29  [Diego Tejerina]  refactor: se quita `puedeCrearAuxiliares`; el
+ *   permiso de coordinador ya no se pide ni se otorga al crear (va en asignar).
  *
  * @see  App\Services\Auxiliar\CrearAuxiliarService
  */
@@ -34,7 +37,6 @@ final readonly class DatosNuevoAuxiliar
      * @param  string  $codSis               Código SIS (solo tipo UMSS); vacío en externo.
      * @param  string  $carnet               Carnet/CI opcional (cualquier tipo); puede ir vacío.
      * @param  string  $correo               Correo del auxiliar (su usuario de acceso).
-     * @param  bool    $puedeCrearAuxiliares  Permiso de coordinador solicitado.
      */
     public function __construct(
         public string $nombre,
@@ -43,7 +45,6 @@ final readonly class DatosNuevoAuxiliar
         public string $codSis,
         public string $carnet,
         public string $correo,
-        public bool $puedeCrearAuxiliares,
     ) {
     }
 

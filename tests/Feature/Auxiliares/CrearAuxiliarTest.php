@@ -307,7 +307,7 @@ class CrearAuxiliarTest extends TestCase
         Mail::shouldReceive('to')->andThrow(new \RuntimeException('smtp caido'));
 
         $resultado = app(CrearAuxiliarService::class)->crear(
-            new \App\Support\DTO\DatosNuevoAuxiliar('Ana', 'Perez', 'UMSS', '999999999', '', 'fallo@ejemplo.com', false),
+            new \App\Support\DTO\DatosNuevoAuxiliar('Ana', 'Perez', 'UMSS', '999999999', '', 'fallo@ejemplo.com'),
             Usuario::findOrFail(self::DOCENTE),
         );
 
