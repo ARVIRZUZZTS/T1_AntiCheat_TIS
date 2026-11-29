@@ -2,6 +2,7 @@
     @file    page-header.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
     @created 2026-10-12
+    @updated 2026-11-29
 
     @description
     Barra de encabezado de página, única para mobile y desktop: evita que
@@ -25,6 +26,10 @@
     - 2026-10-12  [Diego Tejerina]  fix: el ícono de la hamburguesa pasa de
       `text-body` (gris) a `text-fg-brand` (el azul oscuro de la marca, el
       mismo del sidebar), para todas las vistas.
+    - 2026-11-29  [Valery D. Ortuno P]  fix: `data-header-pagina` para que el
+      layout mida su alto (los buscadores fijos se pegan debajo). El
+      `sticky` ya estaba; no funcionaba por el `overflow-x-hidden` del
+      `<body>` (ver layouts/app.blade.php).
 --}}
 
 @props([
@@ -33,7 +38,7 @@
     'back' => null,
 ])
 
-<header class="sticky top-0 z-20 shrink-0 bg-neutral-primary-soft border-b border-default">
+<header data-header-pagina class="sticky top-0 z-20 shrink-0 bg-neutral-primary-soft border-b border-default">
     <div class="flex items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
         @if ($back)
             <a href="{{ $back }}" aria-label="Volver"
