@@ -370,7 +370,7 @@ class MonitorEnVivo extends Component
         if ($this->modoVista === 'ingreso') {
             $todos = $todos->whereIn('estado_asistencia', ['pendiente', 'presente', 'rechazado'])->values();
         } else {
-            $todos = $todos->where('estado_asistencia', 'presente')->values();
+            $todos = $todos->whereIn('estado_asistencia', ['presente', 'pendiente'])->values();
         }
 
         $filtrados = match ($this->filtro) {
@@ -701,14 +701,17 @@ class MonitorEnVivo extends Component
      * @param  ?string  $hora  Hora mostrada en el modal; el servicio guarda la real.
      */
     #[On('confirmar-ingreso')]
-    public function confirmarIngreso(string $sis, ?string $hora = null): void
+    public function confirmarIngreso(string $sis, ?string $hora = null, $ambiente = null): void
     {
+        $idAmbiente = is_numeric($ambiente) && (int) $ambiente > 0 ? (int) $ambiente : null;
+
         $this->ejecutarAccion(
             fn () => $this->servicioIngreso->registrar(
                 $sis,
                 $this->idExamen,
                 $this->registradorId(),
                 $this->idDocenteConfiguracion,
+                $idAmbiente,
             ),
             'Ingreso registrado correctamente.',
         );
@@ -980,8 +983,16 @@ class MonitorEnVivo extends Component
         if ($usuario->roles->contains('nombre_rol', Rol::NOMBRE_DOCENTE)) {
             return $consulta
                 ->paraDocente((int) $usuario->id_usuario)
-                ->whereHas('cursos', fn ($cursos) => $cursos
-                    ->where('curso.sis_doc', $usuario->id_usuario));
+                ->where(function ($query) use ($usuario): void {
+                    $query->whereHas('cursos', fn ($cursos) => $cursos
+                        ->where('curso.sis_doc', $usuario->id_usuario))
+                        ->orWhereExists(function ($subquery) use ($usuario): void {
+                            $subquery->from('invitacion_examen_compartido')
+                                ->whereColumn('invitacion_examen_compartido.id_examen', 'examen.id_examen')
+                                ->where('invitacion_examen_compartido.id_docente_invitado', $usuario->id_usuario)
+                                ->where('invitacion_examen_compartido.estado', 'aceptado');
+                        });
+                });
         }
 
         // Auxiliar: examenes de sus cursos activos y los asignados con Monitor

@@ -33,6 +33,9 @@
         aula: '',
         habilitacion: '',
         aulaActual: '',
+        aulaRegistrada: '',
+        ambientes: [],
+        ambienteSeleccionado: '',
         horaRegistro: '',
         materialPermitido: '',
         abrir(datos) {
@@ -43,6 +46,9 @@
             this.aula = datos.aula || '';
             this.habilitacion = datos.habilitacion || 'Habilitada';
             this.aulaActual = datos.aulaActual || datos.aula || '';
+            this.aulaRegistrada = datos.aulaRegistrada || '';
+            this.ambientes = datos.ambientes || [];
+            this.ambienteSeleccionado = this.ambientes.length ? String(this.ambientes[0].id) : '';
             this.horaRegistro = datos.horaRegistro || '';
             this.materialPermitido = datos.materialPermitido || '';
             this.show = true;
@@ -80,22 +86,22 @@
 
             {{-- Cuerpo --}}
             <div class="space-y-4 py-4">
-                @include('partials.modales.banner-estado', [
-                    'variante' => 'puede-ingresar',
-                    'titulo' => 'Ingreso de Estudiante',
-                    'subtitulo' => 'Habilitar a Estudiante para este examen',
-                ])
+                <div class="rounded-base border-l-4 p-5 text-center md:p-6" :class="habilitacion === 'Habilitada' ? 'bg-status-habilitado-bg border-brand' : 'bg-status-no-habilitado-bg border-danger'">
+                    <p class="text-xl font-bold" :class="habilitacion === 'Habilitada' ? 'text-fg-brand' : 'text-fg-danger-strong'" x-text="habilitacion === 'Habilitada' ? 'Habilitado' : 'Deshabilitado'"></p>
+                </div>
 
                 @include('partials.modales.ficha-estudiante', [
                     'nombre' => 'nombre',
                     'sis' => 'sis',
                     'tone' => 'brand',
+                    'avatar' => false,
                 ])
 
                 @include('partials.modales.filas-detalle', [
                     'filas' => [
                         ['label' => 'Habilitación', 'valor' => 'habilitacion'],
                         ['label' => 'Aula asignada', 'valor' => 'aula'],
+                        ['label' => 'Aula registrada', 'valor' => 'aulaRegistrada', 'show' => "aulaRegistrada !== '—'"],
                         ['label' => 'Aula actual', 'valor' => 'aulaActual'],
                         ['label' => 'Hora de registro', 'valor' => 'horaRegistro'],
                         ['label' => 'Material permitido', 'valor' => 'materialPermitido'],
@@ -103,12 +109,24 @@
                 ])
             </div>
 
+            {{-- Selector de aula (solo si hay mas de un ambiente) --}}
+            <template x-if="ambientes.length > 1">
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-heading">Aula de ingreso</label>
+                    <select x-model="ambienteSeleccionado" class="block w-full rounded-base border border-default bg-neutral-secondary-medium p-2.5 text-sm text-heading">
+                        <template x-for="ambiente in ambientes" :key="ambiente.id">
+                            <option :value="String(ambiente.id)" x-text="ambiente.nombre"></option>
+                        </template>
+                    </select>
+                </div>
+            </template>
+
             {{-- Pie --}}
             <div class="border-t border-default pt-4 space-y-[2vh]">
                 <x-ui.button
                     variant="default"
                     class="w-full"
-                    @click="$dispatch('confirmar-ingreso', { sis: sis, hora: horaRegistro }); show = false"
+                    @click="$dispatch('confirmar-ingreso', { sis: sis, hora: horaRegistro, ambiente: ambienteSeleccionado }); show = false"
                 >Confirmar ingreso</x-ui.button>
                 <div class="flex gap-[2vh]">
                     <x-ui.button-cancelar class="flex-1" @click="show = false">Cancelar</x-ui.button-cancelar>

@@ -158,8 +158,16 @@ class AccesoMonitor extends Component
         if (auth()->user()->roles->contains('nombre_rol', Rol::NOMBRE_DOCENTE)) {
             return $consulta
                 ->paraDocente((int) auth()->id())
-                ->whereHas('cursos', fn ($cursos) => $cursos
-                    ->where('curso.sis_doc', auth()->id()));
+                ->where(function ($query): void {
+                    $query->whereHas('cursos', fn ($cursos) => $cursos
+                        ->where('curso.sis_doc', auth()->id()))
+                        ->orWhereExists(function ($subquery): void {
+                            $subquery->from('invitacion_examen_compartido')
+                                ->whereColumn('invitacion_examen_compartido.id_examen', 'examen.id_examen')
+                                ->where('invitacion_examen_compartido.id_docente_invitado', auth()->id())
+                                ->where('invitacion_examen_compartido.estado', 'aceptado');
+                        });
+                });
         }
 
         // Auxiliar: examenes de sus cursos activos y los asignados con Ingreso

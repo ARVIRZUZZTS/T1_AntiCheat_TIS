@@ -33,6 +33,7 @@
 
 namespace App\Models;
 
+use App\Models\Ambiente;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,6 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $id_estudiante
  * @property int $id_registrador
  * @property ?int $id_estudiante_examen
+ * @property ?int $id_ambiente
  */
 class RegistroAsistencia extends Model
 {
@@ -65,6 +67,7 @@ class RegistroAsistencia extends Model
         'id_estudiante',
         'id_registrador',
         'id_estudiante_examen',
+        'id_ambiente',
     ];
 
     /** @return BelongsTo<Estudiante, $this> */
@@ -94,6 +97,12 @@ class RegistroAsistencia extends Model
     public function inscripcion(): BelongsTo
     {
         return $this->belongsTo(EstudianteExamen::class, 'id_estudiante_examen');
+    }
+
+    /** @return BelongsTo<Ambiente, $this> */
+    public function ambiente(): BelongsTo
+    {
+        return $this->belongsTo(Ambiente::class, 'id_ambiente');
     }
 
     public function scopeDelDocente(Builder $query, int $idDocente): Builder

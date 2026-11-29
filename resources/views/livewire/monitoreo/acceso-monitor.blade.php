@@ -47,6 +47,7 @@
 @endphp
 
 <div class="flex flex-col gap-6 px-[2vh] mt-[2vh]">
+    <p class="text-sm text-muted">El ingreso y el monitor se abren 15 min antes del inicio.</p>
     <h2 class="text-lg font-semibold text-heading">Próximos exámenes</h2>
 
     @if ($proximos->isEmpty())

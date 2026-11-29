@@ -80,10 +80,11 @@ class RegistroIngresoService
         int $idExamen,
         int $idRegistrador,
         ?int $idDocente = null,
+        ?int $idAmbiente = null,
     ): RegistroAsistencia {
         $this->editable->asegurarExamenEditable(\App\Models\Examen::query()->findOrFail($idExamen), 'examen');
 
-        return DB::transaction(function () use ($sisEstudiante, $idExamen, $idRegistrador, $idDocente) {
+        return DB::transaction(function () use ($sisEstudiante, $idExamen, $idRegistrador, $idDocente, $idAmbiente) {
             $inscripcion = $this->obtenerInscripcion($sisEstudiante, $idExamen, $idDocente);
 
             if ($inscripcion->estado === EstadoEstudianteExamen::Deshabilitado
@@ -107,6 +108,7 @@ class RegistroIngresoService
                 'id_estudiante' => $sisEstudiante,
                 'id_registrador' => $idRegistrador,
                 'id_estudiante_examen' => $inscripcion->id_estudiante_examen,
+                'id_ambiente' => $idAmbiente,
             ]);
         });
     }

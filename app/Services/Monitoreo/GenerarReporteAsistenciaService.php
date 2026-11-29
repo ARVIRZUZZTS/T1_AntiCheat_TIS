@@ -149,7 +149,7 @@ class GenerarReporteAsistenciaService
         $registros = RegistroAsistencia::query()
             ->where('id_examen', $examen->id_examen)
             ->when($filtroDocente !== null, fn ($query) => $query->delDocente($filtroDocente))
-            ->with('registrador')
+            ->with('registrador', 'ambiente')
             ->get()
             ->keyBy(fn (RegistroAsistencia $registro): string => $this->clave(
                 $registro->id_estudiante_examen,
@@ -200,6 +200,7 @@ class GenerarReporteAsistenciaService
                         ? trim($registro->registrador->nombre_usuario.' '.$registro->registrador->apellido)
                         : null,
                     'hora_ingreso' => $registro?->hora_ingreso,
+                    'aula_registro' => $registro?->ambiente?->nombre_ambiente,
                     'incidencia' => $incidencia,
                     'estado_asistencia' => $this->resolverEstado($habilitado, $incidencia, $registro, $inscripcion->motivo),
                 ];
