@@ -32,6 +32,8 @@
  *   Quitar asignaciones se prueba en el servicio (la pagina ya no lo tiene).
  * - 2026-11-24  [Valery D. Ortuno P]  test: no se muestran cursos archivados ni
  *   examenes pasados, y el orden por el examen mas proximo.
+ * - 2026-11-29  [Valery D. Ortuno P]  test: el sidebar del auxiliar ya no
+ *   muestra "Proximos Examenes".
  *
  * @see App\Livewire\Auxiliares\AsignarAuxiliar
  * @see App\Services\Auxiliar\AsignarAuxiliarService
@@ -435,7 +437,7 @@ class AsignarAuxiliarTest extends TestCase
 
         $html = $this->actingAs($this->usuario(self::ANA))->get(route('auxiliar.cursos'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('href="'.route('monitoreo.proximos').'"', $html);
+        $this->assertStringNotContainsString('href="'.route('monitoreo.proximos').'"', $html);
         $this->assertStringContainsString('href="'.route('monitoreo.ingreso').'"', $html);
         $this->assertStringNotContainsString('href="'.route('monitoreo').'"', $html);
     }

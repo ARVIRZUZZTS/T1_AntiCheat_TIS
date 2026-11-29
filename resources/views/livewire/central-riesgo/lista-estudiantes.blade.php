@@ -54,6 +54,8 @@
       el buscador con "Ordenar A-Z" se queda fijo debajo del header al bajar
       (`barra-fija`). Las pestanas de ambito van en una fila con scroll de
       lado (como en Ver examenes) en vez de bajar a otra linea.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en Incidencias pendientes sale
+      el titulo "Sospechosos de mis materias" de la tabla de escritorio.
 
     @see  App\Livewire\CentralRiesgo\ListaEstudiantes
     @see  resources/views/partials/busqueda-estudiante.blade.php
@@ -80,7 +82,9 @@
     $sinCoincidencias = trim($busqueda) !== '' && $estudiantes->total() === 0;
 
     $esSospechosos = $alcance === ListaEstudiantes::ALCANCE_SOSPECHOSOS;
-    $tituloLista = $esSospechosos ? 'Sospechosos de mis materias' : ($alcance === ListarIncidenciasTramposoService::ALCANCE_MIS_MATERIAS
+    // Incidencias pendientes no lleva titulo sobre la tabla: el header de la
+    // pagina ya lo dice. En Incidencias confirmadas indica el alcance elegido.
+    $tituloLista = $esSospechosos ? null : ($alcance === ListarIncidenciasTramposoService::ALCANCE_MIS_MATERIAS
         ? 'Estudiantes en mis materias'
         : 'Estudiantes de toda la institucion');
 
@@ -189,9 +193,11 @@
                 {{-- Desktop: panel con tabla. --}}
                 <div class="mt-6 hidden lg:block">
                     <div class="overflow-x-auto rounded-xl border border-neutral-quaternary bg-neutral-primary-soft shadow-xs">
-                        <div class="border-b border-neutral-quaternary px-4 py-4">
-                            <h2 class="text-[15px] font-semibold text-fg-brand">{{ $tituloLista }}</h2>
-                        </div>
+                        @if ($tituloLista)
+                            <div class="border-b border-neutral-quaternary px-4 py-4">
+                                <h2 class="text-[15px] font-semibold text-fg-brand">{{ $tituloLista }}</h2>
+                            </div>
+                        @endif
                         <table class="w-full text-left text-sm text-body">
                             <thead>
                                 <tr class="border-b border-neutral-quaternary">

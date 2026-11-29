@@ -80,6 +80,8 @@
       el titulo con el buscador y los filtros se queda fijo debajo del
       header al bajar (`barra-fija`). Los filtros van en una fila con scroll
       de lado (como en Ver examenes) en vez de bajar a otra linea.
+    - 2026-11-29  [Valery D. Ortuno P]  fix: Ingreso ya no muestra el boton
+      "Atras" a "Proximos Examenes", que sale del sistema.
 --}}
 
 @section('title', $modoVista === 'monitor' ? 'Monitor en vivo' : 'Registro de ingresos')
@@ -320,11 +322,6 @@
     @endif
 
     @if ($this->idExamen > 0 && in_array($this->estadoAcceso(), ['registro_abierto', 'en_curso']))
-    @if ($modoVista === 'ingreso')
-        <div class="mb-2">
-            <x-ui.button variant="secondary" :href="route('monitoreo.proximos')">Atrás</x-ui.button>
-        </div>
-    @endif
     <div class="bg-neutral-primary-soft border border-default rounded-base shadow-xs p-6">
         {{-- Una sola fila: título de la tabla, buscador y filtros, en ese
              orden. El buscador crece para ocupar el hueco (`flex-1`) y
