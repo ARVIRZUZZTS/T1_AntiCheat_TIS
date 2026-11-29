@@ -222,6 +222,9 @@
             ['label' => 'Incidencias confirmadas', 'route' => 'central-riesgo.incidencias'],
             ['label' => 'Incidencias pendientes', 'route' => 'central-riesgo.sospechosos'],
         ]],
+        ['label' => 'Mi cuenta', 'children' => [
+            ['label' => 'Cambiar contrasena', 'route' => 'perfil.cambiar-contrasena'],
+        ]],
     ];
 
     // Paginas de Monitor en vivo que el auxiliar tiene habilitadas por sus
@@ -252,6 +255,9 @@
             $usuario->puede_crear_auxiliares ? ['label' => 'Crear auxiliar', 'route' => 'auxiliares.crear'] : null,
             $usuario->puede_asignar_auxiliares ? ['label' => 'Asignar auxiliar', 'route' => 'auxiliares.asignar'] : null,
         ]))] : null,
+        ['label' => 'Mi cuenta', 'children' => [
+            ['label' => 'Cambiar contrasena', 'route' => 'perfil.cambiar-contrasena'],
+        ]],
     ]));
 
     // El menu del auxiliar no debe sustituirse por opciones de otro rol.

@@ -145,6 +145,7 @@ use App\Livewire\Invitaciones\Index as InvitacionesIndex;
 use App\Enums\CursoEstado;
 use App\Livewire\Monitoreo\AccesoMonitor;
 use App\Livewire\Monitoreo\MonitorEnVivo;
+use App\Livewire\Perfil\CambiarContrasena;
 use App\Models\Curso;
 use App\Models\Usuario;
 use App\Services\Curso\AsegurarCursoEditableService;
@@ -156,6 +157,7 @@ use Illuminate\Validation\ValidationException;
 Route::middleware('auth')->group(function (): void {
     Route::get('/', InicioController::class)->name('inicio');
     Route::redirect('/inicio', '/');
+    Route::get('/perfil/cambiar-contrasena', CambiarContrasena::class)->name('perfil.cambiar-contrasena');
     // El auxiliar solo consulta los cursos con asignacion activa.
     Route::get('/mis-cursos', CursosAuxiliarController::class)->name('auxiliar.cursos');
     // Examenes > Ver examenes del auxiliar (HU 24): la misma vista que el
@@ -239,6 +241,7 @@ Route::middleware('guest')->group(function (): void {
     Route::view('/login', 'pages.login')->name('login');
     Route::view('/registro', 'pages.registro-docente')->name('registro');
     Route::view('/solicitud-revision', 'pages.solicitud-revision')->name('solicitud-revision');
+    Route::view('/recuperar-contrasena', 'pages.recuperar-contrasena')->name('password.recuperar');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 });
 

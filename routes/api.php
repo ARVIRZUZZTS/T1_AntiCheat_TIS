@@ -49,6 +49,7 @@
 use App\Http\Controllers\Api\AmbienteController;
 use App\Http\Controllers\Api\MateriaController;
 use App\Http\Controllers\Api\AuxiliaresDocenteController;
+use App\Http\Controllers\Api\CambiarContrasenaController;
 use App\Http\Controllers\Api\CentralRiesgoController;
 use App\Http\Controllers\Api\ConfiguracionExamenDocenteController;
 use App\Http\Controllers\Api\CursoDetalleController;
@@ -65,6 +66,7 @@ use App\Http\Controllers\Api\InvitacionExamenController;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\NotificacionController;
 use App\Http\Controllers\Api\RegistroController;
+use App\Http\Controllers\Api\RecuperarContrasenaController;
 use App\Http\Controllers\Api\ReporteHorarioIngresoController;
 use App\Http\Controllers\Api\ResolverIncidenciaController;
 use App\Http\Controllers\ExamenesAuxiliarController;
@@ -80,10 +82,21 @@ Route::middleware('web')->group(function (): void {
 
     Route::post('/auth/login', [LoginController::class, 'login'])
         ->name('api.auth.login');
+
+    Route::post('/auth/recuperar-codigo', [RecuperarContrasenaController::class, 'solicitar'])
+        ->middleware('throttle:10,1')
+        ->name('api.auth.recuperar-codigo');
+
+    Route::post('/auth/restablecer-contrasena', [RecuperarContrasenaController::class, 'restablecer'])
+        ->middleware('throttle:10,1')
+        ->name('api.auth.restablecer-contrasena');
 });
 
 // El proyecto autentica con sesiones Laravel: web aporta sesión y protección CSRF.
 Route::middleware(['web', 'auth:web'])->group(function (): void {
+    Route::post('/auth/cambiar-contrasena', [CambiarContrasenaController::class, 'cambiar'])
+        ->name('api.auth.cambiar-contrasena');
+
     Route::post('/incidencias/{idIncidencia}/confirmar', [ResolverIncidenciaController::class, 'confirmar'])
         ->whereNumber('idIncidencia')
         ->name('api.incidencias.confirmar');

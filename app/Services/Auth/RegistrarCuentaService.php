@@ -34,6 +34,7 @@ class RegistrarCuentaService
 {
     public function __construct(
         private readonly VerificarCorreoInstitucionalService $verificadorCorreo,
+        private readonly ValidarContrasenaService $validadorContrasena,
     ) {
     }
 
@@ -57,13 +58,13 @@ class RegistrarCuentaService
 
     public const MENSAJE_SIS_EN_USO = 'Este código SIS ya está registrado';
 
-    public const MENSAJE_CONTRASENA_REQUERIDA = 'La contraseña es requerida';
+    public const MENSAJE_CONTRASENA_REQUERIDA = ValidarContrasenaService::MENSAJE_CONTRASENA_REQUERIDA;
 
-    public const MENSAJE_CONTRASENA_CORTA = 'La contraseña debe tener al menos 8 caracteres';
+    public const MENSAJE_CONTRASENA_CORTA = ValidarContrasenaService::MENSAJE_CONTRASENA_CORTA;
 
-    public const MENSAJE_CONFIRMACION_REQUERIDA = 'La confirmación de contraseña es requerida';
+    public const MENSAJE_CONFIRMACION_REQUERIDA = ValidarContrasenaService::MENSAJE_CONFIRMACION_REQUERIDA;
 
-    public const MENSAJE_CONTRASENAS_DISTINTAS = 'Las contraseñas no coinciden';
+    public const MENSAJE_CONTRASENAS_DISTINTAS = ValidarContrasenaService::MENSAJE_CONTRASENAS_DISTINTAS;
 
     private const INDICE_USUARIO = 'usuario_nombre_usuario_unique';
 
@@ -159,19 +160,8 @@ class RegistrarCuentaService
             $errores['codigoSis'] = self::MENSAJE_SIS_REQUERIDO;
         }
 
-        if ($datos['contrasena'] === '') {
-            $errores['contrasena'] = self::MENSAJE_CONTRASENA_REQUERIDA;
-        } elseif (mb_strlen($datos['contrasena']) < 8) {
-            $errores['contrasena'] = self::MENSAJE_CONTRASENA_CORTA;
-        }
-
-        if ($datos['confirmarContrasena'] === '') {
-            $errores['confirmarContrasena'] = self::MENSAJE_CONFIRMACION_REQUERIDA;
-        } elseif (
-            $datos['contrasena'] !== ''
-            && $datos['contrasena'] !== $datos['confirmarContrasena']
-        ) {
-            $errores['confirmarContrasena'] = self::MENSAJE_CONTRASENAS_DISTINTAS;
+        foreach ($this->validadorContrasena->errores($datos['contrasena'], $datos['confirmarContrasena']) as $campo => $mensaje) {
+            $errores[$campo] = $mensaje;
         }
 
         return $errores;
