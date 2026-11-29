@@ -8,6 +8,7 @@
     @updated 2026-11-22
     @updated 2026-11-23
     @updated 2026-11-24
+    @updated 2026-11-29
 
     @description
     Listado exclusivo de la subopción «Ver examenes». No contiene la barra de
@@ -49,6 +50,9 @@
       página propia /examenes/eliminar (subopción del sidebar); se retiran de
       aquí el botón "Eliminar" de la tarjeta, el aviso de bloqueo y sus
       modales.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`) la
+      barra con el selector de curso y los filtros se queda fija debajo del
+      header al bajar (`barra-fija`).
 
     @see  App\Http\Controllers\Api\ExamenDetalleController
     @see  resources/views/pages/examenes.blade.php
@@ -239,7 +243,7 @@
     @endif
 
     {{-- Barra blanca: selector y píldoras de filtro. --}}
-    <div class="mt-4 bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div class="barra-fija mt-4 bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 sm:flex-row sm:items-center">
         @if ($listadoGlobal)
             <div class="min-w-0 sm:w-72 lg:w-96">
                 <label for="examen-curso-lista" class="block mb-2.5 text-sm font-medium text-heading sm:sr-only">Curso</label>

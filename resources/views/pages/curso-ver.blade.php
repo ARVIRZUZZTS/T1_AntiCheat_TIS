@@ -4,6 +4,7 @@
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
     @created 2026-11-15
     @updated 2026-11-19
+    @updated 2026-11-29
 
     @description
     Página de las subopciones "Ver estudiantes" y "Habilitar estudiantes" del
@@ -22,6 +23,10 @@
     - 2026-11-19  [Valery D. Ortuno P]  refactor: las dos paginas dejan de
       recibir y mostrar los conteos del curso (Inscritos, Habilitados,
       Deshabilitados, Central de Riesgo); basta con el curso elegido.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`) el
+      selector de curso se queda fijo debajo del header al bajar
+      (`selector-fijo`), y el buscador de la lista se pega debajo de el, asi
+      no se tapan entre si.
 
     @see  App\Http\Controllers\CursoController::verEstudiantes()
     @see  App\Http\Controllers\CursoController::habilitarEstudiantes()
@@ -37,7 +42,10 @@
         <x-ui.modal-aviso :mensaje="session('mensaje')" />
     @endif
 
-    <div class="px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+    <div @class([
+        'px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8',
+        'selector-fijo max-lg:-mb-2 max-lg:bg-surface-page max-lg:pb-2' => $cursoSeleccionado,
+    ]) @if ($cursoSeleccionado) data-selector-fijo @endif>
         @if ($cursos->isEmpty())
             <p class="mx-auto max-w-2xl rounded-base border border-default bg-neutral-primary-soft p-8 text-center text-sm text-body shadow-xs">
                 No tienes cursos registrados.

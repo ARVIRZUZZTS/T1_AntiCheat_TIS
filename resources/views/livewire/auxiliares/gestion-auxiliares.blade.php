@@ -5,6 +5,7 @@
     @updated 2026-11-08
     @updated 2026-11-09
     @updated 2026-11-24
+    @updated 2026-11-29
 
     @description
      Vista del componente Livewire GestionAuxiliares: listado de todas las
@@ -34,6 +35,13 @@
       en el botón de ver detalle.
     - 2026-11-24  [OchoaCesar]  style: se retira la columna Curso de la tabla
       y los cursos pasan al modal «Ver detalle» (columna Acciones).
+    - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
+      `lg`) cada auxiliar se ve como tarjeta con todos sus datos; la tabla
+      queda desde `lg`.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
+      el buscador con los filtros se queda fijo debajo del header al bajar
+      (`barra-fija`). Los botones del filtro no se encogen en la fila con
+      scroll.
 
     @see  app/Livewire/Auxiliares/GestionAuxiliares.php
     @see  resources/views/components/ui/modal-detalle-auxiliar.blade.php
@@ -69,13 +77,13 @@
 
     {{-- Buscador automatico + filtros. "Crear auxiliar" ya no vive aca: es una
          subopcion del sidebar. --}}
-    <div class="bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 lg:flex-row lg:items-center">
+    <div class="barra-fija bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 lg:flex-row lg:items-center">
         <div class="flex-1 min-w-0">
             <x-ui.search-input name="busqueda-auxiliar" placeholder="Buscar por nombre, usuario, correo o carnet"
                 :show-button="false" pill wire:model.live.debounce.300ms="busqueda" />
         </div>
 
-        <div class="flex gap-2 overflow-x-auto lg:shrink-0" role="group" aria-label="Filtro de estado">
+        <div class="flex gap-2 overflow-x-auto lg:shrink-0 *:shrink-0 *:whitespace-nowrap" role="group" aria-label="Filtro de estado">
             @foreach (['todos' => 'Todos', 'Activo' => 'Activo', 'Inactivo' => 'Inactivo'] as $valor => $etiqueta)
                 <x-ui.button type="button" variant="{{ $filtroEstado === $valor ? 'default' : 'secondary' }}"
                              wire:click="filtrarEstado('{{ $valor }}')">
@@ -132,9 +140,59 @@
             })->toArray();
         @endphp
 
-        <x-ui.table compact empty="No hay auxiliares registrados"
-            :headers="['Auxiliar', 'Usuario', 'Carnet', 'Correo', 'Asignaciones', 'Estado', 'Acciones']"
-            :rows="$filas" />
+        <x-ui.lista-tarjetas>
+            @forelse ($auxiliares as $a)
+                @php
+                    $datos = array_filter([
+                        $a['tipo'] !== '' ? 'Tipo: '.$a['tipo'] : '',
+                        $a['codigoSis'] !== '' ? 'Código: '.$a['codigoSis'] : '',
+                    ]);
+                @endphp
+                <x-ui.tarjeta-lista :titulo="$a['nombreCompleto']" :subtitulo="implode(' · ', $datos)"
+                    wire:key="auxiliar-tarjeta-{{ $a['id'] }}">
+                    @if ($a['coordinador'])
+                        <x-slot:etiqueta>
+                            <span class="inline-flex items-center rounded-full bg-brand-softer px-2 py-0.5 text-xs font-medium text-fg-brand">Coordinador</span>
+                        </x-slot:etiqueta>
+                    @endif
+
+                    <x-ui.dato-tarjeta etiqueta="Usuario" class="break-all">{{ $a['usuario'] }}</x-ui.dato-tarjeta>
+                    <x-ui.dato-tarjeta etiqueta="Carnet">{{ $a['carnet'] !== '' ? $a['carnet'] : '—' }}</x-ui.dato-tarjeta>
+                    <x-ui.dato-tarjeta etiqueta="Correo" completo class="break-all">{{ $a['correo'] !== '' ? $a['correo'] : '—' }}</x-ui.dato-tarjeta>
+                    <x-ui.dato-tarjeta etiqueta="Asignaciones" completo>
+                        @if ($a['cursos'] === [] && $a['examenes'] === [])
+                            <span class="text-muted">Sin asignaciones</span>
+                        @else
+                            <ul class="space-y-0.5">
+                                @foreach ($a['cursos'] as $cursoAsignado)
+                                    <li>Curso: {{ $cursoAsignado }}</li>
+                                @endforeach
+                                @foreach ($a['examenes'] as $examenAsignado)
+                                    <li>Examen: {{ $examenAsignado }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </x-ui.dato-tarjeta>
+                    <x-ui.dato-tarjeta etiqueta="Estado">{{ $a['estadoEtiqueta'] }}</x-ui.dato-tarjeta>
+
+                    <x-slot:acciones>
+                        <x-ui.button variant="default" class="min-h-11 w-full justify-center"
+                                     wire:click="verDetalle({{ $a['id'] }})"
+                                     aria-label="Ver detalle de {{ $a['nombreCompleto'] }}" aria-haspopup="dialog">
+                            Ver detalle
+                        </x-ui.button>
+                    </x-slot:acciones>
+                </x-ui.tarjeta-lista>
+            @empty
+                <x-ui.tarjeta-vacia>No hay auxiliares registrados</x-ui.tarjeta-vacia>
+            @endforelse
+        </x-ui.lista-tarjetas>
+
+        <div class="hidden lg:block">
+            <x-ui.table compact empty="No hay auxiliares registrados"
+                :headers="['Auxiliar', 'Usuario', 'Carnet', 'Correo', 'Asignaciones', 'Estado', 'Acciones']"
+                :rows="$filas" />
+        </div>
     </div>
 
     <x-ui.modal-detalle-auxiliar

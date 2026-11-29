@@ -2,7 +2,7 @@
     @file    app.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
     @created 2026-09-29
-    @updated 2026-10-11
+    @updated 2026-11-29
 
     @description
     Layout principal del panel. Estructura flex con sidebar + main.
@@ -63,6 +63,17 @@
       tiene la altura fija). Ahora `<main>` es el que scrollea, acotado por
       el `lg:h-screen` del wrapper, y el sidebar —su hermano, fuera de ese
       scroll— no se mueve.
+    - 2026-11-29  [Valery D. Ortuno P]  fix: en mobile la barra de arriba
+      (hamburguesa y titulo) ya no se pierde al bajar. El `<body>` pasa de
+      `overflow-x-hidden` a `overflow-x-clip`: `hidden` convertia al `<body>`
+      en contenedor de scroll (fuerza el otro eje a 'auto') y el `sticky` del
+      header quedaba pegado a un `<body>` que nunca scrollea. `clip` recorta
+      igual lo que se sale de lado sin crear ese contenedor; el `<html>` sigue
+      con `overflow-x-hidden`, que pasa a la ventana. Se mide el alto del
+      header en `--alto-header` para que los buscadores (clase `barra-fija`,
+      ver resources/css/app.css) se queden fijos justo debajo; y el de un
+      selector fijo (`data-selector-fijo`) en `--alto-selector`, para que el
+      buscador quede debajo del selector y no lo tape.
 --}}
 
 <!DOCTYPE html>
@@ -78,7 +89,7 @@
 
         @livewireStyles
     </head>
-    <body class="bg-surface-page text-heading antialiased overflow-x-hidden">
+    <body class="bg-surface-page text-heading antialiased overflow-x-clip">
         <div class="flex">
             <x-ui.sidebar title-main="Control de Ingreso" title-sub="Exámenes masivos" :items="$sidebarItems ?? []" />
 
@@ -129,6 +140,41 @@
                     window.initFlowbite();
                 }
             });
+
+            // Alto del header de la pagina en --alto-header y del selector fijo
+            // (si la pantalla tiene) en --alto-selector: los buscadores con
+            // `barra-fija` se pegan debajo de ambos. Cambia si hay subtitulo o
+            // si el titulo cambia de tamano (text-lg en mobile, text-2xl en sm).
+            (function () {
+                var barras = [
+                    ['[data-header-pagina]', '--alto-header'],
+                    ['[data-selector-fijo]', '--alto-selector'],
+                ];
+                var observador = window.ResizeObserver ? new ResizeObserver(medirBarras) : null;
+
+                function medirBarras() {
+                    barras.forEach(function (barra) {
+                        var elemento = document.querySelector(barra[0]);
+                        document.documentElement.style.setProperty(barra[1], (elemento ? elemento.offsetHeight : 0) + 'px');
+                    });
+                }
+
+                function observarBarras() {
+                    medirBarras();
+                    if (observador) {
+                        observador.disconnect();
+                        barras.forEach(function (barra) {
+                            var elemento = document.querySelector(barra[0]);
+                            if (elemento) {
+                                observador.observe(elemento);
+                            }
+                        });
+                    }
+                }
+
+                observarBarras();
+                document.addEventListener('livewire:navigated', observarBarras);
+            })();
 
             document.addEventListener('livewire:init', function () {
                 Livewire.hook('morph.updated', function () {
