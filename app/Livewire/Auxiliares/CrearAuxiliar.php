@@ -155,8 +155,6 @@ class CrearAuxiliar extends Component
             codSis: trim($this->codSis),
             carnet: trim($this->carnet),
             correo: trim($this->correo),
-            // El permiso de coordinador ya no se da al crear (irá en las asignaciones).
-            puedeCrearAuxiliares: false,
         );
     }
 

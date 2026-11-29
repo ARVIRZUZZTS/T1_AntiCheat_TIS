@@ -18,8 +18,16 @@ class InicioController extends Controller
 
     public static function destino(Usuario $usuario): string
     {
-        return $usuario->roles->first()?->nombre_rol === Rol::NOMBRE_AUXILIAR
-            ? 'auxiliar.cursos'
-            : 'cursos';
+        $roles = $usuario->roles;
+
+        if ($roles->contains('nombre_rol', Rol::NOMBRE_ADMINISTRADOR)) {
+            return 'admin.usuarios';
+        }
+
+        if ($roles->contains('nombre_rol', Rol::NOMBRE_AUXILIAR)) {
+            return 'auxiliar.cursos';
+        }
+
+        return 'cursos';
     }
 }

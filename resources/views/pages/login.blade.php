@@ -78,7 +78,7 @@
             @csrf
 
             <div class="mb-4">
-                <x-ui.input name="nombreUsuario" label="NOMBRE DE USUARIO" placeholder="nombre.apellido"
+                <x-ui.input name="nombreUsuario" label="CORREO O USUARIO" placeholder="correo o nombre.apellido"
                             required autocomplete="username" x-model="nombreUsuario" />
             </div>
 

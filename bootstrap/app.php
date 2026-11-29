@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureAdministrador;
+use App\Http\Middleware\EnsureDocente;
+use App\Http\Middleware\EnsurePuedeGestionarAuxiliares;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,8 +25,9 @@ $app = Application::configure(basePath: $basePath)
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'docente' => \App\Http\Middleware\EnsureDocente::class,
-            'puede-gestionar-auxiliares' => \App\Http\Middleware\EnsurePuedeGestionarAuxiliares::class,
+            'docente' => EnsureDocente::class,
+            'administrador' => EnsureAdministrador::class,
+            'puede-gestionar-auxiliares' => EnsurePuedeGestionarAuxiliares::class,
         ]);
 
         // En produccion la app corre detras del proxy HTTPS de la UMSS: sin

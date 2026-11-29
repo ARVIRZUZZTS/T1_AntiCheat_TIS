@@ -27,6 +27,7 @@ abstract class TestCase extends BaseTestCase
         DB::table('rol')->insertOrIgnore([
             ['id_rol' => 1, 'nombre_rol' => 'docente'],
             ['id_rol' => 2, 'nombre_rol' => 'auxiliar'],
+            ['id_rol' => 3, 'nombre_rol' => 'administrador'],
         ]);
     }
 }
