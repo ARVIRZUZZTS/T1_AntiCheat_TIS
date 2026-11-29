@@ -6,6 +6,7 @@
     @updated 2026-10-24
     @updated 2026-11-09
     @updated 2026-11-19
+    @updated 2026-11-29
 
     @description
     Lista de los cursos del docente autenticado: buscador + filtros (Todos /
@@ -73,6 +74,9 @@
       "Incidencias" cuenta solo las confirmadas de la central de riesgos.
       "Finalizado" pasa a "Archivado" (filtro y estado; en la base sigue
       `Finalizo`). Textos sin acentos.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
+      el buscador con los filtros se queda fijo debajo del header al bajar
+      (`barra-fija`).
 
     @see  App\Http\Controllers\CursoController
     @see  App\Services\Curso\ListarCursosDocenteService
@@ -134,7 +138,7 @@
              del sidebar. La lista es solo de consulta: busca y filtra. --}}
 
         {{-- Barra blanca: buscador + píldoras de filtro. --}}
-        <div class="mt-4 bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div class="barra-fija mt-4 bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 sm:flex-row sm:items-center">
             <div class="flex-1 min-w-0">
                 <x-ui.search-input
                     name="busqueda-curso"

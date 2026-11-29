@@ -39,6 +39,7 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoCuenta;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -92,12 +93,14 @@ class Usuario extends Authenticatable
         'puede_asignar_auxiliares',
         'id_docente_responsable',
         'id_creador',
+        'es_protegido',
     ];
 
     /** @var array<string, string> */
     protected $casts = [
         'puede_crear_auxiliares' => 'boolean',
         'puede_asignar_auxiliares' => 'boolean',
+        'es_protegido' => 'boolean',
     ];
 
     /**
@@ -127,8 +130,7 @@ class Usuario extends Authenticatable
      * existe para no repetir consultas.
      *
      * @param  string  $nombreRol  Valor de Rol::NOMBRE_*.
-     *
-     * @return bool  true si tiene el rol.
+     * @return bool true si tiene el rol.
      */
     public function tieneRol(string $nombreRol): bool
     {
@@ -151,17 +153,29 @@ class Usuario extends Authenticatable
         return $this->tieneRol(Rol::NOMBRE_AUXILIAR);
     }
 
+    /** Si el usuario es administrador. */
+    public function esAdministrador(): bool
+    {
+        return $this->tieneRol(Rol::NOMBRE_ADMINISTRADOR);
+    }
+
+    /** Si es el usuario administrador protegido (inborrable, no deshabilitable). */
+    public function estaProtegido(): bool
+    {
+        return (bool) $this->es_protegido;
+    }
+
     /** Si la cuenta fue eliminada de forma lógica (no puede ingresar). */
     public function estaEliminado(): bool
     {
-        return $this->estado_cuenta === \App\Enums\EstadoCuenta::Eliminada->value;
+        return $this->estado_cuenta === EstadoCuenta::Eliminada->value;
     }
 
     /**
      * Quién puede entrar a "Crear auxiliar" y "Asignar auxiliar": los docentes y
      * los auxiliares con el permiso de coordinador.
      *
-     * @return bool  true si puede gestionar auxiliares.
+     * @return bool true si puede gestionar auxiliares.
      */
     public function puedeGestionarAuxiliares(): bool
     {
@@ -179,9 +193,10 @@ class Usuario extends Authenticatable
     public function materias(): BelongsToMany
     {
         return $this->belongsToMany(Materia::class, 'docente_materia', 'id_docente', 'id_materia');
-    /** Quién puede entrar a "Asignar auxiliar": docentes y coordinadores con ese permiso. */
+        /** Quién puede entrar a "Asignar auxiliar": docentes y coordinadores con ese permiso. */
     }
-      public function puedeAsignarAuxiliares(): bool
+
+    public function puedeAsignarAuxiliares(): bool
     {
         return $this->esDocente()
             || ($this->esAuxiliar() && (bool) $this->puede_asignar_auxiliares);

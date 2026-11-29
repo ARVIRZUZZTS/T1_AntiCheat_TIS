@@ -2,7 +2,7 @@
     @file    curso-eliminar.blade.php
     @author  Alex Candia
     @created 2026-11-16
-    @updated 2026-11-16
+    @updated 2026-11-29
 
     @description
     Página "Eliminar curso" (subopción del sidebar):
@@ -25,6 +25,9 @@
       auxiliares y estudiantes, borrado por fetch y actualización de la lista.
     - 2026-11-27  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  docs:
       actualizar la descripcion del menu de cursos.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
+      `lg`) cada curso se ve como tarjeta con todos sus datos; la tabla queda
+      desde `lg`.
 
     @see  App\Http\Controllers\CursoController::eliminar()
     @see  App\Http\Controllers\CursoController::afectados()
@@ -186,43 +189,77 @@
                 No tienes cursos activos para eliminar.
             </p>
         @else
-            <x-ui.table compact :headers="['CURSO', 'GESTIÓN', 'ESTUDIANTES', 'ACCIONES']">
-                <x-slot:body>
-                    @foreach ($cursos as $curso)
-                        <tr wire:key="curso-eliminar-{{ $curso->id_curso }}"
-                            x-show="! eliminados.includes({{ $curso->id_curso }})"
-                            @class(['bg-neutral-primary', 'border-b border-default' => ! $loop->last])>
-                            <th scope="row" class="px-4 py-2.5 font-medium text-heading">
-                                <span class="block wrap-break-word">{{ $curso->nombre_curso }}</span>
-                            </th>
-                            <td class="px-4 py-2.5 text-body">{{ $curso->gestion ?? 'Gestión no registrada' }}</td>
-                            <td class="px-4 py-2.5 text-body">{{ $curso->estudiantes_count }}</td>
-                            <td class="px-4 py-2.5">
-                                <button
-                                    type="button"
-                                    class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-medium text-fg-danger-strong underline-offset-2 hover:underline focus:rounded-base focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-medium"
-                                    data-eliminar-curso="{{ $curso->id_curso }}"
-                                    data-curso-id="{{ $curso->id_curso }}"
-                                    data-curso-nombre="{{ $curso->nombre_curso }}"
-                                    data-url-afectados="{{ route('cursos.eliminar.afectados', $curso) }}"
-                                    data-url-eliminar="{{ route('cursos.destroy', $curso) }}"
-                                    aria-label="Eliminar curso {{ $curso->nombre_curso }}"
-                                    aria-haspopup="dialog"
-                                    @click="abrirModal($el.dataset)"
-                                >
-                                    Eliminar
-                                </button>
+            <x-ui.lista-tarjetas>
+                @foreach ($cursos as $curso)
+                    <x-ui.tarjeta-lista :titulo="$curso->nombre_curso"
+                        wire:key="curso-eliminar-tarjeta-{{ $curso->id_curso }}"
+                        x-show="! eliminados.includes({{ $curso->id_curso }})">
+                        <x-ui.dato-tarjeta etiqueta="Gestion">{{ $curso->gestion ?? 'Gestión no registrada' }}</x-ui.dato-tarjeta>
+                        <x-ui.dato-tarjeta etiqueta="Estudiantes">{{ $curso->estudiantes_count }}</x-ui.dato-tarjeta>
+
+                        <x-slot:acciones>
+                            <x-ui.button
+                                variant="danger"
+                                class="min-h-11 w-full justify-center"
+                                data-eliminar-curso="{{ $curso->id_curso }}"
+                                data-curso-id="{{ $curso->id_curso }}"
+                                data-curso-nombre="{{ $curso->nombre_curso }}"
+                                data-url-afectados="{{ route('cursos.eliminar.afectados', $curso) }}"
+                                data-url-eliminar="{{ route('cursos.destroy', $curso) }}"
+                                aria-label="Eliminar curso {{ $curso->nombre_curso }}"
+                                aria-haspopup="dialog"
+                                @click="abrirModal($el.dataset)"
+                            >
+                                Eliminar
+                            </x-ui.button>
+                        </x-slot:acciones>
+                    </x-ui.tarjeta-lista>
+                @endforeach
+
+                <x-ui.tarjeta-vacia x-show="eliminados.length === totalCursos" x-cloak>
+                    No tienes cursos activos para eliminar.
+                </x-ui.tarjeta-vacia>
+            </x-ui.lista-tarjetas>
+
+            <div class="hidden lg:block">
+                <x-ui.table compact :headers="['CURSO', 'GESTIÓN', 'ESTUDIANTES', 'ACCIONES']">
+                    <x-slot:body>
+                        @foreach ($cursos as $curso)
+                            <tr wire:key="curso-eliminar-{{ $curso->id_curso }}"
+                                x-show="! eliminados.includes({{ $curso->id_curso }})"
+                                @class(['bg-neutral-primary', 'border-b border-default' => ! $loop->last])>
+                                <th scope="row" class="px-4 py-2.5 font-medium text-heading">
+                                    <span class="block wrap-break-word">{{ $curso->nombre_curso }}</span>
+                                </th>
+                                <td class="px-4 py-2.5 text-body">{{ $curso->gestion ?? 'Gestión no registrada' }}</td>
+                                <td class="px-4 py-2.5 text-body">{{ $curso->estudiantes_count }}</td>
+                                <td class="px-4 py-2.5">
+                                    <button
+                                        type="button"
+                                        class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-medium text-fg-danger-strong underline-offset-2 hover:underline focus:rounded-base focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-medium"
+                                        data-eliminar-curso="{{ $curso->id_curso }}"
+                                        data-curso-id="{{ $curso->id_curso }}"
+                                        data-curso-nombre="{{ $curso->nombre_curso }}"
+                                        data-url-afectados="{{ route('cursos.eliminar.afectados', $curso) }}"
+                                        data-url-eliminar="{{ route('cursos.destroy', $curso) }}"
+                                        aria-label="Eliminar curso {{ $curso->nombre_curso }}"
+                                        aria-haspopup="dialog"
+                                        @click="abrirModal($el.dataset)"
+                                    >
+                                        Eliminar
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+
+                        <tr x-show="eliminados.length === totalCursos" x-cloak>
+                            <td colspan="4" class="px-4 py-8 text-center text-sm text-body">
+                                No tienes cursos activos para eliminar.
                             </td>
                         </tr>
-                    @endforeach
-
-                    <tr x-show="eliminados.length === totalCursos" x-cloak>
-                        <td colspan="4" class="px-4 py-8 text-center text-sm text-body">
-                            No tienes cursos activos para eliminar.
-                        </td>
-                    </tr>
-                </x-slot:body>
-            </x-ui.table>
+                    </x-slot:body>
+                </x-ui.table>
+            </div>
         @endif
 
         {{-- Aviso de éxito sin recargar la página. --}}

@@ -2,7 +2,7 @@
     @file    examen-eliminar.blade.php
     @author  OchoaCesar <cesareduardonick@gmail.com>
     @created 2026-11-20
-    @updated 2026-11-20
+    @updated 2026-11-29
 
     @description
     Página "Eliminar examen" (subopción del sidebar, debajo de "Editar
@@ -30,6 +30,9 @@
     - 2026-11-20  [OchoaCesar]  fix: el aviso de bloqueo se muestra dentro
       de la tarjeta presionada; antes iba al final de la lista y no se veía
       al hacer clic.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
+      `lg`) cada examen por curso se ve como tarjeta con todos sus datos y el
+      aviso de bloqueo dentro; la tabla queda desde `lg`.
 
     @see  App\Http\Controllers\ExamenController::eliminarVista()
     @see  App\Services\Examen\ListarExamenesDocenteService
@@ -173,68 +176,123 @@
         @keydown.escape.window="cerrarConEscape()"
         class="px-4 py-4 sm:px-6 sm:py-6 lg:px-8"
     >
-        <x-ui.table compact :headers="['EXAMEN', 'CURSO', 'INSCRITOS', 'ACCIONES']">
-            <x-slot:body>
-                @forelse ($examenes as $examen)
-                    @foreach ($examen['cursos_propios'] as $cursoPropio)
-                        @php
-                            $clave = $examen['id'].':'.$cursoPropio['id'];
-                            $etiqueta = $examen['tipo'] ?: 'Sin tipo';
-                            $fecha = $examen['fecha'] ?? '';
-                        @endphp
-                        <tr x-show="visibleFila($el.dataset)" x-cloak data-clave="{{ $clave }}"
-                            @class(['bg-neutral-primary', 'border-b border-default' => ! $loop->last])>
-                            <th scope="row" class="px-4 py-2.5 font-medium text-heading">
-                                <span class="block wrap-break-word">{{ $etiqueta }}</span>
-                                <span class="mt-0.5 block text-xs text-body">
-                                    {{ $fecha !== '' ? \Illuminate\Support\Carbon::parse($fecha)->format('d/m/Y') : 'Sin fecha' }}
-                                </span>
-                                <div x-show="avisoClave === '{{ $clave }}'" x-cloak class="mt-2">
-                                    <x-ui.alert type="danger" title="No se puede eliminar el examen">
-                                        <span x-text="avisoEliminacion"></span>
-                                    </x-ui.alert>
-                                </div>
-                            </th>
-                            <td class="px-4 py-2.5 text-body">{{ $cursoPropio['nombre'] }}</td>
-                            <td class="px-4 py-2.5 text-body">{{ $examen['inscritos'] }}</td>
-                            <td class="px-4 py-2.5">
-                                <button
-                                    type="button"
-                                    class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-medium text-fg-danger-strong underline-offset-2 hover:underline focus:rounded-base focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-medium"
-                                    data-examen-id="{{ $examen['id'] }}"
-                                    data-examen-nombre="{{ $etiqueta }}"
-                                    data-curso-id="{{ $cursoPropio['id'] }}"
-                                    data-curso-nombre="{{ $cursoPropio['nombre'] }}"
-                                    data-clave="{{ $clave }}"
-                                    data-fecha="{{ $fecha }}"
-                                    data-hora-inicio="{{ $examen['hora_inicio'] ?? '' }}"
-                                    data-ingresados="{{ $examen['ingresados'] }}"
-                                    data-incidencias="{{ $examen['incidencias'] }}"
-                                    aria-label="Eliminar examen del curso {{ $cursoPropio['nombre'] }}"
-                                    aria-haspopup="dialog"
-                                    @click="abrirModalEliminar($el.dataset)"
-                                >
-                                    Eliminar
-                                </button>
+        <x-ui.lista-tarjetas>
+            @forelse ($examenes as $examen)
+                @foreach ($examen['cursos_propios'] as $cursoPropio)
+                    @php
+                        $clave = $examen['id'].':'.$cursoPropio['id'];
+                        $etiqueta = $examen['tipo'] ?: 'Sin tipo';
+                        $fecha = $examen['fecha'] ?? '';
+                    @endphp
+                    <x-ui.tarjeta-lista :titulo="$etiqueta"
+                        :subtitulo="$fecha !== '' ? \Illuminate\Support\Carbon::parse($fecha)->format('d/m/Y') : 'Sin fecha'"
+                        x-show="visibleFila($el.dataset)" x-cloak data-clave="{{ $clave }}">
+                        <x-ui.dato-tarjeta etiqueta="Curso">{{ $cursoPropio['nombre'] }}</x-ui.dato-tarjeta>
+                        <x-ui.dato-tarjeta etiqueta="Inscritos">{{ $examen['inscritos'] }}</x-ui.dato-tarjeta>
+
+                        <x-slot:aviso>
+                            <div x-show="avisoClave === '{{ $clave }}'" x-cloak>
+                                <x-ui.alert type="danger" title="No se puede eliminar el examen">
+                                    <span x-text="avisoEliminacion"></span>
+                                </x-ui.alert>
+                            </div>
+                        </x-slot:aviso>
+
+                        <x-slot:acciones>
+                            <x-ui.button
+                                variant="danger"
+                                class="min-h-11 w-full justify-center"
+                                data-examen-id="{{ $examen['id'] }}"
+                                data-examen-nombre="{{ $etiqueta }}"
+                                data-curso-id="{{ $cursoPropio['id'] }}"
+                                data-curso-nombre="{{ $cursoPropio['nombre'] }}"
+                                data-clave="{{ $clave }}"
+                                data-fecha="{{ $fecha }}"
+                                data-hora-inicio="{{ $examen['hora_inicio'] ?? '' }}"
+                                data-ingresados="{{ $examen['ingresados'] }}"
+                                data-incidencias="{{ $examen['incidencias'] }}"
+                                aria-label="Eliminar examen del curso {{ $cursoPropio['nombre'] }}"
+                                aria-haspopup="dialog"
+                                @click="abrirModalEliminar($el.dataset)"
+                            >
+                                Eliminar
+                            </x-ui.button>
+                        </x-slot:acciones>
+                    </x-ui.tarjeta-lista>
+                @endforeach
+            @empty
+                <x-ui.tarjeta-vacia>No tienes exámenes programados para eliminar.</x-ui.tarjeta-vacia>
+            @endforelse
+
+            <x-ui.tarjeta-vacia x-show="soloLectura === 0 && totalVinculos > 0 && vinculosEliminados.length === totalVinculos" x-cloak>
+                No tienes exámenes programados para eliminar.
+            </x-ui.tarjeta-vacia>
+        </x-ui.lista-tarjetas>
+
+        <div class="hidden lg:block">
+            <x-ui.table compact :headers="['EXAMEN', 'CURSO', 'INSCRITOS', 'ACCIONES']">
+                <x-slot:body>
+                    @forelse ($examenes as $examen)
+                        @foreach ($examen['cursos_propios'] as $cursoPropio)
+                            @php
+                                $clave = $examen['id'].':'.$cursoPropio['id'];
+                                $etiqueta = $examen['tipo'] ?: 'Sin tipo';
+                                $fecha = $examen['fecha'] ?? '';
+                            @endphp
+                            <tr x-show="visibleFila($el.dataset)" x-cloak data-clave="{{ $clave }}"
+                                @class(['bg-neutral-primary', 'border-b border-default' => ! $loop->last])>
+                                <th scope="row" class="px-4 py-2.5 font-medium text-heading">
+                                    <span class="block wrap-break-word">{{ $etiqueta }}</span>
+                                    <span class="mt-0.5 block text-xs text-body">
+                                        {{ $fecha !== '' ? \Illuminate\Support\Carbon::parse($fecha)->format('d/m/Y') : 'Sin fecha' }}
+                                    </span>
+                                    <div x-show="avisoClave === '{{ $clave }}'" x-cloak class="mt-2">
+                                        <x-ui.alert type="danger" title="No se puede eliminar el examen">
+                                            <span x-text="avisoEliminacion"></span>
+                                        </x-ui.alert>
+                                    </div>
+                                </th>
+                                <td class="px-4 py-2.5 text-body">{{ $cursoPropio['nombre'] }}</td>
+                                <td class="px-4 py-2.5 text-body">{{ $examen['inscritos'] }}</td>
+                                <td class="px-4 py-2.5">
+                                    <button
+                                        type="button"
+                                        class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-medium text-fg-danger-strong underline-offset-2 hover:underline focus:rounded-base focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-medium"
+                                        data-examen-id="{{ $examen['id'] }}"
+                                        data-examen-nombre="{{ $etiqueta }}"
+                                        data-curso-id="{{ $cursoPropio['id'] }}"
+                                        data-curso-nombre="{{ $cursoPropio['nombre'] }}"
+                                        data-clave="{{ $clave }}"
+                                        data-fecha="{{ $fecha }}"
+                                        data-hora-inicio="{{ $examen['hora_inicio'] ?? '' }}"
+                                        data-ingresados="{{ $examen['ingresados'] }}"
+                                        data-incidencias="{{ $examen['incidencias'] }}"
+                                        aria-label="Eliminar examen del curso {{ $cursoPropio['nombre'] }}"
+                                        aria-haspopup="dialog"
+                                        @click="abrirModalEliminar($el.dataset)"
+                                    >
+                                        Eliminar
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="4" class="px-4 py-8 text-center text-sm text-body">
+                                No tienes exámenes programados para eliminar.
                             </td>
                         </tr>
-                    @endforeach
-                @empty
-                    <tr>
+                    @endforelse
+
+                    <tr x-show="soloLectura === 0 && totalVinculos > 0 && vinculosEliminados.length === totalVinculos"
+                        x-cloak>
                         <td colspan="4" class="px-4 py-8 text-center text-sm text-body">
                             No tienes exámenes programados para eliminar.
                         </td>
                     </tr>
-                @endforelse
-
-                <tr x-show="soloLectura === 0 && totalVinculos > 0 && vinculosEliminados.length === totalVinculos"
-                    x-cloak>
-                    <td colspan="4" class="px-4 py-8 text-center text-sm text-body">
-                        No tienes exámenes programados para eliminar.
-                    </td>
-                </tr>
-            </x-slot:body>
-        </x-ui.table>
+                </x-slot:body>
+            </x-ui.table>
+        </div>
 
         {{-- Modal de confirmación. --}}
         <div

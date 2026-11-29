@@ -24,6 +24,8 @@
  *   validación manual de HU 26.
  * - 2026-11-27  [Diego Tejerina]  feat: estado `eliminada` para la eliminación
  *   lógica de auxiliares; no puede iniciar sesión y sale de todas las listas.
+ * - 2026-11-30  [T1]  feat: estado `deshabilitada` (el administrador puede
+ *   deshabilitar y volver a habilitar una cuenta; no inicia sesión mientras tanto).
  *
  * @see  App\Services\Docente\ValidarRegistroDocenteService
  * @see  App\Services\Auth\VerificarCorreoInstitucionalService
@@ -40,6 +42,7 @@ enum EstadoCuenta: string
     case Habilitada = 'habilitada';
     case Rechazada = 'rechazada';
     case Eliminada = 'eliminada';
+    case Deshabilitada = 'deshabilitada';
 
     /**
      * Mensaje del login para una cuenta que no puede ingresar, o null si puede.
@@ -55,6 +58,7 @@ enum EstadoCuenta: string
             self::PendienteCorreo => 'Debes confirmar tu correo electrónico antes de iniciar sesión.',
             self::Rechazada => 'Tu solicitud de registro fue rechazada.',
             self::Eliminada => 'Tu cuenta fue eliminada.',
+            self::Deshabilitada => 'Tu cuenta esta deshabilitada. Contacta al administrador.',
             default => null,
         };
     }

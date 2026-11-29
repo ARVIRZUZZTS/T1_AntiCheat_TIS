@@ -1,7 +1,6 @@
 <?php
 
 use App\Services\Backup\PlanificacionRespaldo;
-use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -12,16 +11,16 @@ Artisan::command('inspire', function () {
 
 /*
 |--------------------------------------------------------------------------
-| Respaldo automático quincenal de la base de datos (HU 33)
+| Respaldo de la base de datos (HU 33) — MENSUAL + MANUAL
 |--------------------------------------------------------------------------
 |
-| Corre los martes a las 08:20 en `America/La_Paz`. El filtro `when()` deja
-| pasar solo los martes quincenales a partir del 24/11/2026 (semanas pares
-| desde esa fecha): corre el 24/11, se salta el 01/12, corre el 08/12, etc.
+| El respaldo automático corre una vez al mes (día `DIA_MES` a las `HORA`, zona
+| `ZONA`). Además, el administrador puede generar uno a mano cuando quiera desde
+| su panel ("Crear backup", sección Backups), que reutiliza el mismo servicio de
+| respaldo. Los dos conviven: el mensual no quita el botón manual.
 |
 */
 
 Schedule::command('db:respaldar-automatico')
-    ->weeklyOn(PlanificacionRespaldo::DIA_SEMANA, PlanificacionRespaldo::HORA)
-    ->timezone(PlanificacionRespaldo::ZONA)
-    ->when(fn (): bool => (new PlanificacionRespaldo)->esElegible(CarbonImmutable::now(PlanificacionRespaldo::ZONA)));
+    ->monthlyOn(PlanificacionRespaldo::DIA_MES, PlanificacionRespaldo::HORA)
+    ->timezone(PlanificacionRespaldo::ZONA);

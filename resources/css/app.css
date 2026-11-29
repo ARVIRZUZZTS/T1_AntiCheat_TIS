@@ -88,6 +88,30 @@
     --color-status-pendiente-fg:        #4B5563;
 }
 
+/* Buscadores fijos en pantallas chicas (debajo de lg): al bajar por la lista
+   el buscador se queda pegado debajo del header de la pagina, que tambien es
+   fijo. --alto-header lo mide layouts/app.blade.php; 3.3125rem es su alto sin
+   subtitulo, por si el script aun no corrio. Desde lg no hace falta: ahi
+   el que scrollea es <main> y el header no se mueve.
+   Si la pantalla tiene ademas un selector fijo arriba (`selector-fijo`, por
+   ejemplo el curso en "Ver estudiantes"), el buscador se pega debajo de el
+   (--alto-selector) para que ninguno tape al otro. */
+@utility barra-fija {
+    @media (width < 64rem) {
+        position: sticky;
+        top: calc(var(--alto-header, 3.3125rem) + var(--alto-selector, 0px));
+        z-index: 10;
+    }
+}
+
+@utility selector-fijo {
+    @media (width < 64rem) {
+        position: sticky;
+        top: var(--alto-header, 3.3125rem);
+        z-index: 11;
+    }
+}
+
 [x-cloak] {
     display: none !important;
 }

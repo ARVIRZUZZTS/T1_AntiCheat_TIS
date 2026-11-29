@@ -77,7 +77,7 @@
             @csrf
 
             <div class="mb-4">
-                <x-ui.input name="nombreUsuario" label="NOMBRE DE USUARIO" placeholder="nombre.apellido"
+                <x-ui.input name="nombreUsuario" label="CORREO O USUARIO" placeholder="correo o nombre.apellido"
                             required autocomplete="username" x-model="nombreUsuario" />
             </div>
 
@@ -91,7 +91,11 @@
                 </button>
             </div>
 
-            <x-ui.button type="submit" class="mt-1 w-full justify-center" x-bind:disabled="enviando">Entrar</x-ui.button>
+            <div class="mb-4 flex flex-wrap items-center justify-end gap-3">
+                <a href="{{ route('password.recuperar') }}" class="text-sm font-semibold text-fg-brand">¿Olvidaste tu contraseña?</a>
+            </div>
+
+            <x-ui.button type="submit" class="w-full justify-center" x-bind:disabled="enviando">Entrar</x-ui.button>
 
             <p class="mt-5 text-center text-sm text-body">
                 ¿Eres docente y no tienes cuenta?

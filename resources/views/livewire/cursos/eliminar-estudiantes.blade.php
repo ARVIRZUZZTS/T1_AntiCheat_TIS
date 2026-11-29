@@ -2,6 +2,7 @@
     @file    eliminar-estudiantes.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
     @created 2026-11-28
+    @updated 2026-11-29
 
     @description
     Vista de "Cursos > Eliminar estudiantes" (HU 34), con el formato de
@@ -10,6 +11,15 @@
     no se puede eliminar, el aviso sale dentro de la fila; si se puede, el
     modal de confirmacion y, al eliminar, el modal de exito.
 
+    @changelog
+    - 2026-11-28  [Valery D. Ortuno P]  feat: creacion inicial (HU 34).
+    - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
+      `lg`) cada curso se ve como tarjeta con todos sus datos y el aviso dentro;
+      la tabla queda desde `lg`. La paginacion se apila en celular.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
+      el buscador se queda fijo debajo del header al bajar
+      (`barra-fija`).
+
     @see  app/Livewire/Cursos/EliminarEstudiantes.php
     @see  resources/views/pages/curso-eliminar.blade.php
 --}}
@@ -17,50 +27,81 @@
 @section('title', 'Eliminar estudiantes')
 
 <div class="flex flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-    <div class="bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3">
+    <div class="barra-fija bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3">
         <x-ui.search-input name="busqueda-eliminar-estudiantes"
             placeholder="Buscar por curso o gestion"
             :show-button="false" pill
             wire:model.live.debounce.350ms="busqueda" />
     </div>
 
-    <x-ui.table compact :headers="['CURSO', 'GESTION', 'ESTUDIANTES', 'ACCIONES']">
-        <x-slot:body>
-            @forelse ($cursos as $curso)
-                <tr wire:key="eliminar-estudiantes-{{ $curso['id'] }}"
-                    @class(['bg-neutral-primary', 'border-b border-default' => ! $loop->last])>
-                    <th scope="row" class="px-4 py-2.5 font-medium text-heading">
-                        <span class="block wrap-break-word">{{ $curso['nombre'] }}</span>
-                        @if ($avisoId === $curso['id'])
-                            <div class="mt-2">
-                                <x-ui.alert type="danger" title="No se puede eliminar la lista">
-                                    {{ $avisoMensaje }}
-                                </x-ui.alert>
-                            </div>
-                        @endif
-                    </th>
-                    <td class="px-4 py-2.5 text-body">{{ $curso['gestion'] ?? 'Gestion no registrada' }}</td>
-                    <td class="px-4 py-2.5 text-body">{{ $curso['estudiantes'] }}</td>
-                    <td class="px-4 py-2.5">
-                        <button type="button" wire:click="abrirModal({{ $curso['id'] }})"
-                                aria-label="Eliminar estudiantes de {{ $curso['nombre'] }}" aria-haspopup="dialog"
-                                class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-medium text-fg-danger-strong underline-offset-2 hover:underline focus:rounded-base focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-medium">
-                            Eliminar estudiantes
-                        </button>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="4" class="px-4 py-8 text-center text-sm text-body">
-                        {{ $hayCursos ? 'No se encontraron coincidencias' : 'No tienes cursos activos con estudiantes cargados.' }}
-                    </td>
-                </tr>
-            @endforelse
-        </x-slot:body>
-    </x-ui.table>
+    <x-ui.lista-tarjetas>
+        @forelse ($cursos as $curso)
+            <x-ui.tarjeta-lista :titulo="$curso['nombre']" wire:key="eliminar-estudiantes-tarjeta-{{ $curso['id'] }}">
+                <x-ui.dato-tarjeta etiqueta="Gestion">{{ $curso['gestion'] ?? 'Gestion no registrada' }}</x-ui.dato-tarjeta>
+                <x-ui.dato-tarjeta etiqueta="Estudiantes">{{ $curso['estudiantes'] }}</x-ui.dato-tarjeta>
+
+                <x-slot:aviso>
+                    @if ($avisoId === $curso['id'])
+                        <x-ui.alert type="danger" title="No se puede eliminar la lista">
+                            {{ $avisoMensaje }}
+                        </x-ui.alert>
+                    @endif
+                </x-slot:aviso>
+
+                <x-slot:acciones>
+                    <x-ui.button variant="danger" class="min-h-11 w-full justify-center"
+                                 wire:click="abrirModal({{ $curso['id'] }})"
+                                 aria-label="Eliminar estudiantes de {{ $curso['nombre'] }}" aria-haspopup="dialog">
+                        Eliminar estudiantes
+                    </x-ui.button>
+                </x-slot:acciones>
+            </x-ui.tarjeta-lista>
+        @empty
+            <x-ui.tarjeta-vacia>
+                {{ $hayCursos ? 'No se encontraron coincidencias' : 'No tienes cursos activos con estudiantes cargados.' }}
+            </x-ui.tarjeta-vacia>
+        @endforelse
+    </x-ui.lista-tarjetas>
+
+    <div class="hidden lg:block">
+        <x-ui.table compact :headers="['CURSO', 'GESTION', 'ESTUDIANTES', 'ACCIONES']">
+            <x-slot:body>
+                @forelse ($cursos as $curso)
+                    <tr wire:key="eliminar-estudiantes-{{ $curso['id'] }}"
+                        @class(['bg-neutral-primary', 'border-b border-default' => ! $loop->last])>
+                        <th scope="row" class="px-4 py-2.5 font-medium text-heading">
+                            <span class="block wrap-break-word">{{ $curso['nombre'] }}</span>
+                            @if ($avisoId === $curso['id'])
+                                <div class="mt-2">
+                                    <x-ui.alert type="danger" title="No se puede eliminar la lista">
+                                        {{ $avisoMensaje }}
+                                    </x-ui.alert>
+                                </div>
+                            @endif
+                        </th>
+                        <td class="px-4 py-2.5 text-body">{{ $curso['gestion'] ?? 'Gestion no registrada' }}</td>
+                        <td class="px-4 py-2.5 text-body">{{ $curso['estudiantes'] }}</td>
+                        <td class="px-4 py-2.5">
+                            <button type="button" wire:click="abrirModal({{ $curso['id'] }})"
+                                    aria-label="Eliminar estudiantes de {{ $curso['nombre'] }}" aria-haspopup="dialog"
+                                    class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-medium text-fg-danger-strong underline-offset-2 hover:underline focus:rounded-base focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-medium">
+                                Eliminar estudiantes
+                            </button>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4" class="px-4 py-8 text-center text-sm text-body">
+                            {{ $hayCursos ? 'No se encontraron coincidencias' : 'No tienes cursos activos con estudiantes cargados.' }}
+                        </td>
+                    </tr>
+                @endforelse
+            </x-slot:body>
+        </x-ui.table>
+    </div>
 
     @if ($totalPaginas > 1)
-        <nav class="flex items-center justify-between gap-3" aria-label="Paginacion">
+        <nav class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" aria-label="Paginacion">
             <p class="text-sm text-body">Pagina {{ $pagina }} de {{ $totalPaginas }} · {{ $total }} cursos</p>
             <div class="flex gap-2">
                 <x-ui.button type="button" variant="secondary" wire:click="irAPagina({{ $pagina - 1 }})" :disabled="$pagina <= 1">

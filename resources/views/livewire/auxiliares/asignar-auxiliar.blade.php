@@ -4,6 +4,7 @@
     @created 2026-11-22
     @updated 2026-11-24
     @updated 2026-11-28
+    @updated 2026-11-29
 
     @description
     Vista de "Asignar auxiliar" (HU 24). Un buscador (nombre, codigo SIS o
@@ -37,6 +38,9 @@
       en "Desvincular auxiliar".
     - 2026-11-28  [Valery D. Ortuno P]  fix: la linea de permisos de coordinador
       de cada auxiliar solo la ve el docente.
+    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
+      el buscador con el orden se queda fijo debajo del header al bajar
+      (`barra-fija`).
 
     @see  App\Livewire\Auxiliares\AsignarAuxiliar
 --}}
@@ -190,7 +194,7 @@
     @endif
 
     {{-- Barra blanca: buscador y orden. --}}
-    <div class="bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div class="barra-fija bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div class="flex-1 min-w-0">
             <x-ui.search-input name="busqueda-asignar-auxiliar" placeholder="Buscar por auxiliar, codigo SIS o curso"
                 :show-button="false" pill x-model="busqueda" @keydown.enter.prevent />

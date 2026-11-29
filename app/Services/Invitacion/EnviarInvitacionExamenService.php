@@ -1,5 +1,23 @@
 <?php
 
+/**
+ * @file    EnviarInvitacionExamenService.php
+ * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
+ * @created 2026-10-24
+ * @updated 2026-11-29
+ *
+ * @description
+ * Envia la invitacion de un examen compartido: valida que el anfitrion
+ * invite a un docente habilitado a un examen futuro, registra la invitacion
+ * "Pendiente" y avisa al invitado en la misma transaccion.
+ *
+ * @changelog
+ * - 2026-11-29  [Valery D. Ortuno P]  fix: el tipo de examen se convierte a
+ *   texto dentro del coalesce; en Postgres es un enum y el envio fallaba.
+ *
+ * @see  App\Services\Notificacion\NotificacionService
+ */
+
 namespace App\Services\Invitacion;
 
 use App\Enums\CursoEstado;
@@ -128,7 +146,7 @@ class EnviarInvitacionExamenService
             .'(select u.correo from usuario u where u.id_usuario = ?) as correo_invitado, '
             .'exists (select 1 from invitacion_examen_compartido i where i.id_examen = ? and i.id_docente_invitado = ? and i.estado in (?, ?)) as ya_invitado, '
             .'exists (select 1 from examen_curso ec join curso c on c.id_curso = ec.id_curso where ec.id_examen = ? and c.sis_doc = ?) as comparte, '
-            .'coalesce(nullif(?, \'\'), (select t.nombre_tipo_examen from tipo_examen t where t.id_tipo_examen = ?)) as tipo, '
+            .'coalesce(nullif(?, \'\'), (select cast(t.nombre_tipo_examen as text) from tipo_examen t where t.id_tipo_examen = ?)) as tipo, '
             .'(select '.$materias.' from examen_curso ec join curso c on c.id_curso = ec.id_curso where ec.id_examen = ?) as materias',
             [
                 $invitador->id_usuario, Rol::NOMBRE_DOCENTE,

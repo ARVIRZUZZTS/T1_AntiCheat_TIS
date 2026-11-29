@@ -17,14 +17,17 @@
  *    iniciar sesión) y el carnet es opcional (único cuando está presente).
  *
  * El acceso del auxiliar es por correo, así que el correo es obligatorio. La
- * contraseña se guarda con hash y se envía solo al auxiliar; el creador (y el
- * docente responsable si creó un coordinador) recibe un aviso sin la
- * contraseña. Si el correo con las credenciales no se puede enviar, la cuenta
- * igual queda creada.
+ * contraseña se guarda con hash y se envía solo al auxiliar; el creador (y, si
+ * lo crea un coordinador, su docente responsable) recibe un aviso sin la
+ * contraseña. El alta nunca otorga el permiso de coordinador: eso va después en
+ * las asignaciones. Si el correo con las credenciales no se puede enviar, la
+ * cuenta igual queda creada.
  *
  * @changelog
  * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (alta con tipo de auxiliar).
  * - 2026-11-28  [Valery D. Ortuno P]  fix: mensaje de SIS duplicado sin acento.
+ * - 2026-11-29  [Diego Tejerina]  refactor: el alta nunca otorga el permiso de
+ *   coordinador (`puede_crear_auxiliares` queda en false); se da al asignar.
  *
  * @see  App\Services\Auxiliar\GeneradorContrasenaAuxiliarService
  * @see  App\Mail\CredencialesAuxiliarMail
@@ -127,8 +130,8 @@ class CrearAuxiliarService
             $usuario->tipo_auxiliar = $datos->tipoAuxiliar;
             // El carnet (cédula) es opcional para cualquier tipo.
             $usuario->carnet = $datos->carnet !== '' ? $datos->carnet : null;
-            // Solo un docente otorga el permiso de coordinador; un coordinador no.
-            $usuario->puede_crear_auxiliares = $creador->esDocente() && $datos->puedeCrearAuxiliares;
+            // El alta nunca otorga el permiso de coordinador: se da luego al asignar.
+            $usuario->puede_crear_auxiliares = false;
             $usuario->id_docente_responsable = $this->docenteResponsable($creador);
             $usuario->id_creador = (int) $creador->id_usuario;
             $usuario->estado_cuenta = 'habilitada';
