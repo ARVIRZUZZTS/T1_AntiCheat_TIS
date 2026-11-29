@@ -122,6 +122,8 @@
  *   quitar la lista de estudiantes de un curso (HU 34).
  */
 
+use App\Enums\CursoEstado;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConfirmarRegistroController;
 use App\Http\Controllers\CursoController;
@@ -133,6 +135,13 @@ use App\Http\Controllers\Reporte\ExportarReporteAsistenciaController;
 use App\Http\Controllers\Reporte\ExportarReporteIngresosIlegalesController;
 use App\Http\Controllers\Reporte\ListarReporteIngresosIlegalesController;
 use App\Http\Controllers\Reporte\ReporteController;
+use App\Livewire\Admin\Backups as AdminBackups;
+use App\Livewire\Admin\Bitacora as AdminBitacora;
+use App\Livewire\Admin\CrearUsuario as AdminCrearUsuario;
+use App\Livewire\Admin\GestionUsuarios as AdminGestionUsuarios;
+use App\Livewire\Admin\Reportes\Cursos as AdminReportesCursos;
+use App\Livewire\Admin\Reportes\Docentes as AdminReportesDocentes;
+use App\Livewire\Admin\Reportes\Sistema as AdminReportesSistema;
 use App\Livewire\Auxiliares\AsignarAuxiliar;
 use App\Livewire\Auxiliares\CrearAuxiliar;
 use App\Livewire\Auxiliares\DesvincularAuxiliar;
@@ -142,7 +151,6 @@ use App\Livewire\Cursos\ArchivarRestaurarCurso;
 use App\Livewire\Cursos\EliminarEstudiantes;
 use App\Livewire\Examenes\EstudiantesCurso;
 use App\Livewire\Invitaciones\Index as InvitacionesIndex;
-use App\Enums\CursoEstado;
 use App\Livewire\Monitoreo\AccesoMonitor;
 use App\Livewire\Monitoreo\MonitorEnVivo;
 use App\Models\Curso;
@@ -250,6 +258,25 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/registro/confirmar/{usuario}', ConfirmarRegistroController::class)
     ->whereNumber('usuario')
     ->name('registro.confirmar');
+
+// Panel del administrador (rol administrador). Docentes y auxiliares reciben
+// 403 a todo esto, también por URL (middleware `administrador`).
+Route::middleware(['auth', 'administrador'])->prefix('admin')->name('admin.')->group(function (): void {
+    // El administrador no tiene pantalla de inicio: entra directo a Usuarios.
+    Route::redirect('/', '/admin/usuarios');
+    Route::get('/usuarios', AdminGestionUsuarios::class)->name('usuarios');
+    Route::get('/usuarios/crear', AdminCrearUsuario::class)->name('usuarios.crear');
+    Route::view('/roles', 'pages.admin.roles')->name('roles');
+    Route::get('/bitacora', AdminBitacora::class)->name('bitacora');
+    // Reportes generales / del sistema (solo lectura), en subsecciones.
+    Route::redirect('/reportes', '/admin/reportes/docentes');
+    Route::get('/reportes/docentes', AdminReportesDocentes::class)->name('reportes.docentes');
+    Route::get('/reportes/cursos', AdminReportesCursos::class)->name('reportes.cursos');
+    Route::get('/reportes/sistema', AdminReportesSistema::class)->name('reportes.sistema');
+    Route::get('/backups', AdminBackups::class)->name('backups');
+    Route::get('/backups/descargar/{archivo}', [BackupController::class, 'descargar'])
+        ->name('backups.descargar');
+});
 
 Route::middleware(['auth', 'docente'])->group(function (): void {
     Route::view('/docentes', 'pages.docentes')->name('docentes');

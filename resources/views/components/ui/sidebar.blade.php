@@ -254,8 +254,27 @@
         ]))] : null,
     ]));
 
-    // El menu del auxiliar no debe sustituirse por opciones de otro rol.
-    if ($rolUsuario === \App\Models\Rol::NOMBRE_AUXILIAR) {
+    // El administrador tiene su propio menu: Usuarios, Roles y permisos,
+    // Bitacora y Backups. No ve las vistas de docente ni de auxiliar.
+    $adminItems = [
+        ['label' => 'Usuarios', 'children' => [
+            ['label' => 'Ver usuarios', 'route' => 'admin.usuarios'],
+            ['label' => 'Crear usuario', 'route' => 'admin.usuarios.crear'],
+        ]],
+        ['label' => 'Roles y permisos', 'route' => 'admin.roles'],
+        ['label' => 'Bitacora', 'route' => 'admin.bitacora'],
+        ['label' => 'Reportes', 'children' => [
+            ['label' => 'Docentes', 'route' => 'admin.reportes.docentes'],
+            ['label' => 'Cursos', 'route' => 'admin.reportes.cursos'],
+            ['label' => 'Sistema', 'route' => 'admin.reportes.sistema'],
+        ]],
+        ['label' => 'Backups', 'route' => 'admin.backups'],
+    ];
+
+    // El menu del auxiliar o del administrador no se sustituye por el de otro rol.
+    if ($rolUsuario === \App\Models\Rol::NOMBRE_ADMINISTRADOR) {
+        $nav = $adminItems;
+    } elseif ($rolUsuario === \App\Models\Rol::NOMBRE_AUXILIAR) {
         $nav = $auxiliarItems;
     } elseif ($items) {
         $nav = $items;
@@ -374,6 +393,8 @@
         </ul>
 
         <div class="mt-auto pt-4">
+            {{-- Notificaciones: la misma bandeja de solo lectura para docente,
+                 auxiliar y administrador (cada uno ve los avisos a su id). --}}
             <a href="{{ route('notificaciones') }}" data-drawer-hide="{{ $id }}" @class([
                 'flex items-center px-3 py-2 rounded-base group',
                 'bg-neutral-primary-soft text-fg-brand' => $notificacionesActivas,
@@ -405,7 +426,7 @@
     </div>
 </aside>
 
-@if (in_array($rolUsuario, [\App\Models\Rol::NOMBRE_DOCENTE, \App\Models\Rol::NOMBRE_AUXILIAR], true))
+@if (in_array($rolUsuario, [\App\Models\Rol::NOMBRE_DOCENTE, \App\Models\Rol::NOMBRE_AUXILIAR, \App\Models\Rol::NOMBRE_ADMINISTRADOR], true))
 <script>
 (function () {
     'use strict';

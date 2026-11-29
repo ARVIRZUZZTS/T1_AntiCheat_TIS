@@ -10,11 +10,12 @@
  * @updated 2026-09-24
  *
  * @description
- * Modelo de la tabla `rol`: mapea los roles del sistema (docente, auxiliar)
- * y expone sus valores como constantes de dominio.
+ * Modelo de la tabla `rol`: mapea los roles del sistema (docente, auxiliar,
+ * administrador) y expone sus valores como constantes de dominio.
  *
  * @changelog
  * - 2026-09-24  [T1]  feat: creación inicial del modelo.
+ * - 2026-11-30  [T1]  feat: constante del rol administrador.
  */
 
 namespace App\Models;
@@ -31,6 +32,8 @@ class Rol extends Model
     public const NOMBRE_DOCENTE = 'docente';
 
     public const NOMBRE_AUXILIAR = 'auxiliar';
+
+    public const NOMBRE_ADMINISTRADOR = 'administrador';
 
     protected $table = 'rol';
 
