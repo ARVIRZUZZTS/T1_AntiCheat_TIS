@@ -224,26 +224,38 @@ class NotificacionService
             return [];
         }
 
-        $cursos = $this->cursosActivosDelEstudiante($registro);
+        $idCursoCaso = $this->resolverCurso($registro);
+        $destinatarios = $this->destinatariosCentralRiesgo($registro, $idCursoCaso);
 
-        if ($cursos->isEmpty()) {
+        if ($destinatarios->isEmpty()) {
             return [];
         }
 
-        return DB::transaction(function () use ($registro, $cursos): array {
+        return DB::transaction(function () use ($registro, $destinatarios): array {
             $this->bloquearTabla();
 
-            $yaAvisados = NotificacionDocente::query()
+            $existentes = NotificacionDocente::query()
                 ->where('id_central_riesgo', $registro->id_registro)
                 ->where('tipo', self::TIPO_CENTRAL_RIESGO)
+                ->get(['id_curso', 'id_docente_destinatario']);
+
+            $yaAvisados = $existentes
+                ->pluck('id_docente_destinatario')
+                ->filter()
+                ->map(fn ($id): int => (int) $id)
+                ->all();
+            $cursosAvisados = $existentes
                 ->pluck('id_curso')
-                ->map(fn ($idCurso): int => (int) $idCurso)
+                ->filter()
+                ->map(fn ($id): int => (int) $id)
                 ->all();
 
             $creados = [];
 
-            foreach ($cursos as $idCurso) {
-                if (in_array((int) $idCurso, $yaAvisados, true)) {
+            foreach ($destinatarios as $idDocente => $idCurso) {
+                $idDocente = (int) $idDocente;
+                $idCurso = (int) $idCurso;
+                if (in_array($idDocente, $yaAvisados, true) || in_array($idCurso, $cursosAvisados, true)) {
                     continue;
                 }
 
@@ -251,9 +263,12 @@ class NotificacionService
                     'id_notificacion' => (int) NotificacionDocente::query()->max('id_notificacion') + 1,
                     'id_central_riesgo' => $registro->id_registro,
                     'id_curso' => $idCurso,
+                    'id_docente_destinatario' => $idDocente,
                     'tipo' => self::TIPO_CENTRAL_RIESGO,
                     'estado' => self::ESTADO_RECIBIDO,
                 ]);
+                $yaAvisados[] = $idDocente;
+                $cursosAvisados[] = $idCurso;
             }
 
             return $creados;
@@ -710,6 +725,40 @@ class NotificacionService
         }
 
         return $ids->filter()->map(fn ($id): int => (int) $id)->unique()->values();
+    }
+
+    /**
+     * Destinatarios de central de riesgo: docentes de cursos activos del
+     * estudiante y colaboradores del examen compartido. Dedupe por docente.
+     *
+     * @return array<int, int> [idDocente => idCurso]
+     */
+    private function destinatariosCentralRiesgo(CentralRiesgo $registro, ?int $idCursoCaso): array
+    {
+        $destinatarios = [];
+
+        $estudiante = $registro->estudiante;
+        if ($estudiante !== null) {
+            $cursos = $estudiante->cursos()
+                ->where('curso.estado', CursoEstado::EnCurso->value)
+                ->get(['curso.id_curso', 'curso.sis_doc']);
+            foreach ($cursos as $curso) {
+                $idDocente = (int) $curso->sis_doc;
+                if ($idDocente > 0 && ! array_key_exists($idDocente, $destinatarios)) {
+                    $destinatarios[$idDocente] = (int) $curso->id_curso;
+                }
+            }
+        }
+
+        if ($idCursoCaso !== null) {
+            foreach ($this->destinatariosIncidencia($registro, $idCursoCaso) as $idDocente) {
+                if (! array_key_exists($idDocente, $destinatarios)) {
+                    $destinatarios[$idDocente] = $idCursoCaso;
+                }
+            }
+        }
+
+        return $destinatarios;
     }
 
     /**
