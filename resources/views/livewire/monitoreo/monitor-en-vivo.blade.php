@@ -231,6 +231,8 @@
             'materia' => $materia,
             'aula' => $aula,
             'aulaActual' => $aula,
+            'aulaRegistrada' => $estudiante['aula_registro'] ?? '—',
+            'ambientes' => $examen->ambientes->map(fn ($ambiente) => ['id' => $ambiente->id_ambiente, 'nombre' => $ambiente->nombre_ambiente])->values()->all(),
             'habilitacion' => $estadoVisual === 'rechazado' ? 'No habilitado' : 'Habilitada',
             'horaRegistro' => $horaModal,
             'materialPermitido' => $materialPermitido,
@@ -256,7 +258,11 @@
         }
 
         $fila[] = ['html' => $badgesHtml];
-        $fila[] = ['html' => $boton($datos, $evento, $etiqueta)];
+        if ($this->modoVista === 'monitor' && $estadoVisual === 'pendiente') {
+            $fila[] = '-';
+        } else {
+            $fila[] = ['html' => $boton($datos, $evento, $etiqueta)];
+        }
 
                 if ($estadoVisual === 'ingreso') {
             $filasIngresados[] = $fila;
@@ -276,7 +282,7 @@
                 'hora' => $horaIngreso,
                 'registrador' => $estudiante['registrador'] ?? '—',
                 'estadoHtml' => $badgesHtml,
-                'botonHtml' => $boton($datos, $evento, $etiqueta),
+                'botonHtml' => $this->modoVista === 'monitor' ? '-' : $boton($datos, $evento, $etiqueta),
             ];
         }
     }
@@ -303,6 +309,7 @@
      agregó ahí (el `@hasSection('header')` del layout hacía que esta vista
      nunca pasara por x-ui.page-header). --}}
 <div class="flex flex-col gap-6 px-[2vh] mt-[2vh]">
+    <p class="text-sm text-muted">El ingreso y el monitor se abren 15 min antes del inicio.</p>
     {{-- Los dos avisos se autodescartan a los 4s: antes se quedaban en
          pantalla para siempre hasta la próxima acción. `limpiarMensajes()`
          siempre vacía los dos mensajes ANTES de fijar uno nuevo (ver
@@ -364,6 +371,8 @@
                     <x-ui.button :variant="$filtro === 'habilitados' ? 'default' : 'secondary'" wire:click="filtrar('habilitados')">Habilitados</x-ui.button>
                     <x-ui.button :variant="$filtro === 'deshabilitados' ? 'default' : 'secondary'" wire:click="filtrar('deshabilitados')">Deshabilitados</x-ui.button>
                 @else
+                    <x-ui.button :variant="$filtro === 'todos' ? 'default' : 'secondary'" wire:click="filtrar('todos')">Todos</x-ui.button>
+                    <x-ui.button :variant="$filtro === 'pendientes' ? 'default' : 'secondary'" wire:click="filtrar('pendientes')">Pendientes</x-ui.button>
                     <x-ui.button :variant="$filtro === 'central-riesgos' ? 'default' : 'secondary'" wire:click="filtrar('central-riesgos')">Central de riesgos</x-ui.button>
                 @endif
             </div>
