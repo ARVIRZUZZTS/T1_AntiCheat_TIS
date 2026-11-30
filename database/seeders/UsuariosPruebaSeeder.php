@@ -103,6 +103,7 @@ class UsuariosPruebaSeeder extends Seeder
         $this->estudiantesMultiAula($curso, $examenMultiAula);
         $this->escenarioExamenCompartido($main, $dos, $curso);
         $this->escenarioDocenteNoRelacionado();
+        $this->escenarioPertenenciaAuxiliares($main, $dos, $curso);
 
         $this->command?->info('UsuariosPruebaSeeder listo. Contraseña: '.self::PASSWORD);
     }
@@ -315,5 +316,36 @@ class UsuariosPruebaSeeder extends Seeder
         );
 
         $this->examen((int) $docC->id_usuario, (int) $cursoC->id_curso, self::EXAMEN_NO_RELACIONADO);
+    }
+
+    private function escenarioPertenenciaAuxiliares(Usuario $main, Usuario $dos, Curso $cursoMain): void
+    {
+        $auxB = $this->usuario('auxiliar.docenteB@umss.edu', $this->idPara('auxiliar.docenteB@umss.edu'), array_merge(
+            $this->valoresBase('Auxiliar', 'DocenteB', 'aux.docenteb', 'AUXDOCB', EstadoCuenta::Habilitada),
+            ['tipo_auxiliar' => 'UMSS', 'id_creador' => (int) $dos->id_usuario, 'id_docente_responsable' => (int) $dos->id_usuario]
+        ), Rol::NOMBRE_AUXILIAR);
+
+        $coord = $this->usuario('auxiliar.coord@umss.edu', $this->idPara('auxiliar.coord@umss.edu'), array_merge(
+            $this->valoresBase('Auxiliar', 'Coord', 'aux.coord', 'AUXCOORD', EstadoCuenta::Habilitada),
+            ['tipo_auxiliar' => 'UMSS', 'id_creador' => (int) $main->id_usuario, 'id_docente_responsable' => (int) $main->id_usuario, 'puede_crear_auxiliares' => true, 'puede_asignar_auxiliares' => true]
+        ), Rol::NOMBRE_AUXILIAR);
+        DB::table('auxiliar_curso')->updateOrInsert(
+            ['id_auxiliar' => $coord->id_usuario, 'id_curso' => $cursoMain->id_curso],
+            ['estado' => AccesoAuxiliarService::ESTADO_ACTIVO]
+        );
+
+        $auxCoord = $this->usuario('auxiliar.coord.prop@umss.edu', $this->idPara('auxiliar.coord.prop@umss.edu'), array_merge(
+            $this->valoresBase('Auxiliar', 'CoordProp', 'aux.coordprop', 'AUXCOORDP', EstadoCuenta::Habilitada),
+            ['tipo_auxiliar' => 'UMSS', 'id_creador' => (int) $coord->id_usuario, 'id_docente_responsable' => (int) $main->id_usuario]
+        ), Rol::NOMBRE_AUXILIAR);
+
+        // Auxiliar de B participa en curso de B (para escenarios de pertenencia).
+        $cursoB = Curso::query()->where('nombre_curso', self::CURSO_COMPARTIDO_B)->where('sis_doc', $dos->id_usuario)->first();
+        if ($cursoB) {
+            DB::table('auxiliar_curso')->updateOrInsert(
+                ['id_auxiliar' => $auxB->id_usuario, 'id_curso' => $cursoB->id_curso],
+                ['estado' => AccesoAuxiliarService::ESTADO_ACTIVO]
+            );
+        }
     }
 }
