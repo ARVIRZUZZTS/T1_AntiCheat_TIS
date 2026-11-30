@@ -152,44 +152,37 @@ class NotificacionService
             return null;
         }
 
-        $idCurso = $this->resolverCurso($registro);
-
+        $idCurso = $this->resolverCursoSospechoso($registro);
         if ($idCurso === null) {
             return null;
         }
 
-        $destinatarios = $this->destinatariosIncidencia($registro, $idCurso);
+        $idDocente = DB::table('curso')->where('id_curso', $idCurso)->value('sis_doc');
+        if ($idDocente === null) {
+            return null;
+        }
 
-        return DB::transaction(function () use ($registro, $idCurso, $destinatarios): ?NotificacionDocente {
+        return DB::transaction(function () use ($registro, $idCurso, $idDocente): ?NotificacionDocente {
             $this->bloquearTabla();
 
-            $yaAvisados = NotificacionDocente::query()
+            $yaAvisado = NotificacionDocente::query()
                 ->where('id_central_riesgo', $registro->id_registro)
                 ->where('tipo', self::TIPO_POSIBLE_TRAMPOSO)
-                ->pluck('id_docente_destinatario')
-                ->filter()
-                ->map(fn ($id): int => (int) $id)
-                ->all();
+                ->where('id_docente_destinatario', (int) $idDocente)
+                ->exists();
 
-            $primero = null;
-            foreach ($destinatarios as $idDocente) {
-                if (in_array((int) $idDocente, $yaAvisados, true)) {
-                    continue;
-                }
-
-                $aviso = NotificacionDocente::create([
-                    'id_notificacion' => (int) NotificacionDocente::query()->max('id_notificacion') + 1,
-                    'id_central_riesgo' => $registro->id_registro,
-                    'id_curso' => $idCurso,
-                    'id_docente_destinatario' => (int) $idDocente,
-                    'tipo' => self::TIPO_POSIBLE_TRAMPOSO,
-                    'estado' => self::ESTADO_RECIBIDO,
-                ]);
-
-                $primero ??= $aviso;
+            if ($yaAvisado) {
+                return null;
             }
 
-            return $primero;
+            return NotificacionDocente::create([
+                'id_notificacion' => (int) NotificacionDocente::query()->max('id_notificacion') + 1,
+                'id_central_riesgo' => $registro->id_registro,
+                'id_curso' => $idCurso,
+                'id_docente_destinatario' => (int) $idDocente,
+                'tipo' => self::TIPO_POSIBLE_TRAMPOSO,
+                'estado' => self::ESTADO_RECIBIDO,
+            ]);
         });
     }
 
@@ -764,6 +757,35 @@ class NotificacionService
         }
 
         return $destinatarios;
+    }
+
+    /**
+     * Curso real del estudiante para sospechoso: caso, inscripción en examen,
+     * o inscripción estudiante-curso dentro del examen. Sin respaldo al primer
+     * curso del examen.
+     */
+    private function resolverCursoSospechoso(CentralRiesgo $registro): ?int
+    {
+        if ($registro->id_curso !== null) {
+            return (int) $registro->id_curso;
+        }
+
+        if ($registro->id_estudiante_examen !== null) {
+            $idCurso = DB::table('estudiante_examen')
+                ->where('id_estudiante_examen', $registro->id_estudiante_examen)
+                ->value('id_curso');
+            if ($idCurso !== null) {
+                return (int) $idCurso;
+            }
+        }
+
+        $idCurso = DB::table('estudiante_examen')
+            ->where('sis_estudiante', $registro->sis_estudiante)
+            ->where('id_examen', $registro->id_examen)
+            ->orderBy('id_estudiante_examen')
+            ->value('id_curso');
+
+        return $idCurso !== null ? (int) $idCurso : null;
     }
 
     /**
