@@ -29,7 +29,7 @@ class ExportarReporteHorarioIngresoService
      *     aulas: list<array{id: int, nombre: string}>,
      *     filtros: array{id_aula: ?int, hora_desde: ?string, hora_hasta: ?string},
      *     resumen: array{total: int, primer_ingreso: ?string, ultimo_ingreso: ?string},
-     *     estudiantes: list<array{sis: string, nombres: string, apellidos: string, aula: string, hora_ingreso: ?string, hora_salida: ?string, fecha_ingreso: ?string}>,
+     *     estudiantes: list<array{sis: string, nombres: string, apellidos: string, aula: string, hora_ingreso: ?string, fecha_ingreso: ?string}>,
      *     sin_datos: bool
      * }  $reporte
      * @return array{nombre: string, contenido: string}
@@ -37,7 +37,7 @@ class ExportarReporteHorarioIngresoService
     public function ejecutar(array $reporte): array
     {
         $detalle = [
-            ['Nombres', 'Apellidos', 'Codigo SIS', 'Aula', 'Hora de ingreso', 'Hora de salida'],
+            ['Nombres', 'Apellidos', 'Codigo SIS', 'Aula', 'Hora de ingreso'],
         ];
 
         foreach ($reporte['estudiantes'] as $estudiante) {
@@ -47,7 +47,6 @@ class ExportarReporteHorarioIngresoService
                 $estudiante['sis'],
                 $estudiante['aula'],
                 $estudiante['hora_ingreso'] ?? '-',
-                (isset($estudiante['hora_salida']) && $estudiante['hora_salida'] !== null && $estudiante['hora_salida'] !== '') ? $estudiante['hora_salida'] : '-',
             ];
         }
 
@@ -68,38 +67,5 @@ class ExportarReporteHorarioIngresoService
         $fecha = $reporte['examen']['fecha'] ?? 'sin-fecha';
 
         return 'reporte-horarios-'.$materia.'-'.$fecha.'.xlsx';
-    }
-
-    /**
-     * @param  array{
-     *     aulas: list<array{id: int, nombre: string}>,
-     *     filtros: array{id_aula: ?int, hora_desde: ?string, hora_hasta: ?string}
-     * }  $reporte
-     */
-    private function filtroAula(array $reporte): string
-    {
-        if ($reporte['filtros']['id_aula'] === null) {
-            return 'Todas las aulas';
-        }
-
-        foreach ($reporte['aulas'] as $aula) {
-            if ($aula['id'] === $reporte['filtros']['id_aula']) {
-                return $aula['nombre'];
-            }
-        }
-
-        return 'Aula seleccionada';
-    }
-
-    /**
-     * @param  array{id_aula: ?int, hora_desde: ?string, hora_hasta: ?string}  $filtros
-     */
-    private function filtroHorario(array $filtros): string
-    {
-        if ($filtros['hora_desde'] === null && $filtros['hora_hasta'] === null) {
-            return 'Todos los ingresos del examen';
-        }
-
-        return ($filtros['hora_desde'] ?? 'Inicio').' a '.($filtros['hora_hasta'] ?? 'Fin');
     }
 }
