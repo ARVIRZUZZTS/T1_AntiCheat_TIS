@@ -667,43 +667,7 @@ class NotificacionService
         $notificacion->save();
     }
 
-    /**
-     * Docentes que deben recibir aviso de incidencia: dueño del curso del caso y
-     * todos los docentes/colaboradores del examen compartido (creador, dueños de
-     * cursos del examen e invitados aceptados).
-     *
-     * @return Collection<int, int>
-     */
-    private function destinatariosIncidencia(CentralRiesgo $registro, int $idCurso): Collection
-    {
-        $ids = collect();
 
-        $docenteCurso = DB::table('curso')->where('id_curso', $idCurso)->value('sis_doc');
-        if ($docenteCurso !== null) {
-            $ids->push((int) $docenteCurso);
-        }
-
-        $examen = $registro->examen;
-        if ($examen !== null) {
-            $idExamen = (int) $examen->id_examen;
-
-            $ids = $ids
-                ->merge(DB::table('examen_curso as ec')
-                    ->join('curso as c', 'c.id_curso', '=', 'ec.id_curso')
-                    ->where('ec.id_examen', $idExamen)
-                    ->pluck('c.sis_doc'))
-                ->merge(DB::table('invitacion_examen_compartido')
-                    ->where('id_examen', $idExamen)
-                    ->where('estado', InvitacionEstado::Aceptada->value)
-                    ->pluck('id_docente_invitado'));
-
-            if ($examen->creador !== null) {
-                $ids->push((int) $examen->creador);
-            }
-        }
-
-        return $ids->filter()->map(fn ($id): int => (int) $id)->unique()->values();
-    }
 
     /**
      * Destinatarios de central de riesgo confirmado: docentes dueños de todos
