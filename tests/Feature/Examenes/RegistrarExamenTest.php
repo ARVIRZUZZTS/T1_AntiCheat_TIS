@@ -55,6 +55,7 @@ namespace Tests\Feature\Examenes;
 use App\Models\Examen;
 use App\Models\Rol;
 use App\Models\Usuario;
+use App\Services\Examen\EliminarExamenCursoService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -446,6 +447,38 @@ class RegistrarExamenTest extends TestCase
         ]))->assertSessionHasErrors([
             'hora_inicio' => 'El docente ya tiene un examen programado en ese horario.',
         ]);
+    }
+
+    /**
+     * Al eliminar el examen de todos sus cursos queda huerfano y ya no reserva
+     * el ambiente, el curso ni la agenda del docente.
+     */
+    public function test_permite_reutilizar_el_horario_tras_eliminar_el_examen_de_todos_sus_cursos(): void
+    {
+        $fecha = now()->addMonth()->format('d/m/Y');
+        $this->crearExamenProgramado(
+            self::ID_EXAMEN_EXISTENTE,
+            [self::ID_CURSO, self::ID_SEGUNDO_CURSO],
+            [self::ID_AMBIENTE],
+            self::ID_DOCENTE,
+            $fecha,
+            '08:00',
+            120,
+        );
+
+        app(EliminarExamenCursoService::class)->ejecutarDeCursosPropios(
+            Usuario::findOrFail(self::ID_DOCENTE),
+            Examen::findOrFail(self::ID_EXAMEN_EXISTENTE),
+        );
+
+        $this->assertDatabaseMissing('examen_curso', [
+            'id_examen' => self::ID_EXAMEN_EXISTENTE,
+        ]);
+
+        $this->post(route('cursos.examenes.store', self::ID_CURSO), $this->datosValidos([
+            'fecha' => $fecha,
+            'hora_inicio' => '08:00',
+        ]))->assertSessionHasNoErrors();
     }
 
     /** El servidor rechaza ids de ambiente repetidos aunque el formulario los evite. */
