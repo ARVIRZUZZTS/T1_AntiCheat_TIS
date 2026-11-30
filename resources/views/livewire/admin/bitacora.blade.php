@@ -48,7 +48,7 @@
         <x-slot:body>
             @forelse ($registros as $r)
                 <tr wire:key="bitacora-{{ $r->id_bitacora }}" @class(['bg-neutral-primary', 'border-b border-default' => ! $loop->last])>
-                    <td class="px-4 py-2.5 text-body whitespace-nowrap">{{ $r->fecha?->format('d/m/Y H:i') }}</td>
+                    <td class="px-4 py-2.5 text-body whitespace-nowrap">{{ $r->fecha_local?->format('d/m/Y H:i') }}</td>
                     <th scope="row" class="px-4 py-2.5 font-medium text-heading">{{ $r->actor_nombre ?? 'Sistema' }}</th>
                     <td class="px-4 py-2.5"><x-ui.badge type="gray">{{ $etiquetaAccion($r->accion) }}</x-ui.badge></td>
                     <td class="px-4 py-2.5 text-body">{{ $r->entidad ?? '—' }}{{ $r->entidad_id ? ' #'.$r->entidad_id : '' }}</td>

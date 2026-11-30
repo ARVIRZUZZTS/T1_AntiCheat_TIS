@@ -45,6 +45,7 @@ class ResolverIncidenciaService
 {
     public function __construct(
         private readonly AsegurarCursoEditableService $editable,
+        private readonly \App\Services\Bitacora\RegistrarBitacoraService $bitacora,
     ) {}
     /**
      * @param  int  $idIncidencia  Identificador de una incidencia existente.
@@ -57,7 +58,7 @@ class ResolverIncidenciaService
      */
     public function confirmar(int $idIncidencia, Usuario $docente): CentralRiesgo
     {
-        return DB::transaction(function () use ($idIncidencia, $docente): CentralRiesgo {
+        $incidencia = DB::transaction(function () use ($idIncidencia, $docente): CentralRiesgo {
             $incidencia = $this->obtenerPendiente($idIncidencia, $docente);
             // Tramposo equivale a confirmado: la central de riesgos lista por
             // tipo de infracción, así que el caso pasa de sospechoso a tramposo.
@@ -72,6 +73,32 @@ class ResolverIncidenciaService
 
             return $incidencia;
         });
+
+        // Bitácora (fuera de la transacción). Confirmar el caso lo da por
+        // tramposo y, con eso, ingresa al estudiante a la central de riesgos:
+        // se registran ambos hechos.
+        $estudiante = $incidencia->estudiante;
+        $nombre = $estudiante !== null
+            ? trim(((string) $estudiante->nombre_estudiante).' '.((string) $estudiante->apellido_estudiante))
+            : (string) $incidencia->sis_estudiante;
+
+        $this->bitacora->registrar(
+            \App\Services\Bitacora\RegistrarBitacoraService::INCIDENCIA_CONFIRMADA,
+            $docente,
+            'incidencia',
+            $incidencia->id_registro,
+            "Incidencia #{$incidencia->id_registro} confirmada: {$nombre} (SIS {$incidencia->sis_estudiante}).",
+        );
+
+        $this->bitacora->registrar(
+            \App\Services\Bitacora\RegistrarBitacoraService::ESTUDIANTE_CENTRAL_RIESGO,
+            $docente,
+            'estudiante',
+            $incidencia->sis_estudiante,
+            "Estudiante ingresado a la central de riesgo: {$nombre} (SIS {$incidencia->sis_estudiante}).",
+        );
+
+        return $incidencia;
     }
 
     /**

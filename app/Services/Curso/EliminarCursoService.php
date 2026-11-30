@@ -43,6 +43,7 @@ namespace App\Services\Curso;
 
 use App\Models\Curso;
 use App\Models\Usuario;
+use App\Services\Bitacora\RegistrarBitacoraService;
 use App\Services\Examen\EliminarExamenCursoService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,7 @@ class EliminarCursoService
 {
     public function __construct(
         private readonly EliminarExamenCursoService $eliminarExamen,
+        private readonly RegistrarBitacoraService $bitacora,
     ) {}
 
     /**
@@ -67,13 +69,14 @@ class EliminarCursoService
      */
     public function ejecutar(Usuario $docente, Curso $curso): void
     {
-        DB::transaction(function () use ($docente, $curso): void {
+        $datosCurso = DB::transaction(function () use ($docente, $curso): array {
             $bloqueado = Curso::query()
                 ->whereKey($curso->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
 
             $idCurso = (int) $bloqueado->id_curso;
+            $nombreCurso = (string) ($bloqueado->nombre_curso ?? '');
 
             foreach ($bloqueado->examenes()->get() as $examen) {
                 $this->eliminarExamen->ejecutar($docente, $examen, $bloqueado, true);
@@ -114,6 +117,20 @@ class EliminarCursoService
             DB::table('curso')
                 ->where('id_curso', $idCurso)
                 ->delete();
+
+            return ['id' => $idCurso, 'nombre' => $nombreCurso];
         });
+
+        // Bitácora fuera de la transacción: la auditoría nunca debe revertir el
+        // borrado si falla su escritura (RegistrarBitacoraService ya la aísla).
+        $this->bitacora->registrar(
+            RegistrarBitacoraService::CURSO_ELIMINADO,
+            $docente,
+            'curso',
+            $datosCurso['id'],
+            $datosCurso['nombre'] !== ''
+                ? "Curso eliminado: {$datosCurso['nombre']}."
+                : 'Curso eliminado.',
+        );
     }
 }
