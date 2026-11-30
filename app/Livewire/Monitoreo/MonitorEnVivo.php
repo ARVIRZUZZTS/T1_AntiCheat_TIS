@@ -996,11 +996,14 @@ class MonitorEnVivo extends Component
                 });
         }
 
-        // Auxiliar: examenes de sus cursos activos y los asignados con Monitor
-        // (HU 24).
+        // Auxiliar: examenes accesibles segun la pagina actual (HU 24).
+        $pagina = $this->modoVista === 'ingreso'
+            ? AccesoAuxiliarService::INGRESO
+            : AccesoAuxiliarService::MONITOR;
+
         return $consulta->whereIn(
             'id_examen',
-            app(AccesoAuxiliarService::class)->idsExamenes((int) $usuario->id_usuario, AccesoAuxiliarService::MONITOR)
+            app(AccesoAuxiliarService::class)->idsExamenes((int) $usuario->id_usuario, $pagina)
         );
     }
 
