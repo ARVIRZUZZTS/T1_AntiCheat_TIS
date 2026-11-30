@@ -3,6 +3,7 @@
     @author  Alex Candia
     @created 2026-11-16
     @updated 2026-11-29
+    @updated 2026-11-30
 
     @description
     Página "Eliminar curso" (subopción del sidebar):
@@ -28,6 +29,11 @@
     - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
       `lg`) cada curso se ve como tarjeta con todos sus datos; la tabla queda
       desde `lg`.
+    - 2026-11-30  [Valery D. Ortuno P]  fix: un curso con ingresos o
+      incidencias muestra el aviso de bloqueo en su fila (tarjeta y tabla)
+      en vez de abrir el modal y fallar con "Server Error". Mobile y desktop
+      muestran los mismos mensajes: los errores de red o del servidor ya no
+      muestran el texto crudo ("Failed to fetch", "Server Error").
 
     @see  App\Http\Controllers\CursoController::eliminar()
     @see  App\Http\Controllers\CursoController::afectados()
@@ -56,8 +62,20 @@
             mensajeExito: '',
             temporizadorToast: null,
             solicitudAfectados: 0,
+            conHistorial: @js($conHistorial),
+            mensajeConHistorial: @js(\App\Services\Curso\EliminarCursoService::MENSAJE_CON_HISTORIAL),
+            avisoId: null,
 
             abrirModal(datos) {
+                // Con ingresos o incidencias no se abre el modal: el aviso sale
+                // en la fila, como en Eliminar examen.
+                this.avisoId = null;
+                if (this.conHistorial.includes(Number(datos.cursoId))) {
+                    this.avisoId = Number(datos.cursoId);
+
+                    return;
+                }
+
                 this.cursoEliminar = {
                     id: Number(datos.cursoId),
                     nombre: datos.cursoNombre,
@@ -96,7 +114,7 @@
                             return;
                         }
 
-                        this.error = fallo.message || 'No se pudieron cargar los afectados.';
+                        this.error = 'No se pudieron cargar los datos del curso. Intentalo nuevamente.';
                     })
                     .finally(() => {
                         if (solicitud === this.solicitudAfectados) {
@@ -145,8 +163,13 @@
                             this.error = 'No tienes permiso para eliminar este curso.';
                         } else if (respuesta.status === 404) {
                             this.error = 'El curso ya no existe.';
+                        } else if (respuesta.status === 422) {
+                            // Bloqueo del servidor (por ejemplo, el curso recibio
+                            // ingresos despues de cargar la pagina).
+                            this.error = datos.message || this.mensajeConHistorial;
+                            this.conHistorial.push(this.cursoEliminar.id);
                         } else {
-                            this.error = datos.message || datos.mensaje || 'No se pudo eliminar el curso.';
+                            this.error = 'No se pudo eliminar el curso. Intentalo nuevamente.';
                         }
 
                         return;
@@ -157,7 +180,7 @@
                     this.cursoEliminar = null;
                     this.mostrarExito(datos.mensaje || 'Curso eliminado con exito');
                 } catch (fallo) {
-                    this.error = 'No se pudo eliminar el curso.';
+                    this.error = 'No se pudo eliminar el curso. Intentalo nuevamente.';
                 } finally {
                     this.eliminando = false;
                 }
@@ -197,6 +220,14 @@
                         <x-ui.dato-tarjeta etiqueta="Gestion">{{ $curso->gestion ?? 'Gestión no registrada' }}</x-ui.dato-tarjeta>
                         <x-ui.dato-tarjeta etiqueta="Estudiantes">{{ $curso->estudiantes_count }}</x-ui.dato-tarjeta>
 
+                        <x-slot:aviso>
+                            <div x-show="avisoId === {{ $curso->id_curso }}" x-cloak>
+                                <x-ui.alert type="danger" title="No se puede eliminar el curso">
+                                    <span x-text="mensajeConHistorial"></span>
+                                </x-ui.alert>
+                            </div>
+                        </x-slot:aviso>
+
                         <x-slot:acciones>
                             <x-ui.button
                                 variant="danger"
@@ -230,6 +261,11 @@
                                 @class(['bg-neutral-primary', 'border-b border-default' => ! $loop->last])>
                                 <th scope="row" class="px-4 py-2.5 font-medium text-heading">
                                     <span class="block wrap-break-word">{{ $curso->nombre_curso }}</span>
+                                    <div x-show="avisoId === {{ $curso->id_curso }}" x-cloak class="mt-2">
+                                        <x-ui.alert type="danger" title="No se puede eliminar el curso">
+                                            <span x-text="mensajeConHistorial"></span>
+                                        </x-ui.alert>
+                                    </div>
                                 </th>
                                 <td class="px-4 py-2.5 text-body">{{ $curso->gestion ?? 'Gestión no registrada' }}</td>
                                 <td class="px-4 py-2.5 text-body">{{ $curso->estudiantes_count }}</td>

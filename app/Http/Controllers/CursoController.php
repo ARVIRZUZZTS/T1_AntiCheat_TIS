@@ -46,6 +46,9 @@
  *   pages/curso-restaurar (sin ruta).
  * - 2026-11-23  [OchoaCesar]  refactor: el redirect de restaurar ya no envía
  *   el parámetro pestana; la página muestra una sola lista de cursos.
+ * - 2026-11-30  [Valery D. Ortuno P]  fix: "Eliminar curso" recibe los cursos
+ *   con ingresos o incidencias, para avisar en la fila que no se pueden
+ *   eliminar en vez de fallar al confirmar.
  *
  * @see  App\Services\Curso\ContarAfectadosCursoService
  * @see  App\Services\Curso\EliminarCursoService
@@ -124,20 +127,26 @@ class CursoController extends Controller
 
     /**
      * Página "Eliminar curso": lista simple de todos los cursos del docente,
-     * cada uno con su botón "Eliminar curso". El modal de confirmación se
-     * integra en una iteración posterior.
+     * cada uno con su botón "Eliminar curso". Los cursos con ingresos o
+     * incidencias van en $conHistorial: al pulsar "Eliminar" muestran el aviso
+     * de bloqueo en vez del modal.
      *
      * @param  Request  $request  Request con el docente autenticado.
+     * @param  ListarCursosDocenteService  $cursos  Cursos activos del docente.
+     * @param  EliminarCursoService  $eliminar  Marca los cursos con historial.
      * @return View Vista pages.curso-eliminar.
      *
      * @author Alex Candia
      *
      * @since  2026-11-16
      */
-    public function eliminar(Request $request, ListarCursosDocenteService $cursos): View
+    public function eliminar(Request $request, ListarCursosDocenteService $cursos, EliminarCursoService $eliminar): View
     {
+        $activos = $cursos->activos((int) $request->user()->id_usuario);
+
         return view('pages.curso-eliminar', [
-            'cursos' => $cursos->activos((int) $request->user()->id_usuario),
+            'cursos' => $activos,
+            'conHistorial' => $eliminar->conHistorial($activos->pluck('id_curso')->map(fn ($id): int => (int) $id)->all()),
         ]);
     }
 
