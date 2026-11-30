@@ -32,6 +32,10 @@ class UsuariosPruebaSeeder extends Seeder
 
     private const EXAMEN_MULTI_AULA = 'Examen Prueba Multi Aula';
 
+    private const CURSO_COMPARTIDO_B = 'Curso Prueba Compartido B';
+
+    private const EXAMEN_COMPARTIDO = 'Examen Prueba Compartido';
+
     private int $siguienteId;
 
     public function run(): void
@@ -53,7 +57,7 @@ class UsuariosPruebaSeeder extends Seeder
         ), Rol::NOMBRE_DOCENTE);
 
         $idDos = $this->idPara('docente.dos@umss.edu');
-        $this->usuario('docente.dos@umss.edu', $idDos, array_merge(
+        $dos = $this->usuario('docente.dos@umss.edu', $idDos, array_merge(
             $this->valoresBase('Docente', 'Dos', 'docente.dos', 'DOCDOS', EstadoCuenta::Habilitada),
             [
                 'puede_crear_auxiliares' => false,
@@ -93,6 +97,7 @@ class UsuariosPruebaSeeder extends Seeder
         }
 
         $this->estudiantesMultiAula($curso, $examenMultiAula);
+        $this->escenarioExamenCompartido($main, $dos, $curso);
 
         $this->command?->info('UsuariosPruebaSeeder listo. Contraseña: '.self::PASSWORD);
     }
@@ -244,6 +249,50 @@ class UsuariosPruebaSeeder extends Seeder
                 ['sis_estudiante' => $sis, 'id_examen' => $examen->id_examen],
                 ['id_estudiante_examen' => $idEE, 'estado' => 'habilitado', 'motivo' => null, 'modificado_por' => null, 'fecha_modificacion' => null, 'id_configuracion_examen' => $idConfig, 'id_curso' => $curso->id_curso]
             );
+        }
+    }
+
+    private function escenarioExamenCompartido(Usuario $main, Usuario $dos, Curso $cursoA): void
+    {
+        $cursoBId = (int) (Curso::query()->where('nombre_curso', self::CURSO_COMPARTIDO_B)->where('sis_doc', $dos->id_usuario)->value('id_curso') ?? ((int) Curso::query()->max('id_curso')) + 1);
+        $cursoB = Curso::query()->updateOrCreate(
+            ['nombre_curso' => self::CURSO_COMPARTIDO_B, 'sis_doc' => $dos->id_usuario],
+            ['id_curso' => $cursoBId, 'fecha_creacion' => now()->toDateString(), 'estado' => CursoEstado::EnCurso->value]
+        );
+
+        $examen = $this->examen((int) $main->id_usuario, (int) $cursoA->id_curso, self::EXAMEN_COMPARTIDO);
+        DB::table('examen_curso')->insertOrIgnore(['id_examen' => $examen->id_examen, 'id_curso' => $cursoB->id_curso]);
+
+        $idConfigB = (int) (DB::table('configuracion_examen_docente')
+            ->where('id_examen', $examen->id_examen)
+            ->where('id_docente', $dos->id_usuario)
+            ->value('id_configuracion_examen') ?? ((int) DB::table('configuracion_examen_docente')->max('id_configuracion_examen')) + 1);
+        DB::table('configuracion_examen_docente')->insertOrIgnore([
+            'id_configuracion_examen' => $idConfigB,
+            'id_examen' => $examen->id_examen,
+            'id_docente' => $dos->id_usuario,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $sis = '900000099';
+        DB::table('estudiante')->updateOrInsert(
+            ['sis_estudiante' => $sis],
+            ['nombre_estudiante' => 'Alumno', 'apellido_estudiante' => 'Compartido B', 'carrera' => 'Sistemas', 'verificado' => true]
+        );
+        DB::table('estudiante_curso')->insertOrIgnore(['sis_estudiante' => $sis, 'id_curso' => $cursoB->id_curso]);
+        $idEE = (int) (DB::table('estudiante_examen')
+            ->where('sis_estudiante', $sis)
+            ->where('id_examen', $examen->id_examen)
+            ->value('id_estudiante_examen') ?? ((int) DB::table('estudiante_examen')->max('id_estudiante_examen')) + 1);
+        DB::table('estudiante_examen')->updateOrInsert(
+            ['sis_estudiante' => $sis, 'id_examen' => $examen->id_examen],
+            ['id_estudiante_examen' => $idEE, 'estado' => 'habilitado', 'motivo' => null, 'modificado_por' => null, 'fecha_modificacion' => null, 'id_configuracion_examen' => $idConfigB, 'id_curso' => $cursoB->id_curso]
+        );
+
+        $aux = Usuario::query()->where('correo', 'auxiliar.ingreso@umss.edu')->first();
+        if ($aux) {
+            $this->asignarExamen($aux, $examen, (int) $main->id_usuario, true, false);
         }
     }
 }
