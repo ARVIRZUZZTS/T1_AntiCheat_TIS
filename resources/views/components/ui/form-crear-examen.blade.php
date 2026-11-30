@@ -305,6 +305,7 @@
         modo: @js($modo),
         idPrefijo: @js($idPrefijo),
         accionUrl: @js($accionInicial),
+        urlValidarExamenBase: @js(route('api.examenes.validar', ['curso' => '__CURSO__'])),
         // Id del examen que se edita; en el alta no se usa. Lo trae el evento
         // `editar-examen-datos` (datos.id) junto con los campos a precargar.
         examenId: '',
@@ -315,6 +316,9 @@
             return this.accionUrl
                 .replace('__CURSO__', this.cursoId)
                 .replace('__ID__', this.examenId);
+        },
+        get urlValidarExamen() {
+            return this.urlValidarExamenBase.replace('__CURSO__', this.cursoId);
         },
         get esOtro() {
             return this.tipo === @js(TipoExamen::Otro->value);
@@ -502,22 +506,80 @@
 
             evento.preventDefault();
 
-            const fecha = this.fechaIso();
+            this.confirmando = true;
 
-            if (fecha === '') {
+            try {
+                if (this.cursoId === '') {
+                    this.enviarCreacion();
+
+                    return;
+                }
+
+                if (! await this.validarCreacion(this.$el.querySelector('form'))) {
+                    return;
+                }
+
+                const fecha = this.fechaIso();
+
+                if (fecha !== '' && await this.hayExamenEnFecha(fecha)) {
+                    this.mensajeMismoDia = `Ya tiene un examen programado para el ${this.fecha}. ¿Esta seguro de crear otro examen para ese dia?`;
+                    this.avisoMismoDia = true;
+
+                    return;
+                }
+
                 this.enviarCreacion();
+            } finally {
+                this.confirmando = false;
+            }
+        },
+        async validarCreacion(formulario) {
+            let respuesta;
 
-                return;
+            try {
+                respuesta = await fetch(this.urlValidarExamen, {
+                    method: 'POST',
+                    body: new FormData(formulario),
+                    headers: {
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                });
+            } catch {
+                this.errores = { general: 'No se pudo validar el examen. Intente nuevamente.' };
+                this.mostrarErrores = true;
+                this.exito = false;
+
+                return false;
             }
 
-            if (await this.hayExamenEnFecha(fecha)) {
-                this.mensajeMismoDia = `Ya tiene un examen programado para el ${this.fecha}. ¿Esta seguro de crear otro examen para ese dia?`;
-                this.avisoMismoDia = true;
+            if (respuesta.ok) {
+                this.errores = {};
+                this.mostrarErrores = false;
 
-                return;
+                return true;
             }
 
-            this.enviarCreacion();
+            const cuerpo = await respuesta.json().catch(() => ({}));
+            const errores = Object.fromEntries(
+                Object.entries(cuerpo.errors ?? {}).map(([campo, mensajes]) => [
+                    campo,
+                    Array.isArray(mensajes) ? (mensajes[0] ?? '') : String(mensajes),
+                ]),
+            );
+
+            if (Object.keys(errores).length === 0) {
+                errores.general = typeof cuerpo.message === 'string' && cuerpo.message !== ''
+                    ? cuerpo.message
+                    : 'No se pudo validar el examen. Intente nuevamente.';
+            }
+
+            this.errores = errores;
+            this.mostrarErrores = true;
+            this.exito = false;
+
+            return false;
         },
 
         // Confirmacion del aviso en modo edicion: reanuda guardar() con la
@@ -1145,21 +1207,22 @@
         <p x-show="errorDe('tipo_examen')" x-text="errorDe('tipo_examen')"
            class="mt-1 text-sm text-fg-danger-strong"></p>
 
-        <x-ui.input
-            label="Nombre del examen"
-            id="{{ $idPrefijo }}_nombre_examen"
-            name="nombre_examen"
-            x-model="nombreExamen"
-            maxlength="100"
-            placeholder="Escriba el nombre del examen"
-            x-show="esOtro"
-            x-bind:required="esOtro"
-            x-bind:disabled="! esOtro"
-            x-bind:class="claseErrorDe('nombre_examen')"
-            x-bind:aria-invalid="errorDe('nombre_examen') ? 'true' : null"
-        />
-        <p x-show="esOtro && errorDe('nombre_examen')" x-text="errorDe('nombre_examen')"
-           class="mt-1 text-sm text-fg-danger-strong"></p>
+        <div x-show="esOtro" x-cloak>
+            <x-ui.input
+                label="Nombre del examen"
+                id="{{ $idPrefijo }}_nombre_examen"
+                name="nombre_examen"
+                x-model="nombreExamen"
+                maxlength="100"
+                placeholder="Escriba el nombre del examen"
+                x-bind:required="esOtro"
+                x-bind:disabled="! esOtro"
+                x-bind:class="claseErrorDe('nombre_examen')"
+                x-bind:aria-invalid="errorDe('nombre_examen') ? 'true' : null"
+            />
+            <p x-show="errorDe('nombre_examen')" x-text="errorDe('nombre_examen')"
+               class="mt-1 text-sm text-fg-danger-strong"></p>
+        </div>
 
         <x-ui.input
             label="Fecha"

@@ -47,7 +47,6 @@
  */
 
 use App\Http\Controllers\Api\AmbienteController;
-use App\Http\Controllers\Api\MateriaController;
 use App\Http\Controllers\Api\AuxiliaresDocenteController;
 use App\Http\Controllers\Api\CambiarContrasenaController;
 use App\Http\Controllers\Api\CentralRiesgoController;
@@ -62,8 +61,10 @@ use App\Http\Controllers\Api\ExamenDetalleController;
 use App\Http\Controllers\Api\ExamenDocenteController;
 use App\Http\Controllers\Api\ExamenEdicionController;
 use App\Http\Controllers\Api\ExamenMonitoreoController;
+use App\Http\Controllers\Api\ExamenValidacionController;
 use App\Http\Controllers\Api\InvitacionExamenController;
 use App\Http\Controllers\Api\LoginController;
+use App\Http\Controllers\Api\MateriaController;
 use App\Http\Controllers\Api\NotificacionController;
 use App\Http\Controllers\Api\RegistroController;
 use App\Http\Controllers\Api\RecuperarContrasenaController;
@@ -137,6 +138,11 @@ Route::middleware(['web', 'auth:web'])->group(function (): void {
     Route::get('/examenes', [ExamenDocenteController::class, 'index'])
         ->middleware('docente')
         ->name('api.examenes.listar');
+
+    Route::post('/cursos/{curso}/examenes/validar', [ExamenValidacionController::class, 'validar'])
+        ->whereNumber('curso')
+        ->middleware('docente')
+        ->name('api.examenes.validar');
 
     Route::get('/examenes/{examen}/invitaciones', [InvitacionExamenController::class, 'index'])
         ->whereNumber('examen')
