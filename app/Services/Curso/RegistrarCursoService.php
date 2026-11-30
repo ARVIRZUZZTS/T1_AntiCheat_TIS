@@ -9,6 +9,7 @@
  *
  * @updated 2026-11-04
  * @updated 2026-11-28
+ * @updated 2026-11-30
  *
  * @description
  * Da de alta un curso: la fila de `curso` (activo, con la fecha de hoy y a
@@ -33,6 +34,7 @@
  * - 2026-11-28  [Diego Tejerina]  feat: materia (FK) y numero_grupo; el nombre
  *   se arma del catálogo; el duplicado se mide por materia+grupo+gestión+año; la
  *   materia se suma a la relación del docente (máx. 5).
+ * - 2026-11-30  [Valery D. Ortuno P]  fix: el grupo es texto (1, 1A, JJ).
  */
 
 namespace App\Services\Curso;
@@ -58,7 +60,7 @@ class RegistrarCursoService
      * Crea el curso activo y lo asocia a su gestión (periodo y año).
      *
      * @param  int  $idMateria  Materia del catálogo elegida.
-     * @param  int  $numeroGrupo  Grupo (1-10).
+     * @param  string  $numeroGrupo  Grupo (letras y numeros, ej: 1A).
      * @param  int  $idDocente  id_usuario del docente autenticado.
      * @param  GestionCursoDTO  $gestion  Periodo y año elegidos.
      *
@@ -70,7 +72,7 @@ class RegistrarCursoService
      * @author Valery D. Ortuno P <valerydariana98@gmail.com>
      * @since  2026-10-24
      */
-    public function ejecutar(int $idMateria, int $numeroGrupo, int $idDocente, GestionCursoDTO $gestion): Curso
+    public function ejecutar(int $idMateria, string $numeroGrupo, int $idDocente, GestionCursoDTO $gestion): Curso
     {
         if ($idDocente < 1) {
             throw new RuntimeException('No se pudo determinar el docente para crear el curso.');
@@ -89,7 +91,7 @@ class RegistrarCursoService
 
             if ($this->existe($idMateria, $numeroGrupo, $gestion)) {
                 throw new InvalidArgumentException(
-                    sprintf('Ya existe un curso de %s grupo %d en esta gestion.', $materia->nombre, $numeroGrupo),
+                    sprintf('Ya existe un curso de %s grupo %s en esta gestion.', $materia->nombre, $numeroGrupo),
                 );
             }
 
@@ -126,7 +128,7 @@ class RegistrarCursoService
      * @author Diego Tejerina <josediegotejerinamolina@gmail.com>
      * @since  2026-11-28
      */
-    private function existe(int $idMateria, int $numeroGrupo, GestionCursoDTO $gestion): bool
+    private function existe(int $idMateria, string $numeroGrupo, GestionCursoDTO $gestion): bool
     {
         return DB::table('curso as c')
             ->join('curso_tipo_gestion as ctg', 'ctg.id_curso', '=', 'c.id_curso')
