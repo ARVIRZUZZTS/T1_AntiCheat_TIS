@@ -19,6 +19,9 @@
  *   lista de la página "Eliminar curso" y respuesta JSON del borrado.
  * - 2026-11-16  [Alex Candia]  test: los exámenes del curso se eliminan con el
  *   servicio de examen.
+ * - 2026-11-30  [Valery D. Ortuno P]  test: un curso con incidencias ya no se
+ *   elimina (422 con el mensaje) y la página lo marca; la incidencia sale del
+ *   setUp para que los demás casos sigan eliminando un curso sin historial.
  *
  * @see  App\Services\Curso\EliminarCursoService
  * @see  App\Services\Curso\ContarAfectadosCursoService
@@ -29,6 +32,7 @@
 namespace Tests\Feature\Cursos;
 
 use App\Models\Usuario;
+use App\Services\Curso\EliminarCursoService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -147,7 +151,11 @@ class EliminarCursoTest extends TestCase
             'id_curso' => self::CURSO_PROPIO,
             'estado' => 'habilitado',
         ]);
+    }
 
+    /** Incidencia del curso propio: con ella el curso ya no se puede eliminar. */
+    private function registrarIncidencia(): void
+    {
         DB::table('central_riesgo')->insert([
             'id_registro' => self::INCIDENCIA,
             'id_registrador' => self::DOCENTE,
@@ -183,16 +191,39 @@ class EliminarCursoTest extends TestCase
             'id_curso' => self::CURSO_AJENO,
         ]);
 
-        // Las incidencias pueden sobrevivir sin curso, pero no sin examen.
-        $this->assertDatabaseHas('central_riesgo', [
-            'id_registro' => self::INCIDENCIA,
-            'id_curso' => null,
-            'id_examen' => self::EXAMEN,
-        ]);
-
         $this->get(route('cursos'))
             ->assertOk()
             ->assertSee('No tienes cursos registrados');
+    }
+
+    public function test_no_se_elimina_un_curso_con_incidencias(): void
+    {
+        $this->registrarIncidencia();
+
+        $this->actingAs(Usuario::findOrFail(self::DOCENTE))
+            ->deleteJson(route('cursos.destroy', self::CURSO_PROPIO))
+            ->assertStatus(422)
+            ->assertJsonPath('message', EliminarCursoService::MENSAJE_CON_HISTORIAL);
+
+        $this->assertDatabaseHas('curso', ['id_curso' => self::CURSO_PROPIO]);
+        $this->assertDatabaseHas('estudiante_examen', ['id_estudiante_examen' => self::ESTUDIANTE_EXAMEN]);
+        $this->assertDatabaseHas('central_riesgo', [
+            'id_registro' => self::INCIDENCIA,
+            'id_curso' => self::CURSO_PROPIO,
+        ]);
+    }
+
+    public function test_la_pagina_eliminar_marca_los_cursos_con_historial(): void
+    {
+        $docente = Usuario::findOrFail(self::DOCENTE);
+
+        $sinHistorial = $this->actingAs($docente)->get(route('cursos.eliminar'))->assertOk();
+        $this->assertSame([], $sinHistorial->original->getData()['conHistorial']);
+
+        $this->registrarIncidencia();
+
+        $conHistorial = $this->actingAs($docente)->get(route('cursos.eliminar'))->assertOk();
+        $this->assertSame([self::CURSO_PROPIO], $conHistorial->original->getData()['conHistorial']);
     }
 
     public function test_el_conteo_de_afectados_informa_auxiliares_y_estudiantes(): void

@@ -6,6 +6,7 @@
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
  * @created 2026-11-22
+ * @updated 2026-11-30
  *
  * @description
  * Examenes del auxiliar para su seccion "Examenes > Ver examenes" (HU 24):
@@ -26,6 +27,11 @@
  * - 2026-11-28  [Valery D. Ortuno P]  refactor: mismo formato que el listado
  *   del docente (Ver examenes del auxiliar usa su misma vista) y filtro por
  *   curso; salen acceso y origen, que eran de la vista anterior.
+ * - 2026-11-30  [Valery D. Ortuno P]  fix: "Ver examenes" del auxiliar daba
+ *   "Server Error" (missing FROM-clause entry for table "ae"): un merge volvio
+ *   a pedir ae.ver_ingreso/ae.ver_monitor sin el join y dejo un bloque que
+ *   usaba una variable inexistente. Se quitan; los permisos los resuelve
+ *   AccesoAuxiliarService.
  *
  * @see  App\Http\Controllers\Api\ExamenAuxiliarController
  * @see  App\Services\Auxiliar\AccesoAuxiliarService
@@ -69,7 +75,6 @@ class ListarExamenesAuxiliarService
             ->select([
                 'e.id_examen', 'e.fecha', 'e.hora_inicio', 'e.duracion', 'e.nombre_examen', 't.nombre_tipo_examen',
                 'c.id_curso', 'c.nombre_curso', 'ac.id_auxiliar as curso_asignado',
-                'ae.ver_ingreso', 'ae.ver_monitor',
             ])
             ->selectRaw('(select count(*) from registro_asistencia ra where ra.id_examen = e.id_examen) as ingresados')
             ->get();
@@ -140,30 +145,17 @@ class ListarExamenesAuxiliarService
             default => self::FINALIZADO,
         };
 
-
-
-  
         $cursos = $grupo->unique('id_curso')->sortBy('nombre_curso')
-        ->map(fn (object $curso): array => ['id' => (int) $curso->id_curso, 'nombre' => (string) $curso->nombre_curso])
-        ->values()->all();
+            ->map(fn (object $curso): array => ['id' => (int) $curso->id_curso, 'nombre' => (string) $curso->nombre_curso])
+            ->values()->all();
 
         // Como el docente ve sus cursos propios: el auxiliar ve los suyos, o
         // todos si lo asignaron al examen suelto.
         $asignados = $grupo->whereNotNull('curso_asignado')->pluck('nombre_curso')->unique()->sort()->values();
 
-        // Por curso ve las dos paginas; si no, lo que marco el docente.
-        if ($cursosAsignados->isNotEmpty()) {
-            $acceso = 'Ingreso y Monitor';
-            $origen = 'Por el curso '.$cursosAsignados->implode(', ');
-        } else {
-            $ingreso = (bool) $fila->ver_ingreso;
-            $monitor = (bool) $fila->ver_monitor;
-            $acceso = $ingreso && $monitor ? 'Ingreso y Monitor' : ($ingreso ? 'Solo Ingreso' : 'Solo Monitor');
-            $origen = 'Asignado a este examen';
-        }
-
         $tipo = trim((string) ($fila->nombre_examen ?? ''));
-        $tipo = $tipo === '' ? trim((string) $fila->nombre_tipo_examen) : $tipo;  
+        $tipo = $tipo === '' ? trim((string) $fila->nombre_tipo_examen) : $tipo;
+
         return [
             'id' => (int) $fila->id_examen,
             // El auxiliar no es dueño ni anfitrion: sin etiquetas de compartido.

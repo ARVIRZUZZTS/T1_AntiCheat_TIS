@@ -7,6 +7,7 @@
     @updated 2026-11-09
     @updated 2026-11-19
     @updated 2026-11-29
+    @updated 2026-11-30
 
     @description
     Lista de los cursos del docente autenticado: buscador + filtros (Todos /
@@ -77,6 +78,9 @@
     - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
       el buscador con los filtros se queda fijo debajo del header al bajar
       (`barra-fija`).
+    - 2026-11-30  [Valery D. Ortuno P]  feat: el texto de la lista vacia se puede
+      pasar desde el controlador ($mensajeVacio); el auxiliar ve "No hay
+      cursos disponibles.".
 
     @see  App\Http\Controllers\CursoController
     @see  App\Services\Curso\ListarCursosDocenteService
@@ -222,7 +226,7 @@
                     </div>
                 </article>
             @empty
-                <p class="text-sm text-body text-center py-8">No tienes cursos registrados</p>
+                <p class="text-sm text-body text-center py-8">{{ $mensajeVacio ?? 'No tienes cursos registrados' }}</p>
             @endforelse
 
             @if ($cursos->isNotEmpty())

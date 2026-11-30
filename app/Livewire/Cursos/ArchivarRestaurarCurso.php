@@ -9,10 +9,13 @@
  *
  * @updated 2026-11-23
  * @updated 2026-11-24
+ * @updated 2026-11-30
  *
  * @description
  * Componente de la subopción «Archivar curso»: una sola tabla con
- * los cursos propios en curso y los archivados al final. Solo se listan los
+ * los cursos propios en curso arriba y los archivados abajo; cada grupo
+ * ordenado por gestión (la más reciente arriba) y por nombre dentro de cada
+ * gestión. Solo se listan los
  * activos con gestión del año actual (sin gestión o de otro año quedan
  * afuera); los archivados no se filtran. Cada tarjeta ofrece
  * su acción como texto: «Archivar» en rojo para los activos y «Restaurar» en
@@ -31,6 +34,9 @@
  *   bajo el título, con el mismo formato que «Ver cursos».
  * - 2026-11-24  [OchoaCesar]  feat: la lista muestra solo los cursos en curso
  *   de la gestión del año actual (Refs #326).
+ * - 2026-11-30  [Valery D. Ortuno P]  feat: arriba los cursos para archivar y
+ *   abajo los archivados (para restaurar); cada grupo se ordena por gestión,
+ *   de la más reciente a la más antigua, y por nombre dentro de la gestión.
  */
 
 declare(strict_types=1);
@@ -207,8 +213,9 @@ class ArchivarRestaurarCurso extends Component
     {
         $idDocente = (int) auth()->id();
 
-        $cursos = $servicio->archivables($idDocente)
-            ->concat($servicio->archivados($idDocente));
+        // Arriba los que se pueden archivar, abajo los que se pueden restaurar.
+        $cursos = $servicio->ordenarPorGestion($servicio->archivables($idDocente))
+            ->concat($servicio->ordenarPorGestion($servicio->archivados($idDocente)));
 
         $idsCursos = $cursos->pluck('id_curso')->map(fn ($id): int => (int) $id)->all();
 

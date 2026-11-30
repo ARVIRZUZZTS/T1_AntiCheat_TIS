@@ -6,6 +6,7 @@
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
  * @created 2026-11-28
+ * @updated 2026-11-30
  *
  * @description
  * "Examenes > Ver examenes" del auxiliar con la misma vista que el docente
@@ -16,6 +17,11 @@
  *  - `index()`: la pagina, con las URLs del listado y del detalle del auxiliar.
  *  - `listar()`: JSON con el formato del listado del docente (?curso=ID acota).
  *  - `detalle()`: el detalle de solo lectura del examen, si esta asignado.
+ *
+ * @changelog
+ * - 2026-11-28  [Valery D. Ortuno P]  feat: creacion inicial.
+ * - 2026-11-30  [Valery D. Ortuno P]  feat: sin examenes asignados la lista
+ *   muestra "No hay examenes disponibles.".
  *
  * @see  App\Services\Auxiliar\ListarExamenesAuxiliarService
  * @see  App\Services\Examen\ObtenerDetalleExamenService
@@ -56,6 +62,7 @@ class ExamenesAuxiliarController extends Controller
             'urlListaGlobal' => route('api.auxiliar.examenes'),
             'urlListaCurso' => route('api.auxiliar.examenes', ['curso' => '__CURSO__']),
             'urlDetalle' => route('api.auxiliar.examenes.detalle', ['examen' => '__ID__']),
+            'mensajeVacio' => 'No hay examenes disponibles.',
         ]);
     }
 
