@@ -6,6 +6,7 @@
     @updated 2026-11-09
     @updated 2026-11-24
     @updated 2026-11-29
+    @updated 2026-11-30
 
     @description
      Vista del componente Livewire GestionAuxiliares: listado de todas las
@@ -42,6 +43,8 @@
       el buscador con los filtros se queda fijo debajo del header al bajar
       (`barra-fija`). Los botones del filtro no se encogen en la fila con
       scroll.
+    - 2026-11-30  [Valery D. Ortuno P]  style: carnet, correo y asignaciones
+      salen de la tabla y de las tarjetas; se ven en «Ver detalle».
 
     @see  app/Livewire/Auxiliares/GestionAuxiliares.php
     @see  resources/views/components/ui/modal-detalle-auxiliar.blade.php
@@ -97,7 +100,7 @@
         <h3 class="text-lg font-semibold text-heading mb-4">Auxiliares</h3>
 
         @php
-            // Celdas largas (usuario, correo, asignaciones) con ancho acotado y
+            // Celdas largas (nombre, usuario) con ancho acotado y
             // quiebre de texto para que la tabla no desborde el ancho.
             $filas = $auxiliares->map(function (array $a) {
                 $badge = $a['coordinador']
@@ -116,24 +119,12 @@
                 $nombreHtml = '<span class="font-medium text-heading break-words">'.e($a['nombreCompleto']).'</span>'.$badge.$datosHtml;
 
                 $usuarioHtml = '<span class="break-all">'.e($a['usuario']).'</span>';
-                $correoHtml = '<span class="break-all">'.($a['correo'] !== '' ? e($a['correo']) : '—').'</span>';
-
-                $asignaciones = array_merge(
-                    array_map(fn (string $c): string => 'Curso: '.e($c), $a['cursos']),
-                    array_map(fn (string $x): string => 'Examen: '.e($x), $a['examenes']),
-                );
-                $asignacionesHtml = $asignaciones === []
-                    ? '<span class="text-muted">Sin asignaciones</span>'
-                    : '<ul class="space-y-0.5">'.implode('', array_map(fn (string $t): string => '<li>'.$t.'</li>', $asignaciones)).'</ul>';
 
                 $verDetalle = '<button type="button" wire:click="verDetalle('.$a['id'].')" aria-label="Ver detalle de '.e($a['nombreCompleto']).'" aria-haspopup="dialog" class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-medium text-fg-brand underline-offset-2 hover:underline focus:rounded-base focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-medium">Ver detalle</button>';
 
                 return [
                     ['html' => '<div class="min-w-[9rem] max-w-[14rem]">'.$nombreHtml.'</div>'],
                     ['html' => '<div class="max-w-[12rem]">'.$usuarioHtml.'</div>'],
-                    $a['carnet'] !== '' ? $a['carnet'] : '—',
-                    ['html' => '<div class="max-w-[14rem]">'.$correoHtml.'</div>'],
-                    ['html' => '<div class="max-w-[16rem]">'.$asignacionesHtml.'</div>'],
                     $a['estadoEtiqueta'],
                     ['html' => $verDetalle],
                 ];
@@ -157,22 +148,6 @@
                     @endif
 
                     <x-ui.dato-tarjeta etiqueta="Usuario" class="break-all">{{ $a['usuario'] }}</x-ui.dato-tarjeta>
-                    <x-ui.dato-tarjeta etiqueta="Carnet">{{ $a['carnet'] !== '' ? $a['carnet'] : '—' }}</x-ui.dato-tarjeta>
-                    <x-ui.dato-tarjeta etiqueta="Correo" completo class="break-all">{{ $a['correo'] !== '' ? $a['correo'] : '—' }}</x-ui.dato-tarjeta>
-                    <x-ui.dato-tarjeta etiqueta="Asignaciones" completo>
-                        @if ($a['cursos'] === [] && $a['examenes'] === [])
-                            <span class="text-muted">Sin asignaciones</span>
-                        @else
-                            <ul class="space-y-0.5">
-                                @foreach ($a['cursos'] as $cursoAsignado)
-                                    <li>Curso: {{ $cursoAsignado }}</li>
-                                @endforeach
-                                @foreach ($a['examenes'] as $examenAsignado)
-                                    <li>Examen: {{ $examenAsignado }}</li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </x-ui.dato-tarjeta>
                     <x-ui.dato-tarjeta etiqueta="Estado">{{ $a['estadoEtiqueta'] }}</x-ui.dato-tarjeta>
 
                     <x-slot:acciones>
@@ -190,13 +165,14 @@
 
         <div class="hidden lg:block">
             <x-ui.table compact empty="No hay auxiliares registrados"
-                :headers="['Auxiliar', 'Usuario', 'Carnet', 'Correo', 'Asignaciones', 'Estado', 'Acciones']"
+                :headers="['Auxiliar', 'Usuario', 'Estado', 'Acciones']"
                 :rows="$filas" />
         </div>
     </div>
 
     <x-ui.modal-detalle-auxiliar
         :abierto="$detalleAbierto"
+        :auxiliar="$detalleAuxiliar"
         :cursos="$detalleCursos"
     />
 </div>
