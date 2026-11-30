@@ -190,21 +190,23 @@ class NotificacionService
      * Avisa del ingreso de un tramposo a la central de riesgos (HU 6 · T1).
      *
      * Se dispara cuando un estudiante queda registrado o confirmado como
-     * "Tramposo". A diferencia del aviso "Posible Tramposo" (que va solo al
-     * docente de la materia del caso), aquí se avisa a **todos los docentes
-     * que tienen al estudiante en sus materias activas**: el hecho es relevante
-     * para cada curso donde cursa, no únicamente para el del examen. Cada
-     * aviso se vincula a su curso, así cada docente ve solamente el suyo y
-     * nadie recibe de golpe estudiantes ajenos a sus materias.
+     * "Tramposo". Se avisa a cada docente que tiene al estudiante en al menos
+     * uno de sus cursos activos, con UN solo aviso por docente y por caso.
+     * Si el docente tiene varias materias con ese estudiante, el mensaje las
+     * lista juntas.
      *
-     * Es idempotente: si el caso ya tiene aviso `central_riesgo` para un curso,
-     * no se duplica (p. ej. registrar tramposo y confirmar el mismo caso).
+     * En examen compartido y caso confirmado/tramposo, también reciben aviso los
+     * docentes de los demás cursos del examen, siempre con un solo aviso por
+     * docente.
+     *
+     * Es idempotente: si el caso ya tiene aviso `central_riesgo` para un docente,
+     * no se duplica.
      *
      * @param  CentralRiesgo  $registro  Caso recién registrado o confirmado.
      * @param  bool  $porConfirmacion  True cuando el ingreso a la central se
      *                                 produce por la confirmación de un caso que el auxiliar reportó como
      *                                 sospechoso (sigue teniendo `tipo_infraccion = sospechoso`).
-     * @return array<int, NotificacionDocente> Avisos creados (uno por curso activo).
+     * @return array<int, NotificacionDocente> Avisos creados (uno por docente).
      */
     public function notificarCentralRiesgo(CentralRiesgo $registro, bool $porConfirmacion = false): array
     {
@@ -232,19 +234,23 @@ class NotificacionService
                 ->all();
 
             $creados = [];
-            foreach ($destinatarios as $idDocente => $idCurso) {
+            foreach ($destinatarios as $idDocente => $datos) {
                 $idDocente = (int) $idDocente;
                 if (in_array($idDocente, $yaAvisados, true)) {
                     continue;
                 }
 
+                $materias = array_values(array_unique(array_filter((array) ($datos['materias'] ?? []))));
+                $idCurso = (int) ($datos['id_curso'] ?? 0);
+
                 $creados[] = NotificacionDocente::create([
                     'id_notificacion' => (int) NotificacionDocente::query()->max('id_notificacion') + 1,
                     'id_central_riesgo' => $registro->id_registro,
-                    'id_curso' => (int) $idCurso,
+                    'id_curso' => $idCurso > 0 ? $idCurso : null,
                     'id_docente_destinatario' => $idDocente,
                     'tipo' => self::TIPO_CENTRAL_RIESGO,
                     'estado' => self::ESTADO_RECIBIDO,
+                    'detalles' => $materias !== [] ? ['materias' => $materias] : null,
                 ]);
                 $yaAvisados[] = $idDocente;
             }
@@ -521,24 +527,6 @@ class NotificacionService
     }
 
     /**
-     * Cursos activos (`estado = EnCurso`) en los que cursa el estudiante del
-     * caso, de más reciente a más antiguo para un reparto determinista.
-     */
-    private function cursosActivosDelEstudiante(CentralRiesgo $registro): Collection
-    {
-        $estudiante = $registro->estudiante;
-
-        if ($estudiante === null) {
-            return collect();
-        }
-
-        return $estudiante->cursos()
-            ->where('curso.estado', CursoEstado::EnCurso->value)
-            ->orderByDesc('curso.fecha_creacion')
-            ->pluck('curso.id_curso');
-    }
-
-    /**
      * Notificaciones no ocultas del usuario autenticado, de la más reciente a la
      * más antigua. Sirve para docentes y auxiliares: cada uno ve solo las filas
      * dirigidas a su `id_usuario`. Si no hay ninguna, devuelve una colección
@@ -670,33 +658,71 @@ class NotificacionService
 
 
     /**
-     * Destinatarios de central de riesgo confirmado: docentes dueños de todos
-     * los cursos del examen, incluyendo el docente del curso del estudiante.
-     * Dedupe por docente.
+     * Destinatarios de central de riesgo: un aviso por docente.
      *
-     * @return array<int, int> [idDocente => idCurso]
+     * Incluye docentes con cursos activos donde cursa el estudiante; si el
+     * estudiante figura en varios cursos del mismo docente, se agrupan en un
+     * solo destinatario con todas las materias. Para tramposo confirmado en
+     * examen compartido, también incluye docentes de los demás cursos del
+     * examen (un aviso por docente).
+     *
+     * @return array<int, array{id_curso:int, materias:list<string>}> [idDocente => datos]
      */
     private function destinatariosCentralRiesgo(CentralRiesgo $registro): array
     {
         $destinatarios = [];
-        $idCursoEstudiante = $this->resolverCursoSospechoso($registro);
 
-        $cursosExamen = DB::table('examen_curso as ec')
+        $cursosEstudiante = DB::table('estudiante_curso as ec')
             ->join('curso as c', 'c.id_curso', '=', 'ec.id_curso')
-            ->where('ec.id_examen', $registro->id_examen)
-            ->get(['c.id_curso', 'c.sis_doc']);
+            ->where('ec.sis_estudiante', $registro->sis_estudiante)
+            ->where('c.estado', CursoEstado::EnCurso->value)
+            ->orderBy('c.id_curso')
+            ->get(['c.id_curso', 'c.sis_doc', 'c.nombre_curso']);
 
-        foreach ($cursosExamen as $curso) {
+        foreach ($cursosEstudiante as $curso) {
             $idDocente = (int) $curso->sis_doc;
-            if ($idDocente > 0 && ! array_key_exists($idDocente, $destinatarios)) {
-                $destinatarios[$idDocente] = (int) $curso->id_curso;
+            if ($idDocente <= 0) {
+                continue;
+            }
+
+            if (! isset($destinatarios[$idDocente])) {
+                $destinatarios[$idDocente] = [
+                    'id_curso' => (int) $curso->id_curso,
+                    'materias' => [],
+                ];
+            }
+
+            $nombre = trim((string) ($curso->nombre_curso ?? ''));
+            if ($nombre !== '' && ! in_array($nombre, $destinatarios[$idDocente]['materias'], true)) {
+                $destinatarios[$idDocente]['materias'][] = $nombre;
             }
         }
 
-        if ($idCursoEstudiante !== null) {
-            $docenteEstudiante = DB::table('curso')->where('id_curso', $idCursoEstudiante)->value('sis_doc');
-            if ($docenteEstudiante !== null) {
-                $destinatarios[(int) $docenteEstudiante] = $idCursoEstudiante;
+        $esTramposoConfirmado = $registro->tipo_infraccion === TipoInfraccion::Tramposo;
+        if ($esTramposoConfirmado) {
+            $cursosExamen = DB::table('examen_curso as ec')
+                ->join('curso as c', 'c.id_curso', '=', 'ec.id_curso')
+                ->where('ec.id_examen', $registro->id_examen)
+                ->orderBy('c.id_curso')
+                ->get(['c.id_curso', 'c.sis_doc', 'c.nombre_curso']);
+
+            if ($cursosExamen->count() > 1) {
+                foreach ($cursosExamen as $curso) {
+                    $idDocente = (int) $curso->sis_doc;
+                    if ($idDocente <= 0) {
+                        continue;
+                    }
+
+                    $nombre = trim((string) ($curso->nombre_curso ?? ''));
+                    if (! isset($destinatarios[$idDocente])) {
+                        $destinatarios[$idDocente] = [
+                            'id_curso' => (int) $curso->id_curso,
+                            'materias' => $nombre !== '' ? [$nombre] : [],
+                        ];
+                    } elseif ($nombre !== '' && ! in_array($nombre, $destinatarios[$idDocente]['materias'], true)) {
+                        $destinatarios[$idDocente]['materias'][] = $nombre;
+                    }
+                }
             }
         }
 
@@ -732,18 +758,7 @@ class NotificacionService
         return $idCurso !== null ? (int) $idCurso : null;
     }
 
-    /**
-     * Curso (materia) del aviso: el elegido en el caso o, si no, el primero del
-     * examen.
-     */
-    private function resolverCurso(CentralRiesgo $registro): ?int
-    {
-        if ($registro->id_curso !== null) {
-            return (int) $registro->id_curso;
-        }
 
-        return $registro->examen?->cursos->sortBy('id_curso')->first()?->id_curso;
-    }
 
     /**
      * @param  NotificacionDocente  $notificacion  Aviso con sus relaciones cargadas.
@@ -782,33 +797,55 @@ class NotificacionService
         $tipo = $notificacion->tipo ?? self::TIPO_POSIBLE_TRAMPOSO;
         $esCentral = $tipo === self::TIPO_CENTRAL_RIESGO;
 
+        if ($esCentral) {
+            $materias = array_values(array_filter((array) (($notificacion->detalles ?? [])['materias'] ?? [])));
+            if ($materias === []) {
+                $materias = array_values(array_filter([$materia]));
+            }
+
+            $detalleMaterias = count($materias) === 1
+                ? 'en la materia de '.$materias[0]
+                : 'en las materias de '.$this->listarNatural($materias);
+
+            return [
+                'id' => (int) $notificacion->id_notificacion,
+                'tipo' => $tipo,
+                'titulo' => self::TITULO_CENTRAL_RIESGO,
+                'auxiliar' => $this->nombreCompleto($auxiliar),
+                'estudiante' => $this->nombreCompleto($estudiante),
+                'examen' => $nombreExamen,
+                'materia' => implode(', ', $materias),
+                'fecha_registro' => $fecha?->toDateTimeString(),
+                'hace' => $fecha !== null ? $this->tiempo->enEspanol($fecha) : '',
+                'referencia' => (int) $registro?->id_registro,
+                'detalle_href' => '#',
+                'descripcion' => sprintf(
+                    'El estudiante %s fue ingresado a la central de riesgo %s.',
+                    $this->nombreCompleto($estudiante),
+                    $detalleMaterias,
+                ),
+            ];
+        }
+
         return [
             'id' => (int) $notificacion->id_notificacion,
             'tipo' => $tipo,
-            'titulo' => $esCentral ? self::TITULO_CENTRAL_RIESGO : self::TITULO_POSIBLE_TRAMPOSO,
+            'titulo' => self::TITULO_POSIBLE_TRAMPOSO,
             'auxiliar' => $this->nombreCompleto($auxiliar),
             'estudiante' => $this->nombreCompleto($estudiante),
             'examen' => $nombreExamen,
             'materia' => $materia,
             'fecha_registro' => $fecha?->toDateTimeString(),
             'hace' => $fecha !== null ? $this->tiempo->enEspanol($fecha) : '',
-            'referencia' => (int) $registro->id_registro,
-            'detalle_href' => $esCentral
-                ? '#'
-                : ($registro !== null ? route('incidencias.detalle', $registro->id_registro) : '#'),
-            'descripcion' => $esCentral
-                ? sprintf(
-                    'El estudiante %s fue ingresado a la central de riesgo en la materia de %s.',
-                    $this->nombreCompleto($estudiante),
-                    $materia,
-                )
-                : sprintf(
-                    'El auxiliar %s registró al estudiante %s como posible tramposo en el examen de %s de la materia %s.',
-                    $this->nombreCompleto($auxiliar),
-                    $this->nombreCompleto($estudiante),
-                    $nombreExamen,
-                    $materia,
-                ),
+            'referencia' => (int) $registro?->id_registro,
+            'detalle_href' => $registro !== null ? route('incidencias.detalle', $registro->id_registro) : '#',
+            'descripcion' => sprintf(
+                'El auxiliar %s registró al estudiante %s como posible tramposo en el examen de %s de la materia %s.',
+                $this->nombreCompleto($auxiliar),
+                $this->nombreCompleto($estudiante),
+                $nombreExamen,
+                $materia,
+            ),
         ];
     }
 
@@ -1026,6 +1063,27 @@ class NotificacionService
         $apellido = $persona->getAttribute('apellido') ?? $persona->getAttribute('apellido_estudiante') ?? '';
 
         return trim($nombre.' '.$apellido);
+    }
+
+    /**
+     * Lista legible: "A", "A y B", "A, B y C".
+     *
+     * @param  list<string>  $items
+     */
+    private function listarNatural(array $items): string
+    {
+        $items = array_values($items);
+        $ultimo = array_pop($items);
+
+        if ($ultimo === null) {
+            return '';
+        }
+
+        if ($items === []) {
+            return $ultimo;
+        }
+
+        return implode(', ', $items).' y '.$ultimo;
     }
 
     /**
