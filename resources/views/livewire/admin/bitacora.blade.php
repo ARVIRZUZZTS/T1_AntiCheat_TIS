@@ -26,6 +26,8 @@
         'backup_descargado' => 'Backup descargado',
         'curso_eliminado' => 'Curso eliminado',
         'examen_eliminado' => 'Examen eliminado',
+        'estudiante_central_riesgo' => 'Estudiante a central de riesgo',
+        'incidencia_confirmada' => 'Incidencia confirmada',
         default => ucfirst(str_replace('_', ' ', $a)),
     };
 @endphp

@@ -81,8 +81,8 @@ class AccesoAdministradorTest extends TestCase
     {
         $this->actingAs(Usuario::findOrFail(self::ADMIN));
 
-        // El admin no tiene inicio: /admin redirige a Usuarios.
-        $this->get('/admin')->assertRedirect(route('admin.usuarios'));
+        // El admin no tiene inicio: /admin redirige a Bitacora.
+        $this->get('/admin')->assertRedirect(route('admin.bitacora'));
         $this->get(route('admin.usuarios'))->assertOk();
         $this->get(route('admin.usuarios.crear'))->assertOk();
         $this->get(route('admin.roles'))->assertOk();

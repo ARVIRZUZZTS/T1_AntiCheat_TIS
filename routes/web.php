@@ -265,8 +265,8 @@ Route::get('/registro/confirmar/{usuario}', ConfirmarRegistroController::class)
 // Panel del administrador (rol administrador). Docentes y auxiliares reciben
 // 403 a todo esto, también por URL (middleware `administrador`).
 Route::middleware(['auth', 'administrador'])->prefix('admin')->name('admin.')->group(function (): void {
-    // El administrador no tiene pantalla de inicio: entra directo a Usuarios.
-    Route::redirect('/', '/admin/usuarios');
+    // El administrador no tiene pantalla de inicio: entra directo a Bitacora.
+    Route::redirect('/', '/admin/bitacora');
     Route::get('/usuarios', AdminGestionUsuarios::class)->name('usuarios');
     Route::get('/usuarios/crear', AdminCrearUsuario::class)->name('usuarios.crear');
     Route::view('/roles', 'pages.admin.roles')->name('roles');
