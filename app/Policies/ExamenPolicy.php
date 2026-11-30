@@ -63,6 +63,16 @@ class ExamenPolicy
 
     public function monitorear(Usuario $usuario, Examen $examen): bool
     {
+        return $this->puedeAccederPagina($usuario, $examen, AccesoAuxiliarService::MONITOR);
+    }
+
+    public function ingresar(Usuario $usuario, Examen $examen): bool
+    {
+        return $this->puedeAccederPagina($usuario, $examen, AccesoAuxiliarService::INGRESO);
+    }
+
+    private function puedeAccederPagina(Usuario $usuario, Examen $examen, string $pagina): bool
+    {
         if ($this->tieneCursoArchivado($examen)) {
             return false;
         }
@@ -76,9 +86,8 @@ class ExamenPolicy
             return false;
         }
 
-        // Curso activo asignado o el examen asignado con Monitor (HU 24).
         return app(AccesoAuxiliarService::class)
-            ->puede((int) $usuario->id_usuario, (int) $examen->id_examen, AccesoAuxiliarService::MONITOR);
+            ->puede((int) $usuario->id_usuario, (int) $examen->id_examen, $pagina);
     }
 
     /**
