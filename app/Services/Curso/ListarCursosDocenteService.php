@@ -11,6 +11,7 @@
  * @updated 2026-11-09
  * @updated 2026-11-23
  * @updated 2026-11-24
+ * @updated 2026-11-30
  *
  * @description
  * Lista los cursos de un docente para las secciones Cursos y Exámenes.
@@ -60,6 +61,9 @@
  *   curso con gestión del año actual (Refs #326); los archivados no se filtran.
  * - 2026-11-24  [Equipo T1]  fix: `cursosConGestion()` es publica para que el
  *   selector de exámenes etiquete también cursos finalizados o compartidos.
+ * - 2026-11-30  [Valery D. Ortuno P]  feat: `ordenarPorGestion()` ordena una
+ *   lista de cursos por gestión, de la más reciente a la más antigua, y
+ *   alfabéticamente dentro de la misma gestión (lista de «Archivar curso»).
  *
  * @see  App\Services\Curso\ListarMateriasConMetricasService
  * @see  App\Http\Controllers\CursoController
@@ -77,6 +81,17 @@ use Illuminate\Support\Str;
 
 class ListarCursosDocenteService
 {
+    /**
+     * Orden de las gestiones dentro de un año, de la más temprana a la más
+     * tardía según el calendario académico.
+     */
+    private const ORDEN_GESTION = [
+        'primer semestre' => 1,
+        'invierno' => 2,
+        'segundo semestre' => 3,
+        'verano' => 4,
+    ];
+
     public function __construct(
         private readonly ListarMateriasConMetricasService $metricas,
     ) {}
@@ -167,6 +182,44 @@ class ListarCursosDocenteService
             ->orderBy('nombre_curso')
             ->orderBy('id_curso')
             ->get(['id_curso', 'nombre_curso', 'estado']);
+    }
+
+    /**
+     * Ordena los cursos por gestión, de la más reciente a la más antigua: año
+     * descendente y, dentro del año, Verano, Segundo semestre, Invierno y
+     * Primer semestre. En la misma gestión van en orden alfabético (natural:
+     * "Grupo 4" antes que "Grupo 15A"). Los cursos sin gestión registrada
+     * quedan al final. Una sola consulta.
+     *
+     * @param  EloquentCollection<int, Curso>  $cursos  Cursos a ordenar.
+     * @return EloquentCollection<int, Curso> Los mismos cursos, ordenados.
+     *
+     * @author Valery D. Ortuno P <valerydariana98@gmail.com>
+     *
+     * @since  2026-11-30
+     */
+    public function ordenarPorGestion(EloquentCollection $cursos): EloquentCollection
+    {
+        $gestiones = DB::table('curso_tipo_gestion as ctg')
+            ->join('tipo_gestion as tg', 'tg.id_tipo_gestion', '=', 'ctg.id_tg')
+            ->whereIn('ctg.id_curso', $cursos->pluck('id_curso')->all())
+            ->get(['ctg.id_curso', 'tg.nombre_tipo_gestion', 'ctg.anio'])
+            ->keyBy(fn (object $fila): int => (int) $fila->id_curso);
+
+        // [año, posición de la gestión]; sin gestión, [-1, -1] para ir al final.
+        $clave = function (Curso $curso) use ($gestiones): array {
+            $gestion = $gestiones->get((int) $curso->id_curso);
+
+            return $gestion === null
+                ? [-1, -1]
+                : [(int) $gestion->anio, self::ORDEN_GESTION[Str::lower((string) $gestion->nombre_tipo_gestion)] ?? 0];
+        };
+
+        return $cursos
+            ->sort(fn (Curso $a, Curso $b): int => ($clave($b) <=> $clave($a))
+                ?: strnatcasecmp(Str::ascii((string) $a->nombre_curso), Str::ascii((string) $b->nombre_curso))
+                ?: ((int) $a->id_curso <=> (int) $b->id_curso))
+            ->values();
     }
 
     /**

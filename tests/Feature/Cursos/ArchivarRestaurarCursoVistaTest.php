@@ -9,10 +9,13 @@
  *
  * @updated 2026-11-23
  * @updated 2026-11-24
+ * @updated 2026-11-30
  *
  * @description
- * Pruebas de la página única «Archivar/Restaurar cursos»: una sola lista con
- * los cursos activos primero y los archivados al final, la gestión bajo el
+ * Pruebas de la página única «Archivar/Restaurar cursos»: una sola lista
+ * con los cursos activos arriba y los archivados abajo, cada grupo ordenado
+ * por gestión (la más reciente arriba, por nombre dentro de cada gestión,
+ * sin gestión al final), la gestión bajo el
  * título de cada curso, la acción «Archivar» en rojo y «Restaurar» en gris,
  * apertura y cierre de cada modal, confirmación
  * con sus servicios, avisos de éxito y error y el trap de foco del modal de
@@ -22,6 +25,8 @@
  * @changelog
  * - 2026-11-24  [OchoaCesar]  test: activos solo de la gestión del año actual;
  *   caso nulo de gestión pasa a un curso archivado (Refs #326).
+ * - 2026-11-30  [Valery D. Ortuno P]  test: activos arriba y archivados
+ *   abajo, cada grupo ordenado por gestión y por nombre.
  */
 
 declare(strict_types=1);
@@ -155,9 +160,18 @@ class ArchivarRestaurarCursoVistaTest extends TestCase
         $this->assertSame(CursoEstado::Archivado->value, $cursos->first()->estado);
     }
 
-    public function test_lista_unica_muestra_todos_los_cursos_y_archivados_al_final(): void
+    public function test_lista_activos_arriba_y_archivados_abajo_ordenados_por_gestion(): void
     {
         $this->actingAs(Usuario::findOrFail(self::DOCENTE));
+        $tipo = fn (string $nombre): int => (int) DB::table('tipo_gestion')
+            ->where('nombre_tipo_gestion', $nombre)
+            ->value('id_tipo_gestion');
+
+        // Activos arriba y archivados abajo; en cada grupo, gestión y nombre.
+        $this->crearCurso(997211, 'Alfa Segundo', self::DOCENTE, CursoEstado::Archivado, $tipo('segundo semestre'));
+        $this->crearCurso(997212, 'Beta Segundo', self::DOCENTE, CursoEstado::EnCurso, $tipo('segundo semestre'));
+        $this->crearCurso(997213, 'Gamma Primer', self::DOCENTE, CursoEstado::EnCurso, $tipo('primer semestre'));
+        $this->crearCurso(997214, 'Delta Verano Anterior', self::DOCENTE, CursoEstado::Archivado, $tipo('verano'), now()->year - 1);
 
         $html = Livewire::test(ArchivarRestaurarCurso::class)
             ->assertSee('Curso En Curso')
@@ -169,10 +183,16 @@ class ArchivarRestaurarCursoVistaTest extends TestCase
             ->assertDontSee('Curso Archivado Ajeno')
             ->html();
 
-        $this->assertMatchesRegularExpression(
-            '/Curso En Curso[\s\S]*Otro Curso[\s\S]*Curso Archivado Propio/',
-            $html,
-        );
+        $this->assertNotSame('', $html);
+
+        $nombres = Livewire::test(ArchivarRestaurarCurso::class)
+            ->viewData('cursos')
+            ->pluck('nombre_curso')
+            ->all();
+        $nuevos = ['Beta Segundo', 'Gamma Primer', 'Alfa Segundo', 'Delta Verano Anterior'];
+
+        $this->assertSame($nuevos, array_values(array_intersect($nombres, $nuevos)));
+        $this->assertSame('Curso Archivado Sin Gestion', end($nombres));
     }
 
     public function test_solo_se_muestran_los_activos_de_la_gestion_del_anio_actual(): void
