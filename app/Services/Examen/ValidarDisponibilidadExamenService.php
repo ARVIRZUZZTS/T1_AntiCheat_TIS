@@ -73,6 +73,9 @@ class ValidarDisponibilidadExamenService
             ->whereNotNull('fecha')
             ->whereNotNull('hora_inicio')
             ->whereNotNull('duracion')
+            // Un examen sin cursos ya no reserva nada: quedo huerfano al
+            // desvincularlo de su ultimo curso y no debe bloquear horarios.
+            ->whereHas('cursos')
             // Un examen que cruza la medianoche puede comenzar el dia previo.
             ->where('fecha', '<=', $fin->toDateString())
             ->when(

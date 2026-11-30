@@ -42,6 +42,8 @@
  * - 2026-11-24  [OchoaCesar]  feat: aviso «Examen eliminado» a los auxiliares
  *   activos del curso y a los docentes que comparten el examen (solo en el
  *   borrado manual, no al eliminar el curso completo).
+ * - 2026-11-30  [Alex Candia]  feat: `ejecutarDeCursosPropios()` elimina el
+ *   examen de todos los cursos del docente en una sola transacción.
  *
  * @see  App\Http\Controllers\Api\ConfiguracionExamenDocenteController
  * @see  App\Services\Curso\EliminarCursoService
@@ -138,6 +140,34 @@ class EliminarExamenCursoService
             // en el borrado manual; al eliminar el curso completo no aplica.
             if (! $forzar) {
                 $this->notificaciones->notificar($examen, $curso, $docente);
+            }
+        });
+    }
+
+    /**
+     * Desvincula el examen de todos los cursos que gestiona el docente, en una
+     * sola transaccion. Los cursos de otros docentes no se tocan: si el examen
+     * sigue compartido, permanece para ellos.
+     *
+     * @param  Usuario  $docente  Docente autenticado.
+     * @param  Examen  $examen  Examen a eliminar de sus cursos.
+     *
+     * @throws ValidationException Si algun curso no permite eliminar el examen.
+     */
+    public function ejecutarDeCursosPropios(Usuario $docente, Examen $examen): void
+    {
+        $cursos = $examen->cursos()
+            ->where('curso.sis_doc', $docente->id_usuario)
+            ->orderBy('curso.id_curso')
+            ->get();
+
+        if ($cursos->isEmpty()) {
+            abort(404, 'El examen no pertenece a ningun curso del docente.');
+        }
+
+        DB::transaction(function () use ($docente, $examen, $cursos): void {
+            foreach ($cursos as $curso) {
+                $this->ejecutar($docente, $examen, $curso);
             }
         });
     }

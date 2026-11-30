@@ -66,8 +66,8 @@ use App\Http\Controllers\Api\InvitacionExamenController;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\MateriaController;
 use App\Http\Controllers\Api\NotificacionController;
-use App\Http\Controllers\Api\RegistroController;
 use App\Http\Controllers\Api\RecuperarContrasenaController;
+use App\Http\Controllers\Api\RegistroController;
 use App\Http\Controllers\Api\ReporteHorarioIngresoController;
 use App\Http\Controllers\Api\ResolverIncidenciaController;
 use App\Http\Controllers\ExamenesAuxiliarController;
@@ -222,8 +222,14 @@ Route::middleware(['web', 'auth:web'])->group(function (): void {
         ->middleware('docente')
         ->name('api.examenes.cursos.vincular');
 
-    // Eliminacion logica del examen en el curso: desvincula examen_curso sin
-    // borrar el examen ni tocar los demas cursos ni los datos de otros docentes.
+    // Eliminacion logica del examen en todos los cursos del docente: desvincula
+    // examen_curso sin tocar los cursos ni los datos de otros docentes.
+    Route::delete('/examenes/{examen}', [ConfiguracionExamenDocenteController::class, 'desvincularCursosPropios'])
+        ->whereNumber('examen')
+        ->middleware('docente')
+        ->name('api.examenes.eliminar');
+
+    // Eliminacion logica del examen en un curso puntual.
     Route::delete('/examenes/{examen}/cursos/{curso}', [ConfiguracionExamenDocenteController::class, 'desvincularCurso'])
         ->whereNumber('examen')
         ->whereNumber('curso')
