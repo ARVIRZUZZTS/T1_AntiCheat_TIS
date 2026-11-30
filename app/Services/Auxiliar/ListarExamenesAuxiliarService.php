@@ -65,6 +65,9 @@ class ListarExamenesAuxiliarService
                 ->on('ac.id_curso', '=', 'c.id_curso')
                 ->where('ac.id_auxiliar', '=', $idAuxiliar)
                 ->where('ac.estado', '=', AccesoAuxiliarService::ESTADO_ACTIVO))
+            ->leftJoin('auxiliar_examen as ae', fn (JoinClause $union) => $union
+                ->on('ae.id_examen', '=', 'e.id_examen')
+                ->where('ae.id_auxiliar', '=', $idAuxiliar))
             ->whereIn('e.id_examen', $this->idsAsignados($idAuxiliar))
             ->select([
                 'e.id_examen', 'e.fecha', 'e.hora_inicio', 'e.duracion', 'e.nombre_examen', 't.nombre_tipo_examen',
@@ -140,21 +143,18 @@ class ListarExamenesAuxiliarService
             default => self::FINALIZADO,
         };
 
-
-
-  
         $cursos = $grupo->unique('id_curso')->sortBy('nombre_curso')
-        ->map(fn (object $curso): array => ['id' => (int) $curso->id_curso, 'nombre' => (string) $curso->nombre_curso])
-        ->values()->all();
+            ->map(fn (object $curso): array => ['id' => (int) $curso->id_curso, 'nombre' => (string) $curso->nombre_curso])
+            ->values()->all();
 
         // Como el docente ve sus cursos propios: el auxiliar ve los suyos, o
         // todos si lo asignaron al examen suelto.
         $asignados = $grupo->whereNotNull('curso_asignado')->pluck('nombre_curso')->unique()->sort()->values();
 
         // Por curso ve las dos paginas; si no, lo que marco el docente.
-        if ($cursosAsignados->isNotEmpty()) {
+        if ($asignados->isNotEmpty()) {
             $acceso = 'Ingreso y Monitor';
-            $origen = 'Por el curso '.$cursosAsignados->implode(', ');
+            $origen = 'Por el curso '.$asignados->implode(', ');
         } else {
             $ingreso = (bool) $fila->ver_ingreso;
             $monitor = (bool) $fila->ver_monitor;
@@ -163,7 +163,8 @@ class ListarExamenesAuxiliarService
         }
 
         $tipo = trim((string) ($fila->nombre_examen ?? ''));
-        $tipo = $tipo === '' ? trim((string) $fila->nombre_tipo_examen) : $tipo;  
+        $tipo = $tipo === '' ? trim((string) $fila->nombre_tipo_examen) : $tipo;
+
         return [
             'id' => (int) $fila->id_examen,
             // El auxiliar no es dueño ni anfitrion: sin etiquetas de compartido.
