@@ -7,6 +7,8 @@
  *
  * @created 2026-11-22
  *
+ * @updated 2026-11-30
+ *
  * @description
  * Asigna un auxiliar ya creado a un curso o a un examen del docente, y quita
  * esas asignaciones (HU 24).
@@ -27,6 +29,8 @@
  * - 2026-11-28  [Valery D. Ortuno P]  feat: `actualizarPermisos()` (crear y/o
  *   asignar auxiliares, lo da el docente al asignar a un curso); el coordinador
  *   tambien puede asignar en los examenes que tiene asignados.
+ * - 2026-11-30  [Valery D. Ortuno P]  fix: la validacion de pertenencia del
+ *   auxiliar es solo para el coordinador; el docente asigna a todos.
  *
  * @see  App\Livewire\Auxiliares\AsignarAuxiliar
  * @see  App\Services\Auxiliar\AccesoAuxiliarService
@@ -346,6 +350,12 @@ class AsignarAuxiliarService
     /** @throws ValidationException */
     private function exigirPertenenciaAuxiliar(int $idDocente, ?int $idCoordinador, int $idAuxiliar): void
     {
+        // Solo el coordinador (un auxiliar) se limita a sus auxiliares; el
+        // docente gestiona a todos.
+        if ($idCoordinador === null) {
+            return;
+        }
+
         $idActor = $idCoordinador ?? $idDocente;
 
         if (! $this->puedeGestionarAuxiliar($idActor, $idDocente, $idAuxiliar)) {

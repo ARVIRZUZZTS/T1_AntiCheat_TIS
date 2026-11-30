@@ -10,6 +10,7 @@
  * @updated 2026-10-24
  * @updated 2026-10-26
  * @updated 2026-11-04
+ * @updated 2026-11-30
  *
  * @description
  * Validación del alta de un curso desde el formulario "Crear curso". Se piden
@@ -34,6 +35,8 @@
  *   contra el catálogo cacheado (ListarGestionesService) en vez de `exists`.
  * - 2026-11-04  [Valery D. Ortuno P]  fix: no se aceptan años pasados: el año
  *   va desde el actual, sin tope (antes 2000 a 2099).
+ * - 2026-11-30  [Valery D. Ortuno P]  fix: el grupo acepta letras y numeros
+ *   (1A, JJ) y se devuelve como texto.
  */
 
 namespace App\Http\Requests;
@@ -133,9 +136,9 @@ class StoreCursoRequest extends FormRequest
         return (int) $this->validated('id_materia');
     }
 
-    /** Grupo (1-10). */
-    public function numeroGrupo(): int
+    /** Grupo (letras y numeros, ej: 1, 1A, JJ). */
+    public function numeroGrupo(): string
     {
-        return (int) $this->validated('grupo');
+        return (string) $this->validated('grupo');
     }
 }

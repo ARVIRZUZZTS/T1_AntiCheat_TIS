@@ -25,9 +25,9 @@
  * - `activos()`: solo los cursos en curso propios, para elegir uno en
  *   Exámenes. Un examen compartido aparece en el curso propio del invitado
  *   (al aceptar lo asocia a sus cursos), no en el curso del otro docente.
- * - `archivables()`: solo los cursos en curso propios de la gestión del año
- *   actual, para la subsección «Archivar curso» (no se pueden archivar cursos
- *   compartidos ni los de otra gestión o sin gestión).
+ * - `archivables()`: los cursos en curso propios, de cualquier año (también
+ *   sin gestión), para la subsección «Archivar curso» (no se pueden archivar
+ *   cursos compartidos).
  *
  * El orden se aplica acá y no en ListarMateriasConMetricasService porque ese
  * servicio también alimenta a Reportes, que depende de su orden por id.
@@ -64,6 +64,12 @@
  * - 2026-11-30  [Valery D. Ortuno P]  feat: `ordenarPorGestion()` ordena una
  *   lista de cursos por gestión, de la más reciente a la más antigua, y
  *   alfabéticamente dentro de la misma gestión (lista de «Archivar curso»).
+ * - 2026-11-30  [Valery D. Ortuno P]  fix: `archivables()` ya no filtra por
+ *   la gestión del año actual: un curso en curso de un año anterior (o sin
+ *   gestión) también se puede archivar.
+ * - 2026-11-30  [Valery D. Ortuno P]  feat: `conEstudiantes()` para el
+ *   selector de «Ver estudiantes» y «Habilitar estudiantes» (solo cursos
+ *   activos con estudiantes).
  *
  * @see  App\Services\Curso\ListarMateriasConMetricasService
  * @see  App\Http\Controllers\CursoController
@@ -280,6 +286,24 @@ class ListarCursosDocenteService
             });
     }
 
+    /**
+     * Cursos activos del docente que tienen al menos un estudiante (selector
+     * de «Ver estudiantes» y «Habilitar estudiantes»).
+     *
+     * @param  int  $idDocente  ID del docente (`curso.sis_doc`).
+     * @return EloquentCollection<int, Curso> Cursos `EnCurso` con estudiantes.
+     *
+     * @author Valery D. Ortuno P <valerydariana98@gmail.com>
+     *
+     * @since  2026-11-30
+     */
+    public function conEstudiantes(int $idDocente): EloquentCollection
+    {
+        return $this->activos($idDocente)
+            ->filter(fn (Curso $curso): bool => (int) $curso->estudiantes_count > 0)
+            ->values();
+    }
+
     public function conExamenes(int $idDocente): EloquentCollection
     {
         return $this->activos($idDocente)
@@ -288,12 +312,11 @@ class ListarCursosDocenteService
     }
 
     /**
-     * Cursos propios en estado `EnCurso` de la gestión del año actual, en
-     * orden alfabético, listos para archivar. Los cursos compartidos por
-     * invitación quedan afuera: el servicio de archivado solo autoriza al
-     * docente propietario. También quedan afuera los cursos sin gestión o
-     * con un año distinto al actual; los archivados no se filtran (los
-     * muestra `archivados()`).
+     * Cursos propios en estado `EnCurso`, de cualquier año y también sin
+     * gestión, en orden alfabético, listos para archivar. Los cursos
+     * compartidos por invitación quedan afuera: el servicio de archivado solo
+     * autoriza al docente propietario. Los archivados los muestra
+     * `archivados()`.
      *
      * @param  int  $idDocente  ID del docente (`curso.sis_doc`).
      * @return EloquentCollection<int, Curso> Cursos con id, nombre y estado.
@@ -307,12 +330,6 @@ class ListarCursosDocenteService
         return Curso::query()
             ->where('sis_doc', $idDocente)
             ->where('estado', CursoEstado::EnCurso->value)
-            ->whereIn(
-                'id_curso',
-                DB::table('curso_tipo_gestion')
-                    ->select('id_curso')
-                    ->where('anio', now()->year),
-            )
             ->withCount('estudiantes')
             ->orderBy('nombre_curso')
             ->orderBy('id_curso')

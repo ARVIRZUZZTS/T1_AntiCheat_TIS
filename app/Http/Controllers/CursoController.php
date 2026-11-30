@@ -49,6 +49,8 @@
  * - 2026-11-30  [Valery D. Ortuno P]  fix: "Eliminar curso" recibe los cursos
  *   con ingresos o incidencias, para avisar en la fila que no se pueden
  *   eliminar en vez de fallar al confirmar.
+ * - 2026-11-30  [Valery D. Ortuno P]  fix: el selector de "Ver estudiantes" y
+ *   "Habilitar estudiantes" solo ofrece cursos activos que tienen estudiantes.
  *
  * @see  App\Services\Curso\ContarAfectadosCursoService
  * @see  App\Services\Curso\EliminarCursoService
@@ -363,7 +365,10 @@ class CursoController extends Controller
      */
     private function vistaSeccionCurso(Request $request, ListarCursosDocenteService $cursos, string $soloTab): View
     {
-        $cursos = $cursos->activos((int) $request->user()->id_usuario);
+        $esEstudiantes = $soloTab === 'estudiantes';
+        $idDocente = (int) $request->user()->id_usuario;
+        // Ver y Habilitar estudiantes solo ofrecen cursos activos con estudiantes.
+        $cursos = $cursos->conEstudiantes($idDocente);
 
         $cursoId = $request->integer('curso');
         $cursoSeleccionado = $cursoId > 0 ? $cursos->firstWhere('id_curso', $cursoId) : null;
@@ -374,13 +379,12 @@ class CursoController extends Controller
             Gate::authorize('gestionar', $cursoSeleccionado);
         }
 
-        $esEstudiantes = $soloTab === 'estudiantes';
-
         return view('pages.curso-ver', [
             'cursos' => $cursos,
             'cursoSeleccionado' => $cursoSeleccionado,
             'soloTab' => $soloTab,
             'titulo' => $esEstudiantes ? 'Ver estudiantes' : 'Habilitar estudiantes',
+            'mensajeSinCursos' => 'No tienes cursos activos con estudiantes.',
             'accionUrl' => $esEstudiantes
                 ? route('cursos.ver-estudiantes')
                 : route('cursos.habilitar-estudiantes'),

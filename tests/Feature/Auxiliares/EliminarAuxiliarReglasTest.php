@@ -7,17 +7,23 @@
  *
  * @created 2026-11-28
  *
+ * @updated 2026-11-30
+ *
  * @description
  * Reglas de "Eliminar auxiliar" con el formato de Eliminar examen: solo se
  * elimina al auxiliar que no tiene nada asociado. Con cursos activos, o si
  * estuvo asignado a algun curso o examen, al presionar "Eliminar" el aviso
  * sale en su fila, no se abre el modal y el servidor tambien lo rechaza.
+ * Tambien se bloquea a quien ya registro ingresos en un examen. El que se
+ * elimina se borra de la base y su correo queda libre.
  *
  * Usa SQLite en memoria con un esquema minimo, asi que no lee ni escribe en la
  * base de desarrollo.
  *
  * @changelog
  * - 2026-11-28  [Valery D. Ortuno P]  test: creacion inicial.
+ * - 2026-11-30  [Valery D. Ortuno P]  test: la eliminacion borra la cuenta
+ *   (correo libre) y bloquea a quien registro ingresos en un examen.
  *
  * @see App\Livewire\Auxiliares\EliminarAuxiliar
  * @see App\Services\Auxiliar\ListarAuxiliaresEliminablesService
@@ -48,6 +54,8 @@ class EliminarAuxiliarReglasTest extends TestCase
     private const ANTERIOR = 12;    // tuvo un curso (archivado)
 
     private const CON_EXAMEN = 13;  // tuvo un examen asignado
+
+    private const REGISTRADOR = 14; // registro un ingreso en un examen
 
     private const ACTIVO_CURSO = 100;
 
@@ -82,9 +90,10 @@ class EliminarAuxiliarReglasTest extends TestCase
         $this->assertSame(['Calculo I'], $filas[self::ACTIVO]['cursosActivos']);
         $this->assertSame(['Fisica Vieja'], $filas[self::ANTERIOR]['cursosPasados']);
         $this->assertSame(1, $filas[self::CON_EXAMEN]['examenes']);
-        foreach ([self::ACTIVO, self::ANTERIOR, self::CON_EXAMEN] as $id) {
+        foreach ([self::ACTIVO, self::ANTERIOR, self::CON_EXAMEN, self::REGISTRADOR] as $id) {
             $this->assertFalse($filas[$id]['eliminable']);
         }
+        $this->assertSame(EliminarAuxiliarService::MENSAJE_CON_HISTORIAL, $filas[self::REGISTRADOR]['motivo']);
     }
 
     public function test_con_algo_asociado_el_aviso_sale_en_su_fila_y_no_se_abre_el_modal(): void
@@ -110,6 +119,7 @@ class EliminarAuxiliarReglasTest extends TestCase
             self::ACTIVO => EliminarAuxiliarService::MENSAJE_CURSOS_ACTIVOS,
             self::ANTERIOR => EliminarAuxiliarService::MENSAJE_CON_HISTORIAL,
             self::CON_EXAMEN => EliminarAuxiliarService::MENSAJE_CON_HISTORIAL,
+            self::REGISTRADOR => EliminarAuxiliarService::MENSAJE_CON_HISTORIAL,
         ] as $id => $mensaje) {
             try {
                 app(EliminarAuxiliarService::class)->ejecutar($this->usuario(self::DOCENTE), $this->usuario($id));
@@ -131,7 +141,10 @@ class EliminarAuxiliarReglasTest extends TestCase
             ->assertSet('mostrarExito', true)
             ->assertSee('Auxiliar eliminado con exito');
 
-        $this->assertSame('eliminada', DB::table('usuario')->where('id_usuario', self::LIBRE)->value('estado_cuenta'));
+        // Se borra la cuenta y sus roles: el correo queda libre para crear otra.
+        $this->assertFalse(DB::table('usuario')->where('id_usuario', self::LIBRE)->exists());
+        $this->assertFalse(DB::table('usuario')->where('correo', 'libre@ej.com')->exists());
+        $this->assertFalse(DB::table('rol_usuario')->where('id_usuario', self::LIBRE)->exists());
     }
 
     public function test_la_busqueda_incluye_los_cursos_y_avisa_sin_coincidencias(): void
@@ -200,6 +213,15 @@ class EliminarAuxiliarReglasTest extends TestCase
             $tabla->boolean('ver_ingreso')->default(true);
             $tabla->boolean('ver_monitor')->default(true);
         });
+        Schema::create('registro_asistencia', function (Blueprint $tabla): void {
+            $tabla->integer('id_registrador')->nullable();
+        });
+        Schema::create('central_riesgo', function (Blueprint $tabla): void {
+            $tabla->integer('id_registrador')->nullable();
+        });
+        Schema::create('estudiante_examen', function (Blueprint $tabla): void {
+            $tabla->integer('modificado_por')->nullable();
+        });
         Schema::create('sessions', function (Blueprint $tabla): void {
             $tabla->string('id')->primary();
             $tabla->integer('user_id')->nullable();
@@ -223,10 +245,11 @@ class EliminarAuxiliarReglasTest extends TestCase
             $auxiliar(self::ACTIVO, 'Activo'),
             $auxiliar(self::ANTERIOR, 'Anterior'),
             $auxiliar(self::CON_EXAMEN, 'Examinador'),
+            $auxiliar(self::REGISTRADOR, 'Registrador'),
         ]);
         DB::table('rol_usuario')->insert([
             ['id_usuario' => self::DOCENTE, 'id_rol' => 1],
-            ...array_map(fn (int $id): array => ['id_usuario' => $id, 'id_rol' => 2], [self::LIBRE, self::ACTIVO, self::ANTERIOR, self::CON_EXAMEN]),
+            ...array_map(fn (int $id): array => ['id_usuario' => $id, 'id_rol' => 2], [self::LIBRE, self::ACTIVO, self::ANTERIOR, self::CON_EXAMEN, self::REGISTRADOR]),
         ]);
 
         DB::table('curso')->insert([
@@ -239,5 +262,6 @@ class EliminarAuxiliarReglasTest extends TestCase
         ]);
         DB::table('examen')->insert(['id_examen' => 500, 'fecha' => '2026-11-01', 'hora_inicio' => '08:00:00', 'duracion' => 90]);
         DB::table('auxiliar_examen')->insert(['id_auxiliar' => self::CON_EXAMEN, 'id_examen' => 500]);
+        DB::table('registro_asistencia')->insert(['id_registrador' => self::REGISTRADOR]);
     }
 }

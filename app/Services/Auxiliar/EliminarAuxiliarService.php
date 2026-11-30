@@ -8,24 +8,24 @@
  * @created 2026-11-27
  *
  * @updated 2026-11-28
+ * @updated 2026-11-30
  *
  * @description
- * Elimina de forma **lógica** a un auxiliar (subsección "Eliminar auxiliar").
- * Reutiliza el patrón de columna de estado de "Archivar curso": en vez de
- * borrar la fila, marca `usuario.estado_cuenta = 'eliminada'`. El auxiliar deja
- * de poder ingresar ("Tu cuenta fue eliminada", vía EstadoCuenta::mensajeAcceso)
- * y desaparece de todas las listas de auxiliares, conservando su historial.
- *
- * Al eliminar, en una sola transacción con `lockForUpdate`:
- *  - marca la cuenta como `eliminada`;
- *  - pasa a `Baja` sus asignaciones de curso activas (se conservan como
- *    historial, igual que `quitarCurso`);
- *  - cierra sus sesiones activas (`sessions`).
+ * Elimina **definitivamente** a un auxiliar (subsección "Eliminar auxiliar"):
+ * borra su fila de `usuario`, así su correo, SIS y carnet quedan libres para
+ * crear otra cuenta.
  *
  * Guardas (igual que las de Eliminar examen, que bloquean lo que tiene
  * historia): solo se elimina al auxiliar que no tiene nada asociado. Con
- * cursos activos asignados, o si estuvo asignado a algun curso (pasado) o a
- * algun examen, no se puede eliminar. Tampoco con un examen **en curso**.
+ * cursos activos asignados, si estuvo asignado a algun curso (pasado) o a
+ * algun examen, o si ya registro ingresos, incidencias o cambios de
+ * estudiantes en un examen, no se puede eliminar. Tampoco con un examen
+ * **en curso**.
+ *
+ * Al eliminar, en una sola transacción con `lockForUpdate`: borra sus roles,
+ * cierra sus sesiones activas (`sessions`) y borra la cuenta. Si la base
+ * todavía tiene algo que apunta al usuario (llave foránea), no se borra nada
+ * y se avisa como historial.
  *
  * Permisos: ver `UsuarioPolicy::eliminar` (docente responsable; coordinador solo
  * a los que creó; nadie a sí mismo).
@@ -35,18 +35,20 @@
  * - 2026-11-28  [Valery D. Ortuno P]  fix: no se elimina a un auxiliar con
  *   cursos activos ni a uno que estuvo asignado a cursos o exámenes; solo al
  *   que no tiene nada asociado.
+ * - 2026-11-30  [Valery D. Ortuno P]  feat: la eliminación pasa a ser
+ *   definitiva (borra la cuenta) para poder reusar el correo; también se
+ *   bloquea a quien ya registro ingresos o incidencias en un examen.
  *
  * @see  App\Policies\UsuarioPolicy
- * @see  App\Enums\EstadoCuenta
  * @see  App\Services\Auxiliar\AccesoAuxiliarService
  * @see  App\Services\Examen\ListarExamenesCursoService
  */
 
 namespace App\Services\Auxiliar;
 
-use App\Enums\EstadoCuenta;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -64,6 +66,9 @@ class EliminarAuxiliarService
 
     public const MENSAJE_CON_HISTORIAL = ListarAuxiliaresEliminablesService::MOTIVO_CON_HISTORIAL;
 
+    /** Error de Postgres cuando una llave foránea impide borrar la fila. */
+    private const SQLSTATE_LLAVE_FORANEA = '23503';
+
     /** Hora de inicio por defecto cuando el examen no la tiene (igual que Listar exámenes). */
     private const HORA_INICIO_POR_DEFECTO = '00:00:00';
 
@@ -71,13 +76,13 @@ class EliminarAuxiliarService
     private const HORA_FIN_POR_DEFECTO = '23:59:59';
 
     /**
-     * Elimina lógicamente al auxiliar.
+     * Elimina definitivamente al auxiliar (borra su cuenta).
      *
      * @param  Usuario  $actor     Usuario autenticado que elimina (docente o coordinador).
      * @param  Usuario  $auxiliar  Auxiliar que se quiere eliminar.
      *
      * @throws \Illuminate\Auth\Access\AuthorizationException  Si $actor no puede eliminarlo (403).
-     * @throws ValidationException  Si el auxiliar tiene un examen en curso.
+     * @throws ValidationException  Si tiene algo asociado o un examen en curso.
      * @throws ModelNotFoundException  Si el auxiliar ya no existe.
      *
      * @author Diego Tejerina <josediegotejerinamolina@gmail.com>
@@ -101,33 +106,40 @@ class EliminarAuxiliarService
             throw ValidationException::withMessages(['auxiliar' => self::MENSAJE_EXAMEN_EN_CURSO]);
         }
 
-        DB::transaction(function () use ($auxiliar): void {
-            $bloqueado = Usuario::query()
-                ->whereKey($auxiliar->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
+        try {
+            DB::transaction(function () use ($auxiliar): void {
+                $bloqueado = Usuario::query()
+                    ->whereKey($auxiliar->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $id = (int) $bloqueado->id_usuario;
+                $id = (int) $bloqueado->id_usuario;
 
-            // Las asignaciones de curso activas pasan a Baja: se conservan como
-            // historial (igual que "quitar" una asignación), pero dejan de dar
-            // acceso en Ingreso y Monitor.
-            DB::table('auxiliar_curso')
-                ->where('id_auxiliar', $id)
-                ->where('estado', AccesoAuxiliarService::ESTADO_ACTIVO)
-                ->update(['estado' => AsignarAuxiliarService::ESTADO_BAJA]);
+                // Revisa de nuevo con la fila bloqueada (pudo asignarse entre medio).
+                $motivo = $this->motivoBloqueo($id);
+                if ($motivo !== null) {
+                    throw ValidationException::withMessages(['auxiliar' => $motivo]);
+                }
 
-            $bloqueado->estado_cuenta = EstadoCuenta::Eliminada->value;
-            $bloqueado->save();
+                DB::table('rol_usuario')->where('id_usuario', $id)->delete();
+                $this->cerrarSesiones($id);
+                $bloqueado->delete();
+            });
+        } catch (QueryException $e) {
+            // 23503: otra tabla todavia apunta a la cuenta; se trata como historial.
+            if ($e->getCode() !== self::SQLSTATE_LLAVE_FORANEA) {
+                throw $e;
+            }
 
-            $this->cerrarSesiones($id);
-        });
+            throw ValidationException::withMessages(['auxiliar' => self::MENSAJE_CON_HISTORIAL]);
+        }
     }
 
     /**
      * Por que no se puede eliminar al auxiliar (null si no tiene nada
-     * asociado): cursos activos asignados, o cursos o examenes de antes. Una
-     * sola consulta.
+     * asociado): cursos activos asignados, cursos o examenes de antes, o
+     * ingresos, incidencias o cambios que registro en un examen. Una sola
+     * consulta.
      */
     private function motivoBloqueo(int $idAuxiliar): ?string
     {
@@ -135,8 +147,11 @@ class EliminarAuxiliarService
             'select exists (select 1 from auxiliar_curso ac join curso c on c.id_curso = ac.id_curso'
             .' where ac.id_auxiliar = ? and ac.estado = ? and c.estado = ?) as activos,'
             .' (exists (select 1 from auxiliar_curso where id_auxiliar = ?)'
-            .' or exists (select 1 from auxiliar_examen where id_auxiliar = ?)) as historial',
-            [$idAuxiliar, AccesoAuxiliarService::ESTADO_ACTIVO, \App\Enums\CursoEstado::EnCurso->value, $idAuxiliar, $idAuxiliar],
+            .' or exists (select 1 from auxiliar_examen where id_auxiliar = ?)'
+            .' or exists (select 1 from registro_asistencia where id_registrador = ?)'
+            .' or exists (select 1 from central_riesgo where id_registrador = ?)'
+            .' or exists (select 1 from estudiante_examen where modificado_por = ?)) as historial',
+            [$idAuxiliar, AccesoAuxiliarService::ESTADO_ACTIVO, \App\Enums\CursoEstado::EnCurso->value, $idAuxiliar, $idAuxiliar, $idAuxiliar, $idAuxiliar, $idAuxiliar],
         );
 
         return match (true) {

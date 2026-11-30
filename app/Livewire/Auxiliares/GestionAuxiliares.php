@@ -11,6 +11,7 @@
  * @updated 2026-11-09
  * @updated 2026-11-15
  * @updated 2026-11-24
+ * @updated 2026-11-30
  *
  * @description
  * Componente Livewire del listado de auxiliares del docente: tabla de todas
@@ -37,6 +38,8 @@
  *   código asociado); quedan el filtro de estado y la búsqueda.
  * - 2026-11-24  [OchoaCesar]  feat: «Ver detalle» abre un modal con todos los
  *   cursos activos del auxiliar elegido.
+ * - 2026-11-30  [Valery D. Ortuno P]  feat: «Ver detalle» tambien muestra
+ *   carnet, correo y examenes asignados (salieron de la lista).
  *
  * @see  App\Livewire\Auxiliares\CrearAuxiliar
  * @see  resources\views\components\ui\modal-detalle-auxiliar.blade.php
@@ -87,6 +90,13 @@ class GestionAuxiliares extends Component
      */
     public array $detalleCursos = [];
 
+    /**
+     * Fila del auxiliar elegido en «Ver detalle» (carnet, correo, examenes).
+     *
+     * @var array<string, mixed>
+     */
+    public array $detalleAuxiliar = [];
+
     /** Aviso tras reenviar credenciales (vacío si no hay nada que mostrar). */
     public string $mensajeReenvio = '';
 
@@ -110,6 +120,7 @@ class GestionAuxiliares extends Component
             return;
         }
 
+        $this->detalleAuxiliar = $auxiliar;
         $this->detalleCursos = $this->cursosDelAuxiliar($idAuxiliar);
         $this->detalleAbierto = true;
     }
@@ -145,6 +156,7 @@ class GestionAuxiliares extends Component
     public function cerrarDetalle(): void
     {
         $this->detalleAbierto = false;
+        $this->detalleAuxiliar = [];
         $this->detalleCursos = [];
     }
 

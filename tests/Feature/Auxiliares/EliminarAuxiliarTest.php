@@ -7,9 +7,11 @@
  *
  * @created 2026-11-27
  *
+ * @updated 2026-11-30
+ *
  * @description
  * Pruebas de la subsección "Eliminar auxiliar": filtros (búsqueda, materia,
- * fechas, estado), eliminación lógica (el registro sigue en la BD), bloqueo por
+ * fechas, estado), eliminación definitiva (se borra la cuenta), bloqueo por
  * examen en curso, permisos (docente, coordinador con creados propios y ajenos,
  * auxiliar sin permiso), login bloqueado y que el eliminado desaparece de las
  * demás vistas.
@@ -21,11 +23,12 @@
  *   Se quitan los tests de los filtros de estado y materia.
  * - 2026-11-28  [Valery D. Ortuno P]  test: el auxiliar coordinador ya no
  *   elimina auxiliares (ni los que creo) ni entra a Eliminar auxiliar.
+ * - 2026-11-30  [Valery D. Ortuno P]  test: la eliminación borra la cuenta y
+ *   el correo queda libre; el eliminado ya no puede iniciar sesión.
  */
 
 namespace Tests\Feature\Auxiliares;
 
-use App\Enums\EstadoCuenta;
 use App\Livewire\Auxiliares\EliminarAuxiliar;
 use App\Models\Usuario;
 use App\Repositories\AuxiliarCursoRepository;
@@ -107,7 +110,7 @@ class EliminarAuxiliarTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_el_docente_elimina_logicamente_y_el_registro_sigue_en_la_bd(): void
+    public function test_el_docente_elimina_y_la_cuenta_se_borra_de_la_bd(): void
     {
         Livewire::actingAs(Usuario::findOrFail(self::DOCENTE))
             ->test(EliminarAuxiliar::class)
@@ -117,10 +120,10 @@ class EliminarAuxiliarTest extends TestCase
             ->assertSet('mostrarExito', true)
             ->assertSet('mensajeExito', EliminarAuxiliarService::MENSAJE_EXITO);
 
-        // El registro NO se borra: sigue en la BD, marcado como eliminada.
-        $auxiliar = Usuario::findOrFail(self::AUX_SIN);
-        $this->assertSame(EstadoCuenta::Eliminada->value, $auxiliar->estado_cuenta);
-        $this->assertTrue($auxiliar->estaEliminado());
+        // La cuenta se borra: el correo queda libre para crear otra.
+        $this->assertDatabaseMissing('usuario', ['id_usuario' => self::AUX_SIN]);
+        $this->assertDatabaseMissing('usuario', ['correo' => 'auxsin807@ej.com']);
+        $this->assertDatabaseMissing('rol_usuario', ['id_usuario' => self::AUX_SIN]);
     }
 
     public function test_no_se_puede_eliminar_con_cursos_activos(): void
@@ -220,7 +223,7 @@ class EliminarAuxiliarTest extends TestCase
         $this->post(route('login.store'), [
             'nombreUsuario' => 'Usuario'.self::AUX_SIN,
             'password' => 'secreto123',
-        ])->assertSessionHasErrors(['cod_sis' => 'Tu cuenta fue eliminada.']);
+        ])->assertSessionHasErrors('cod_sis');
 
         $this->assertGuest();
     }

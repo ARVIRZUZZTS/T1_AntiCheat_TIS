@@ -6,6 +6,7 @@
  * @created 2026-11-08
  * @updated 2026-11-08
  * @updated 2026-11-28
+ * @updated 2026-11-30
  *
  * @description
  * Validadores reutilizables del sistema para formularios y componentes
@@ -18,6 +19,8 @@
  * - 2026-11-28  [Valery D. Ortuno P]  refactor: `reglasAuxiliar()` ya no valida
  *   `puedeCrearAuxiliares`: el permiso de coordinador no se da al crear. El
  *   carnet pasa a ser obligatorio y los mensajes van sin acentos.
+ * - 2026-11-30  [Valery D. Ortuno P]  fix: el grupo del curso acepta letras y
+ *   numeros (1, 10, 1A, JJ), hasta 4 caracteres, en mayusculas.
  *
  * @see  App\Livewire\Auxiliares\GestionAuxiliares
  */
@@ -146,10 +149,10 @@ class Validadores
         return ['nullable', 'integer', 'between:1,12'];
     }
 
-    /** Grupo del curso: entero de 1 a 10. @return list<string> */
+    /** Grupo del curso: letras y numeros (1, 10, 1A, JJ), hasta 4. @return list<string> */
     public static function reglaGrupo(): array
     {
-        return ['required', 'integer', 'between:1,10'];
+        return ['required', 'string', 'max:4', 'regex:/^[A-Z0-9]+$/'];
     }
 
     /**
@@ -177,8 +180,9 @@ class Validadores
             'id_materia.integer' => 'Seleccione una materia valida.',
             'id_materia.exists' => 'Seleccione una materia valida.',
             'grupo.required' => 'Ingrese el grupo.',
-            'grupo.integer' => 'El grupo debe ser un numero del 1 al 10.',
-            'grupo.between' => 'El grupo debe ser un numero del 1 al 10.',
+            'grupo.string' => 'El grupo solo puede tener letras y numeros (ej: 1, 1A, JJ).',
+            'grupo.max' => 'El grupo no debe superar los 4 caracteres.',
+            'grupo.regex' => 'El grupo solo puede tener letras y numeros (ej: 1, 1A, JJ).',
             'gestion.required' => 'Seleccione la gestion.',
             'gestion.integer' => 'Seleccione una gestion valida.',
             'gestion.in' => 'Seleccione una gestion valida.',
@@ -196,8 +200,8 @@ class Validadores
 
     public static function normalizarGrupo(mixed $valor): string
     {
-        // El grupo pasa a ser un numero (1-10): se dejan solo digitos.
-        return (string) preg_replace('/\D/', '', (string) $valor);
+        // Letras y numeros en mayusculas, sin espacios ("1 a" -> "1A").
+        return mb_strtoupper((string) preg_replace('/\s+/u', '', (string) $valor));
     }
 
     /**

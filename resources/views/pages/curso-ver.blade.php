@@ -5,6 +5,7 @@
     @created 2026-11-15
     @updated 2026-11-19
     @updated 2026-11-29
+    @updated 2026-11-30
 
     @description
     Página de las subopciones "Ver estudiantes" y "Habilitar estudiantes" del
@@ -27,6 +28,8 @@
       selector de curso se queda fijo debajo del header al bajar
       (`selector-fijo`), y el buscador de la lista se pega debajo de el, asi
       no se tapan entre si.
+    - 2026-11-30  [Valery D. Ortuno P]  fix: sin cursos muestra el mensaje que
+      manda el controlador (sin cursos activos con estudiantes).
 
     @see  App\Http\Controllers\CursoController::verEstudiantes()
     @see  App\Http\Controllers\CursoController::habilitarEstudiantes()
@@ -48,7 +51,7 @@
     ]) @if ($cursoSeleccionado) data-selector-fijo @endif>
         @if ($cursos->isEmpty())
             <p class="mx-auto max-w-2xl rounded-base border border-default bg-neutral-primary-soft p-8 text-center text-sm text-body shadow-xs">
-                No tienes cursos registrados.
+                {{ $mensajeSinCursos ?? 'No tienes cursos registrados.' }}
             </p>
         @else
             <form method="GET" action="{{ $accionUrl }}"
