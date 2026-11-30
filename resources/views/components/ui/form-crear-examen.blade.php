@@ -296,6 +296,7 @@
     x-data="{
         cursos: @js($opcionesCursos),
         cursoId: @js((string) ($cursoIdInicial ?? '')),
+        tieneSelectorCurso: @js($tieneSelectorCurso),
         nombreCurso: @js($nombreCursoInicial),
         indiceCursos: @js($indiceCursos),
         cursosElegidos: @js($cursosElegidos),
@@ -353,6 +354,7 @@
         normasPersonalizadas: @js(old('normas_personalizadas', '')),
         errores: @js($mensajes),
         mostrarErrores: @js($mensajes !== []),
+        errorValidacion: '',
         // Aviso de fecha repetida, tanto al crear como al editar: compara la
         // fecha elegida con los examenes del docente; el servidor sigue siendo
         // quien valida el guardado.
@@ -498,6 +500,21 @@
             }
         },
 
+        cursoValido() {
+            if (! /^\d+$/.test(String(this.cursoId)) || Number(this.cursoId) <= 0) {
+                return false;
+            }
+
+            return ! this.tieneSelectorCurso || this.cursosElegidos.length > 0;
+        },
+        falloValidacion(mensaje) {
+            this.errores = {};
+            this.mostrarErrores = false;
+            this.errorValidacion = mensaje;
+            this.exito = false;
+
+            return false;
+        },
         // El alta se frena solo cuando ya hay otro examen ese dia.
         async confirmarCreacion(evento) {
             if (this.confirmacionAceptada || this.confirmando || this.avisoMismoDia) {
@@ -506,11 +523,14 @@
 
             evento.preventDefault();
 
+            this.errorValidacion = '';
             this.confirmando = true;
 
             try {
-                if (this.cursoId === '') {
-                    this.enviarCreacion();
+                if (! this.cursoValido()) {
+                    this.errores = { cursos: 'Seleccione al menos un curso.' };
+                    this.mostrarErrores = true;
+                    this.exito = false;
 
                     return;
                 }
@@ -542,41 +562,59 @@
                     body: new FormData(formulario),
                     headers: {
                         Accept: 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken,
                         'X-Requested-With': 'XMLHttpRequest',
                     },
                     credentials: 'same-origin',
                 });
             } catch {
-                this.errores = { general: 'No se pudo validar el examen. Intente nuevamente.' };
-                this.mostrarErrores = true;
-                this.exito = false;
-
-                return false;
+                return this.falloValidacion('No se pudo validar el examen. Intente nuevamente.');
             }
 
             if (respuesta.ok) {
                 this.errores = {};
                 this.mostrarErrores = false;
+                this.errorValidacion = '';
 
                 return true;
             }
 
+            if (! (respuesta.headers.get('content-type') ?? '').includes('application/json')) {
+                return this.falloValidacion('No se pudo validar el examen. Intente nuevamente.');
+            }
+
             const cuerpo = await respuesta.json().catch(() => ({}));
+
+            if (respuesta.status !== 422) {
+                const mensajes = {
+                    401: 'La sesión venció. Inicie sesión nuevamente.',
+                    403: 'No tiene permisos para crear exámenes en este curso.',
+                    404: 'El curso seleccionado no existe.',
+                    419: 'La sesión venció. Recargue la página e intente nuevamente.',
+                };
+
+                return this.falloValidacion(mensajes[respuesta.status]
+                    ?? (typeof cuerpo?.message === 'string' && cuerpo.message !== ''
+                        ? cuerpo.message
+                        : 'No se pudo validar el examen. Intente nuevamente.'));
+            }
+
             const errores = Object.fromEntries(
-                Object.entries(cuerpo.errors ?? {}).map(([campo, mensajes]) => [
+                Object.entries(cuerpo?.errors ?? {}).map(([campo, mensajes]) => [
                     campo,
                     Array.isArray(mensajes) ? (mensajes[0] ?? '') : String(mensajes),
                 ]),
             );
 
             if (Object.keys(errores).length === 0) {
-                errores.general = typeof cuerpo.message === 'string' && cuerpo.message !== ''
+                return this.falloValidacion(typeof cuerpo?.message === 'string' && cuerpo.message !== ''
                     ? cuerpo.message
-                    : 'No se pudo validar el examen. Intente nuevamente.';
+                    : 'No se pudo validar el examen. Intente nuevamente.');
             }
 
             this.errores = errores;
             this.mostrarErrores = true;
+            this.errorValidacion = '';
             this.exito = false;
 
             return false;
@@ -766,11 +804,13 @@
         },
 
         todosLosErrores() {
-            if (! this.mostrarErrores) {
+            if (! this.mostrarErrores && this.errorValidacion === '') {
                 return [];
             }
 
-            return [...new Set(Object.values(this.errores).filter(
+            const mensajes = this.errorValidacion !== '' ? [this.errorValidacion] : [];
+
+            return [...new Set([...mensajes, ...Object.values(this.errores)].filter(
                 (mensaje) => typeof mensaje === 'string' && mensaje !== ''
             ))];
         },
@@ -1335,13 +1375,14 @@
             <div x-show="nuevoAmbienteAbierto" x-cloak class="mt-2 rounded-base border border-default bg-neutral-secondary-soft p-3">
                 <p class="text-sm font-medium text-heading">Nuevo ambiente</p>
                 <div class="mt-2 flex flex-col gap-2 sm:flex-row">
-                    <select x-model="nuevoAmbienteTipo" aria-label="Tipo de ambiente"
+                    <select id="{{ $idPrefijo }}_nuevo_ambiente_tipo" x-model="nuevoAmbienteTipo"
+                            aria-label="Tipo de ambiente"
                             class="block w-full sm:w-40 px-3 py-2.5 border text-sm rounded-base shadow-xs bg-neutral-secondary-medium border-default-medium text-heading focus:ring-brand focus:border-brand">
                         <template x-for="(etiqueta, clave) in tiposAmbiente" :key="clave">
                             <option :value="clave" x-text="etiqueta" :selected="clave === nuevoAmbienteTipo"></option>
                         </template>
                     </select>
-                    <input type="text" :id="idPrefijo + '_nuevo_ambiente_nombre'" x-model="nuevoAmbienteNombre"
+                    <input type="text" id="{{ $idPrefijo }}_nuevo_ambiente_nombre" x-model="nuevoAmbienteNombre"
                            @keydown.enter.prevent="guardarAmbiente()" @keydown.escape="cerrarNuevoAmbiente()"
                            maxlength="40" autocomplete="off" placeholder="Numero o nombre, ej. 625"
                            aria-label="Numero o nombre del ambiente"
@@ -1488,7 +1529,7 @@
            class="mt-1 text-sm text-fg-danger-strong"></p>
     </div>
     <div x-show="todosLosErrores().length > 0" x-cloak>
-        <x-ui.alert type="danger" title="{{ $esEdicion ? 'No se pudo guardar' : 'No se pudo crear el examen' }}">
+        <x-ui.alert type="danger" title="{{ $esEdicion ? 'No se pudo guardar' : 'Revisa los datos del examen' }}">
             <span x-text="todosLosErrores().join(' ')"></span>
         </x-ui.alert>
     </div>

@@ -95,6 +95,27 @@ class ValidarCreacionExamenTest extends TestCase
         $this->assertSame(0, Examen::query()->count());
     }
 
+    public function test_la_prevalidacion_acepta_el_formulario_con_token_de_sesion(): void
+    {
+        $this->withSession(['_token' => 'token-de-prevalidacion']);
+
+        $respuesta = $this->post(route('api.examenes.validar', self::CURSO), $this->datosValidos(), [
+            'Accept' => 'application/json',
+            'X-CSRF-TOKEN' => 'token-de-prevalidacion',
+        ]);
+
+        $respuesta->assertOk()->assertExactJson(['valido' => true]);
+        $this->assertSame(0, Examen::query()->count());
+    }
+
+    public function test_la_prevalidacion_no_acepta_un_curso_inexistente(): void
+    {
+        $respuesta = $this->postJson(route('api.examenes.validar', 0), $this->datosValidos());
+
+        $respuesta->assertNotFound();
+        $this->assertSame(0, Examen::query()->count());
+    }
+
     /** @param array<string, mixed> $cambios @return array<string, mixed> */
     private function datosValidos(array $cambios = []): array
     {

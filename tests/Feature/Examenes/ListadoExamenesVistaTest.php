@@ -225,7 +225,7 @@ class ListadoExamenesVistaTest extends TestCase
         $this->assertStringContainsString('x-on:submit.prevent', $formulario);
         $this->assertStringContainsString("type=\"{{ \$esEdicion ? 'button' : 'submit' }}\"", $formulario);
         $this->assertStringContainsString('todosLosErrores().length > 0', $formulario);
-        $this->assertStringContainsString("'No se pudo crear el examen'", $formulario);
+        $this->assertStringContainsString("'Revisa los datos del examen'", $formulario);
         $this->assertStringNotContainsString('examenes.update', $parcial);
     }
 
@@ -365,6 +365,25 @@ class ListadoExamenesVistaTest extends TestCase
         $this->assertIsInt($validar);
         $this->assertIsInt($aviso);
         $this->assertLessThan($aviso, $validar);
+    }
+
+    public function test_el_alta_no_muestra_el_error_generico_de_la_prevalidacion(): void
+    {
+        $formulario = $this->fuente(resource_path('views/components/ui/form-crear-examen.blade.php'));
+
+        $this->assertStringContainsString('id="{{ $idPrefijo }}_nuevo_ambiente_tipo"', $formulario);
+        $this->assertStringContainsString('id="{{ $idPrefijo }}_nuevo_ambiente_nombre"', $formulario);
+        $this->assertStringNotContainsString(":id=\"idPrefijo + '_nuevo_ambiente_nombre'\"", $formulario);
+
+        $this->assertStringContainsString('tieneSelectorCurso: @js($tieneSelectorCurso)', $formulario);
+        $this->assertStringContainsString('cursoValido()', $formulario);
+        $this->assertStringContainsString("this.errores = { cursos: 'Seleccione al menos un curso.' }", $formulario);
+        $this->assertStringContainsString("'X-CSRF-TOKEN': this.csrfToken", $formulario);
+        $this->assertStringContainsString("respuesta.headers.get('content-type')", $formulario);
+        $this->assertStringContainsString('respuesta.status !== 422', $formulario);
+        $this->assertStringContainsString("419: 'La sesión venció. Recargue la página e intente nuevamente.'", $formulario);
+        $this->assertStringContainsString('falloValidacion(mensaje)', $formulario);
+        $this->assertStringContainsString('errorValidacion', $formulario);
     }
 
     public function test_el_detalle_del_curso_ya_no_tiene_pestana_examenes(): void

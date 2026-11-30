@@ -82,9 +82,6 @@ class ReportePruebasSeeder extends Seeder
         // Registrador
         $registrador = DB::table('usuario')->where('rol', 'docente')->value('sis_usuario') ?? '11111111';
 
-        // Ingresos con horas variadas; uno sin salida (no se crea registro de salida aqui - solo hora_ingreso existe; hora_salida viene de otros campos? Revisar modelo)
-        // Segun servicio: selecciona ra.hora_ingreso y setea hora_salida => null siempre. Pero vista muestra hora_salida desde estudiante.hora_salida? No, en vista usa estudiante.hora_salida del objeto.
-        // En servicio se mapea hora_salida => null. Pero requerimiento dice "uno sin salida (se muestra "-")". Ya se muestra "-" si null/vacio. OK.
         DB::table('registro_asistencia')->insert([
             ['hora_ingreso' => '07:58:12', 'id_examen' => $idExamenConDatos, 'id_estudiante' => '90600001', 'id_registrador' => $registrador],
             ['hora_ingreso' => '08:05:43', 'id_examen' => $idExamenConDatos, 'id_estudiante' => '90600002', 'id_registrador' => $registrador],

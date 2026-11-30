@@ -7,7 +7,7 @@
 
     @description
     Pestaña "Reporte de horarios de ingreso". Solo muestra tabla con
-    nombres, apellidos, código SIS, aula, hora de ingreso y hora de salida.
+    nombres, apellidos, código SIS, aula y hora de ingreso.
     Orden por hora de ingreso del más temprano al más tardío. El título y el
     subtítulo salen de la misma selección que usan los otros reportes.
 
@@ -192,7 +192,7 @@
                 </p>
 
                 <div x-show="!horario.sin_datos && Array.isArray(horario.estudiantes) && horario.estudiantes.length > 0" class="space-y-4 overflow-x-auto">
-                    <x-ui.table :headers="['Nombres', 'Apellidos', 'Código SIS', 'Aula', 'Hora de ingreso', 'Hora de salida']" min-width="min-w-[720px]">
+                    <x-ui.table :headers="['Nombres', 'Apellidos', 'Código SIS', 'Aula', 'Hora de ingreso']" min-width="min-w-[720px]">
                         <x-slot:body>
                             <template x-for="estudiante in [...horario.estudiantes].sort((a,b)=>((a.hora_ingreso||'').localeCompare(b.hora_ingreso||'')))" :key="estudiante.sis + estudiante.hora_ingreso">
                                 <tr class="border-b border-default bg-neutral-primary last:border-0">
@@ -201,7 +201,6 @@
                                     <td class="px-6 py-4 font-mono" x-text="estudiante.sis"></td>
                                     <td class="px-6 py-4" x-text="estudiante.aula || 'Sin aula'"></td>
                                     <td class="px-6 py-4 font-medium text-heading" x-text="estudiante.hora_ingreso || 'Sin registro'"></td>
-                                    <td class="px-6 py-4 text-heading" x-text="(estudiante.hora_salida && estudiante.hora_salida !== '') ? estudiante.hora_salida : '-'"></td>
                                 </tr>
                             </template>
                         </x-slot:body>
