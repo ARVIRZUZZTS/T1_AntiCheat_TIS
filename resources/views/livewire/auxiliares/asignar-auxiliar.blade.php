@@ -197,7 +197,7 @@
     <div class="barra-fija bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div class="flex-1 min-w-0">
             <x-ui.search-input name="busqueda-asignar-auxiliar" placeholder="Buscar por auxiliar, codigo SIS o curso"
-                :show-button="false" pill x-model="busqueda" @keydown.enter.prevent />
+                :show-button="false" pill x-model="busqueda" @keydown.enter.prevent="void 0" />
         </div>
         <div class="flex gap-2 overflow-x-auto sm:shrink-0" role="group" aria-label="Ordenar">
             <button type="button" class="{{ $pillBase }}" :aria-pressed="orden === 'proximo'"

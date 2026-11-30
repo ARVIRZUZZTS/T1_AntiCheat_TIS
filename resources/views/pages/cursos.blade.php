@@ -146,7 +146,7 @@
                     :show-button="false"
                     pill
                     x-model="busqueda"
-                    @keydown.enter.prevent
+                    @keydown.enter.prevent="void 0"
                 />
             </div>
 
