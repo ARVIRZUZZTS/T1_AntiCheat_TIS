@@ -43,7 +43,7 @@
     @endif
 
     <div @class([
-        'px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8',
+        'px-4 pt-3 sm:px-6 sm:pt-6 lg:px-8',
         'selector-fijo max-lg:-mb-2 max-lg:bg-surface-page max-lg:pb-2' => $cursoSeleccionado,
     ]) @if ($cursoSeleccionado) data-selector-fijo @endif>
         @if ($cursos->isEmpty())
@@ -52,7 +52,7 @@
             </p>
         @else
             <form method="GET" action="{{ $accionUrl }}"
-                  class="mx-auto max-w-2xl rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs lg:mx-0">
+                  class="mx-auto max-w-2xl rounded-base border border-default bg-neutral-primary-soft p-3 shadow-xs sm:p-4 lg:mx-0">
                 <x-ui.select
                     label="Curso y gestión"
                     name="curso"
@@ -61,6 +61,7 @@
                     ])->all()"
                     :selected="$cursoSeleccionado?->id_curso"
                     placeholder="Seleccione un curso"
+                    class="min-w-0 max-w-full"
                     onchange="this.form.submit()"
                 />
                 <noscript>

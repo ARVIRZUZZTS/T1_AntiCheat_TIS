@@ -190,7 +190,7 @@
         : '';
 @endphp
 
-<div class="flex flex-col lg:h-full lg:overflow-hidden" x-data="{ @include('partials.busqueda-estudiante') }">
+<div class="flex min-w-0 flex-col lg:h-full lg:overflow-hidden" x-data="{ @include('partials.busqueda-estudiante') }">
     {{-- Encabezado --}}
     {{--
     <div class="shrink-0 flex items-start sm:items-center justify-between gap-3 px-4 sm:px-6 pb-4 border-b border-default bg-neutral-primary-soft" style="padding-top: max(1rem, env(safe-area-inset-top));">
@@ -214,9 +214,9 @@
     --}}
 
     {{-- Cuerpo --}}
-    <div class="flex-1 lg:min-h-0 flex flex-col gap-4 p-4 sm:p-6 lg:overflow-hidden">
+    <div class="flex-1 min-w-0 lg:min-h-0 flex flex-col gap-4 p-4 sm:p-6 lg:overflow-hidden">
         {{-- Barra de busqueda + filtros --}}
-        <div class="barra-fija shrink-0 bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col lg:flex-row lg:items-center gap-3">
+        <div class="barra-fija min-w-0 shrink-0 bg-neutral-primary-soft border border-default rounded-base shadow-xs p-3 flex flex-col lg:flex-row lg:items-center gap-3">
             <div class="flex-1 min-w-0 lg:min-w-64">
                 <x-ui.search-input
                     name="busqueda"
@@ -230,7 +230,7 @@
                 />
             </div>
 
-            <div class="flex min-w-0 gap-2 overflow-x-auto *:shrink-0 *:whitespace-nowrap">
+            <div class="flex w-full min-w-0 max-w-full gap-2 overflow-x-auto lg:w-auto *:shrink-0 *:whitespace-nowrap">
                 @foreach ($this->filtros as $clave => $etiqueta)
                     @if (! $this->modoHabilitacion || in_array($clave, [App\Services\Examen\ListarEstudiantesCursoConEstadoService::FILTRO_TODOS, App\Services\Examen\ListarEstudiantesCursoConEstadoService::FILTRO_HABILITADOS, App\Services\Examen\ListarEstudiantesCursoConEstadoService::FILTRO_DESHABILITADOS], true))
                     <x-ui.button
@@ -270,7 +270,7 @@
         @endif
 
         @if ($entradasValidas)
-            <div class="flex-1 lg:min-h-0 lg:overflow-y-auto">
+            <div class="flex-1 min-w-0 lg:min-h-0 lg:overflow-y-auto">
                 {{-- Mobile: una tarjeta por estudiante en vez de la tabla
                      (que en una pantalla chica obligaba a scroll horizontal
                      con 7 columnas). Desde lg: vuelve a ser la tabla. --}}
@@ -278,8 +278,8 @@
                     @foreach ($tarjetas as $tarjeta)
                         <div class="{{ $tarjeta['cardClass'] }} border border-default rounded-base shadow-xs p-4">
                             <div class="min-w-0">
-                                <p class="font-semibold text-heading truncate">{{ $tarjeta['nombre'] }}</p>
-                                <p class="text-sm text-muted">{{ $tarjeta['sis'] }}</p>
+                                <p class="font-semibold text-heading break-words">{{ $tarjeta['nombre'] }}</p>
+                                <p class="text-sm text-muted break-all">{{ $tarjeta['sis'] }}</p>
                             </div>
 
                             <div class="mt-3 flex flex-wrap items-center gap-2">
@@ -290,7 +290,7 @@
                             </div>
 
                             @if (! $this->modoHabilitacion && $tarjeta['motivo'])
-                                <p class="mt-2 text-sm text-body">{{ $tarjeta['motivo'] }}</p>
+                                <p class="mt-2 text-sm text-body break-words">{{ $tarjeta['motivo'] }}</p>
                             @endif
 
                             @if (! $this->soloLectura)
@@ -317,10 +317,10 @@
 
             @if ($this->estudiantes->total() > 0)
                 {{-- Mobile: apilado (texto arriba, paginacion abajo, ambos centrados).
-                     Desde sm: vuelve al layout de escritorio (texto a la izquierda
+                     Desde lg: vuelve al layout de escritorio (texto a la izquierda
                      en absolute, paginacion centrada en la misma fila). --}}
-                <div class="shrink-0 flex flex-col items-center gap-2 sm:relative sm:flex-row sm:items-center sm:justify-center sm:gap-0 sm:min-h-[2rem]">
-                    <p class="text-sm text-muted text-center sm:absolute sm:left-0 sm:text-left">
+                <div class="shrink-0 min-w-0 flex flex-col items-center gap-2 lg:relative lg:flex-row lg:items-center lg:justify-center lg:gap-0 lg:min-h-[2rem]">
+                    <p class="text-sm text-muted text-center lg:absolute lg:left-0 lg:text-left">
                         Mostrando {{ $this->estudiantes->count() }} de {{ $this->estudiantes->total() }} estudiantes
                     </p>
 
@@ -330,8 +330,9 @@
                              card en mobile y desbordarse hacia los dos lados
                              en vez de quedarse adentro; con scroll propio no
                              se salen. --}}
-                        <div class="max-w-full overflow-x-auto">
+                        <div class="w-full min-w-0 overflow-x-auto lg:w-auto lg:max-w-full">
                             <x-ui.pagination
+                                class="w-max mx-auto"
                                 :interactive="true"
                                 :active-filled="true"
                                 size="sm"
