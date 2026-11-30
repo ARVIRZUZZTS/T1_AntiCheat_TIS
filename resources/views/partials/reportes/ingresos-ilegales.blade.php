@@ -214,7 +214,7 @@
                 </p>
 
                 <div x-show="ingresos.length > 0" class="overflow-x-auto">
-                    <x-ui.table :headers="['Nombres', 'Apellidos', 'Código SIS', 'Aula', 'Fecha y hora del intento']" min-width="min-w-[720px]">
+                    <x-ui.table :headers="['Nombres', 'Apellidos', 'Código SIS', 'Aula', 'Motivo', 'Fecha y hora del intento']" min-width="min-w-[860px]">
                         <x-slot:body>
                             <template x-for="registro in [...ingresos].sort((a,b)=> (b.fecha||'').localeCompare(a.fecha||''))" :key="registro.sis + registro.fecha + Math.random()">
                                 <tr class="border-b border-default bg-neutral-primary last:border-0">
@@ -222,6 +222,7 @@
                                     <td class="px-6 py-4" x-text="registro.apellido"></td>
                                     <td class="px-6 py-4 font-mono" x-text="registro.sis"></td>
                                     <td class="px-6 py-4" x-text="registro.aula"></td>
+                                    <td class="px-6 py-4" x-text="registro.motivo || '—'"></td>
                                     <td class="px-6 py-4" x-text="registro.fecha"></td>
                                 </tr>
                             </template>
