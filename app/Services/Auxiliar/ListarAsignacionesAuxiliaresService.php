@@ -77,16 +77,31 @@ class ListarAsignacionesAuxiliaresService
      */
     public function ejecutar(int $idDocente, ?int $idCoordinador = null): array
     {
+        $idActor = $idCoordinador ?? $idDocente;
+
         $auxiliares = DB::table('usuario as u')
             ->join('rol_usuario as ru', 'ru.id_usuario', '=', 'u.id_usuario')
             ->join('rol as r', 'r.id_rol', '=', 'ru.id_rol')
             ->where('r.nombre_rol', Rol::NOMBRE_AUXILIAR)
-            // Los auxiliares eliminados (borrado lógico) no se pueden asignar.
             ->where('u.estado_cuenta', '!=', EstadoCuenta::Eliminada->value)
-            // Un coordinador solo ve a los auxiliares que el creo (nunca a si mismo).
-            ->when($idCoordinador !== null, fn ($consulta) => $consulta
-                ->where('u.id_usuario', '!=', $idCoordinador)
-                ->where('u.id_creador', $idCoordinador))
+            ->when($idCoordinador !== null, fn ($consulta) => $consulta->where('u.id_usuario', '!=', $idCoordinador))
+            ->where(function ($consulta) use ($idActor, $idDocente): void {
+                $consulta->where('u.id_creador', $idActor)
+                    ->orWhereExists(fn ($sub) => $sub->from('auxiliar_curso as ac')
+                        ->join('curso as c', 'c.id_curso', '=', 'ac.id_curso')
+                        ->whereColumn('ac.id_auxiliar', 'u.id_usuario')
+                        ->where('ac.estado', AccesoAuxiliarService::ESTADO_ACTIVO)
+                        ->where('c.sis_doc', $idDocente)
+                        ->where('c.estado', CursoEstado::EnCurso->value)
+                        ->selectRaw('1'))
+                    ->orWhereExists(fn ($sub) => $sub->from('auxiliar_examen as ae')
+                        ->join('examen_curso as ec', 'ec.id_examen', '=', 'ae.id_examen')
+                        ->join('curso as c', 'c.id_curso', '=', 'ec.id_curso')
+                        ->whereColumn('ae.id_auxiliar', 'u.id_usuario')
+                        ->where('c.sis_doc', $idDocente)
+                        ->where('c.estado', CursoEstado::EnCurso->value)
+                        ->selectRaw('1'));
+            })
             ->selectRaw('u.id_usuario as id, u.cod_sis as sis, '.self::USUARIO.' as usuario, '.self::NOMBRE_USUARIO.' as nombre,'
                 .' u.puede_crear_auxiliares as puede_crear, u.puede_asignar_auxiliares as puede_asignar')
             ->orderBy('nombre')

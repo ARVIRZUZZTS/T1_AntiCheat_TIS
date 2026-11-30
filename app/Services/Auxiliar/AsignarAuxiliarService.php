@@ -61,6 +61,8 @@ class AsignarAuxiliarService
 
     public const MENSAJE_FUERA_DE_ALCANCE = 'Solo puedes asignar en los cursos y examenes en los que estas asignado.';
 
+    public const MENSAJE_AUXILIAR_AJENO = 'Solo puedes asignar auxiliares que creaste o que participan en tus cursos/examenes.';
+
     /**
      * @param  int       $idDocente      Docente dueño de los cursos/examenes.
      * @param  int       $idAuxiliar     Auxiliar al que se asigna.
@@ -75,6 +77,7 @@ class AsignarAuxiliarService
     {
         return DB::transaction(function () use ($idDocente, $idAuxiliar, $idCurso, $idCoordinador): string {
             $this->exigirAuxiliar($idAuxiliar);
+            $this->exigirPertenenciaAuxiliar($idDocente, $idCoordinador, $idAuxiliar);
             $this->exigirAlcanceCurso($idCoordinador, $idAuxiliar, $idCurso);
 
             $curso = DB::table('curso')
@@ -149,6 +152,7 @@ class AsignarAuxiliarService
 
         return DB::transaction(function () use ($idDocente, $idAuxiliar, $idExamen, $verIngreso, $verMonitor, $idCoordinador): array {
             $this->exigirAuxiliar($idAuxiliar);
+            $this->exigirPertenenciaAuxiliar($idDocente, $idCoordinador, $idAuxiliar);
             $this->exigirAlcanceExamen($idCoordinador, $idAuxiliar, $idExamen);
 
             $ahora = now();
@@ -216,6 +220,7 @@ class AsignarAuxiliarService
      */
     public function quitarCurso(int $idDocente, int $idAuxiliar, int $idCurso, ?int $idCoordinador = null): void
     {
+        $this->exigirPertenenciaAuxiliar($idDocente, $idCoordinador, $idAuxiliar);
         $this->exigirAlcanceCurso($idCoordinador, $idAuxiliar, $idCurso);
 
         $filas = DB::table('auxiliar_curso')
@@ -240,6 +245,7 @@ class AsignarAuxiliarService
      */
     public function quitarExamen(int $idDocente, int $idAuxiliar, int $idExamen, ?int $idCoordinador = null): void
     {
+        $this->exigirPertenenciaAuxiliar($idDocente, $idCoordinador, $idAuxiliar);
         $this->exigirAlcanceExamen($idCoordinador, $idAuxiliar, $idExamen);
 
         $filas = DB::table('auxiliar_examen')
@@ -335,5 +341,47 @@ class AsignarAuxiliarService
         if (! $esAuxiliar) {
             throw ValidationException::withMessages(['auxiliar' => self::MENSAJE_NO_AUXILIAR]);
         }
+    }
+
+    /** @throws ValidationException */
+    private function exigirPertenenciaAuxiliar(int $idDocente, ?int $idCoordinador, int $idAuxiliar): void
+    {
+        $idActor = $idCoordinador ?? $idDocente;
+
+        if (! $this->puedeGestionarAuxiliar($idActor, $idDocente, $idAuxiliar)) {
+            throw ValidationException::withMessages(['auxiliar' => self::MENSAJE_AUXILIAR_AJENO]);
+        }
+    }
+
+    private function puedeGestionarAuxiliar(int $idActor, int $idDocente, int $idAuxiliar): bool
+    {
+        $creadoPorActor = DB::table('usuario')
+            ->where('id_usuario', $idAuxiliar)
+            ->where('id_creador', $idActor)
+            ->exists();
+
+        if ($creadoPorActor) {
+            return true;
+        }
+
+        $participaCurso = DB::table('auxiliar_curso as ac')
+            ->join('curso as c', 'c.id_curso', '=', 'ac.id_curso')
+            ->where('ac.id_auxiliar', $idAuxiliar)
+            ->where('ac.estado', AccesoAuxiliarService::ESTADO_ACTIVO)
+            ->where('c.sis_doc', $idDocente)
+            ->where('c.estado', CursoEstado::EnCurso->value)
+            ->exists();
+
+        if ($participaCurso) {
+            return true;
+        }
+
+        return DB::table('auxiliar_examen as ae')
+            ->join('examen_curso as ec', 'ec.id_examen', '=', 'ae.id_examen')
+            ->join('curso as c', 'c.id_curso', '=', 'ec.id_curso')
+            ->where('ae.id_auxiliar', $idAuxiliar)
+            ->where('c.sis_doc', $idDocente)
+            ->where('c.estado', CursoEstado::EnCurso->value)
+            ->exists();
     }
 }

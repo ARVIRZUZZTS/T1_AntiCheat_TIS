@@ -152,19 +152,34 @@ class NotificacionService
             return null;
         }
 
-        $idCurso = $this->resolverCurso($registro);
-
+        $idCurso = $this->resolverCursoSospechoso($registro);
         if ($idCurso === null) {
             return null;
         }
 
-        return DB::transaction(function () use ($registro, $idCurso): NotificacionDocente {
+        $idDocente = DB::table('curso')->where('id_curso', $idCurso)->value('sis_doc');
+        if ($idDocente === null) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($registro, $idCurso, $idDocente): ?NotificacionDocente {
             $this->bloquearTabla();
+
+            $yaAvisado = NotificacionDocente::query()
+                ->where('id_central_riesgo', $registro->id_registro)
+                ->where('tipo', self::TIPO_POSIBLE_TRAMPOSO)
+                ->where('id_docente_destinatario', (int) $idDocente)
+                ->exists();
+
+            if ($yaAvisado) {
+                return null;
+            }
 
             return NotificacionDocente::create([
                 'id_notificacion' => (int) NotificacionDocente::query()->max('id_notificacion') + 1,
                 'id_central_riesgo' => $registro->id_registro,
                 'id_curso' => $idCurso,
+                'id_docente_destinatario' => (int) $idDocente,
                 'tipo' => self::TIPO_POSIBLE_TRAMPOSO,
                 'estado' => self::ESTADO_RECIBIDO,
             ]);
@@ -195,43 +210,43 @@ class NotificacionService
     {
         $esTramposo = $registro->tipo_infraccion === TipoInfraccion::Tramposo;
 
-        // Un sospechoso reportado por el auxiliar todavía NO está en la central:
-        // su aviso es el de "Posible Tramposo" (HU 12). El de la HU 6 espera a
-        // que se registre como tramposo o a que el docente confirme el caso.
         if (! $esTramposo && ! $porConfirmacion) {
             return [];
         }
 
-        $cursos = $this->cursosActivosDelEstudiante($registro);
+        $destinatarios = $this->destinatariosCentralRiesgo($registro);
 
-        if ($cursos->isEmpty()) {
+        if ($destinatarios === []) {
             return [];
         }
 
-        return DB::transaction(function () use ($registro, $cursos): array {
+        return DB::transaction(function () use ($registro, $destinatarios): array {
             $this->bloquearTabla();
 
             $yaAvisados = NotificacionDocente::query()
                 ->where('id_central_riesgo', $registro->id_registro)
                 ->where('tipo', self::TIPO_CENTRAL_RIESGO)
-                ->pluck('id_curso')
-                ->map(fn ($idCurso): int => (int) $idCurso)
+                ->pluck('id_docente_destinatario')
+                ->filter()
+                ->map(fn ($id): int => (int) $id)
                 ->all();
 
             $creados = [];
-
-            foreach ($cursos as $idCurso) {
-                if (in_array((int) $idCurso, $yaAvisados, true)) {
+            foreach ($destinatarios as $idDocente => $idCurso) {
+                $idDocente = (int) $idDocente;
+                if (in_array($idDocente, $yaAvisados, true)) {
                     continue;
                 }
 
                 $creados[] = NotificacionDocente::create([
                     'id_notificacion' => (int) NotificacionDocente::query()->max('id_notificacion') + 1,
                     'id_central_riesgo' => $registro->id_registro,
-                    'id_curso' => $idCurso,
+                    'id_curso' => (int) $idCurso,
+                    'id_docente_destinatario' => $idDocente,
                     'tipo' => self::TIPO_CENTRAL_RIESGO,
                     'estado' => self::ESTADO_RECIBIDO,
                 ]);
+                $yaAvisados[] = $idDocente;
             }
 
             return $creados;
@@ -650,6 +665,71 @@ class NotificacionService
 
         $notificacion->oculta = true;
         $notificacion->save();
+    }
+
+
+
+    /**
+     * Destinatarios de central de riesgo confirmado: docentes dueños de todos
+     * los cursos del examen, incluyendo el docente del curso del estudiante.
+     * Dedupe por docente.
+     *
+     * @return array<int, int> [idDocente => idCurso]
+     */
+    private function destinatariosCentralRiesgo(CentralRiesgo $registro): array
+    {
+        $destinatarios = [];
+        $idCursoEstudiante = $this->resolverCursoSospechoso($registro);
+
+        $cursosExamen = DB::table('examen_curso as ec')
+            ->join('curso as c', 'c.id_curso', '=', 'ec.id_curso')
+            ->where('ec.id_examen', $registro->id_examen)
+            ->get(['c.id_curso', 'c.sis_doc']);
+
+        foreach ($cursosExamen as $curso) {
+            $idDocente = (int) $curso->sis_doc;
+            if ($idDocente > 0 && ! array_key_exists($idDocente, $destinatarios)) {
+                $destinatarios[$idDocente] = (int) $curso->id_curso;
+            }
+        }
+
+        if ($idCursoEstudiante !== null) {
+            $docenteEstudiante = DB::table('curso')->where('id_curso', $idCursoEstudiante)->value('sis_doc');
+            if ($docenteEstudiante !== null) {
+                $destinatarios[(int) $docenteEstudiante] = $idCursoEstudiante;
+            }
+        }
+
+        return $destinatarios;
+    }
+
+    /**
+     * Curso real del estudiante para sospechoso: caso, inscripción en examen,
+     * o inscripción estudiante-curso dentro del examen. Sin respaldo al primer
+     * curso del examen.
+     */
+    private function resolverCursoSospechoso(CentralRiesgo $registro): ?int
+    {
+        if ($registro->id_curso !== null) {
+            return (int) $registro->id_curso;
+        }
+
+        if ($registro->id_estudiante_examen !== null) {
+            $idCurso = DB::table('estudiante_examen')
+                ->where('id_estudiante_examen', $registro->id_estudiante_examen)
+                ->value('id_curso');
+            if ($idCurso !== null) {
+                return (int) $idCurso;
+            }
+        }
+
+        $idCurso = DB::table('estudiante_examen')
+            ->where('sis_estudiante', $registro->sis_estudiante)
+            ->where('id_examen', $registro->id_examen)
+            ->orderBy('id_estudiante_examen')
+            ->value('id_curso');
+
+        return $idCurso !== null ? (int) $idCurso : null;
     }
 
     /**
