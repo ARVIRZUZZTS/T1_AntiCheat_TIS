@@ -273,20 +273,22 @@
         ]],
     ]));
 
-    // El administrador tiene su propio menu: Usuarios, Roles y permisos,
-    // Bitacora y Backups. No ve las vistas de docente ni de auxiliar.
+    // El administrador por ahora solo ve Bitacora y Backups en el menu. El
+    // resto de opciones (Usuarios, Roles y permisos, Reportes) se deja comentado
+    // a proposito: las rutas y pantallas siguen existiendo, solo se ocultan del
+    // sidebar. Para volver a mostrarlas basta con descomentar su entrada.
     $adminItems = [
-        ['label' => 'Usuarios', 'children' => [
-            ['label' => 'Ver usuarios', 'route' => 'admin.usuarios'],
-            ['label' => 'Crear usuario', 'route' => 'admin.usuarios.crear'],
-        ]],
-        ['label' => 'Roles y permisos', 'route' => 'admin.roles'],
+        // ['label' => 'Usuarios', 'children' => [
+        //     ['label' => 'Ver usuarios', 'route' => 'admin.usuarios'],
+        //     ['label' => 'Crear usuario', 'route' => 'admin.usuarios.crear'],
+        // ]],
+        // ['label' => 'Roles y permisos', 'route' => 'admin.roles'],
         ['label' => 'Bitacora', 'route' => 'admin.bitacora'],
-        ['label' => 'Reportes', 'children' => [
-            ['label' => 'Docentes', 'route' => 'admin.reportes.docentes'],
-            ['label' => 'Cursos', 'route' => 'admin.reportes.cursos'],
-            ['label' => 'Sistema', 'route' => 'admin.reportes.sistema'],
-        ]],
+        // ['label' => 'Reportes', 'children' => [
+        //     ['label' => 'Docentes', 'route' => 'admin.reportes.docentes'],
+        //     ['label' => 'Cursos', 'route' => 'admin.reportes.cursos'],
+        //     ['label' => 'Sistema', 'route' => 'admin.reportes.sistema'],
+        // ]],
         ['label' => 'Backups', 'route' => 'admin.backups'],
     ];
 

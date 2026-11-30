@@ -19,6 +19,8 @@
  *
  * @changelog
  * - 2026-11-30  [T1]  feat: creación inicial del registro de bitácora.
+ * - 2026-11-29  [T1]  feat: acciones "estudiante a central de riesgo" e
+ *   "incidencia confirmada" y lista ACCIONES de acciones conocidas.
  *
  * @see  App\Models\Bitacora
  */
@@ -54,6 +56,34 @@ class RegistrarBitacoraService
     public const CURSO_ELIMINADO = 'curso_eliminado';
 
     public const EXAMEN_ELIMINADO = 'examen_eliminado';
+
+    public const ESTUDIANTE_CENTRAL_RIESGO = 'estudiante_central_riesgo';
+
+    public const INCIDENCIA_CONFIRMADA = 'incidencia_confirmada';
+
+    /**
+     * Acciones conocidas del sistema. Se usan para poblar el filtro de la
+     * bitácora, de modo que el selector las muestre aunque todavía no exista
+     * ningún registro de ese tipo.
+     *
+     * @var list<string>
+     */
+    public const ACCIONES = [
+        self::INICIO_SESION,
+        self::USUARIO_CREADO,
+        self::USUARIO_EDITADO,
+        self::USUARIO_HABILITADO,
+        self::USUARIO_DESHABILITADO,
+        self::USUARIO_ELIMINADO,
+        self::CONTRASENA_RESTABLECIDA,
+        self::ROL_CAMBIADO,
+        self::BACKUP_CREADO,
+        self::BACKUP_DESCARGADO,
+        self::CURSO_ELIMINADO,
+        self::EXAMEN_ELIMINADO,
+        self::ESTUDIANTE_CENTRAL_RIESGO,
+        self::INCIDENCIA_CONFIRMADA,
+    ];
 
     /**
      * Registra una acción. El registro de auditoría nunca debe romper la acción

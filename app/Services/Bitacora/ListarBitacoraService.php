@@ -14,6 +14,8 @@
  *
  * @changelog
  * - 2026-11-30  [T1]  feat: listado de la bitácora con filtros.
+ * - 2026-11-29  [T1]  feat: el selector de acciones muestra las acciones
+ *   conocidas del sistema además de las ya presentes en la bitácora.
  *
  * @see  App\Livewire\Admin\Bitacora
  */
@@ -47,12 +49,21 @@ class ListarBitacoraService
     }
 
     /**
-     * Acciones distintas presentes en la bitácora, para el selector de filtro.
+     * Acciones para el selector de filtro: las conocidas del sistema (aparecen
+     * siempre, aunque todavía no haya registros de ese tipo) unidas a las que ya
+     * están presentes en la bitácora, sin repetidos y ordenadas.
      *
      * @return list<string>
      */
     public function accionesDisponibles(): array
     {
-        return Bitacora::query()->distinct()->orderBy('accion')->pluck('accion')->all();
+        $registradas = Bitacora::query()->distinct()->pluck('accion')->all();
+
+        return collect(RegistrarBitacoraService::ACCIONES)
+            ->merge($registradas)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
     }
 }
