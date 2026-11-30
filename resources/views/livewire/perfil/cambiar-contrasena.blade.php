@@ -1,6 +1,5 @@
 @section('title', 'Cambiar contrasena')
 @section('subtitle', 'Actualiza tu contrasena de acceso')
-@section('back-route', route('inicio'))
 
 <div class="px-4 py-6 sm:px-6 lg:px-8">
     <div class="mx-auto w-full max-w-md">
