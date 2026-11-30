@@ -227,7 +227,7 @@ class NotificacionService
         $idCursoCaso = $this->resolverCurso($registro);
         $destinatarios = $this->destinatariosCentralRiesgo($registro, $idCursoCaso);
 
-        if ($destinatarios->isEmpty()) {
+        if ($destinatarios === []) {
             return [];
         }
 
