@@ -9,6 +9,7 @@
     @updated 2026-11-23
     @updated 2026-11-24
     @updated 2026-11-29
+    @updated 2026-11-30
 
     @description
     Listado exclusivo de la subopción «Ver examenes». No contiene la barra de
@@ -53,6 +54,9 @@
     - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`) la
       barra con el selector de curso y los filtros se queda fija debajo del
       header al bajar (`barra-fija`).
+    - 2026-11-30  [Valery D. Ortuno P]  feat: el texto de la lista vacia se puede
+      pasar desde la pagina ($mensajeVacio); el auxiliar ve "No hay examenes
+      disponibles.".
 
     @see  App\Http\Controllers\Api\ExamenDetalleController
     @see  resources/views/pages/examenes.blade.php
@@ -342,7 +346,7 @@
 
         <li x-show="examenes.length === 0"
             class="flex flex-col items-center gap-2 p-8 text-center bg-neutral-primary-soft border border-default rounded-base shadow-xs">
-            <p class="text-sm text-body" x-text="cursoContexto !== '' ? 'No hay examenes programados' : 'No hay examenes registrados.'"></p>
+            <p class="text-sm text-body" x-text="cursoContexto !== '' ? 'No hay examenes programados' : @js($mensajeVacio ?? 'No hay examenes registrados.')"></p>
         </li>
         <li x-show="examenes.length > 0 && examenesFiltrados.length === 0"
             class="flex flex-col items-center gap-2 p-8 text-center bg-neutral-primary-soft border border-default rounded-base shadow-xs">

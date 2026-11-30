@@ -5,12 +5,15 @@
  * @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
  * @created 2026-11-24
  * @updated 2026-11-24
+ * @updated 2026-11-30
  *
  * @description
  * Presenta los cursos asignados al auxiliar autenticado.
  *
  * @changelog
  * - 2026-11-24  [Alisson D. Alvarado]  feat: conectar la lista de cursos del auxiliar.
+ * - 2026-11-30  [Valery D. Ortuno P]  feat: sin cursos asignados muestra "No hay
+ *   cursos disponibles.".
  */
 
 namespace App\Http\Controllers;
@@ -37,6 +40,7 @@ class CursosAuxiliarController extends Controller
 
         return view('pages.cursos', [
             'cursos' => $servicio->ejecutar((int) $request->user()->id_usuario),
+            'mensajeVacio' => 'No hay cursos disponibles.',
         ]);
     }
 }

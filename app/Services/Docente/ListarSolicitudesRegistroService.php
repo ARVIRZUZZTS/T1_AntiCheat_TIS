@@ -30,6 +30,7 @@
 namespace App\Services\Docente;
 
 use App\Enums\EstadoCuenta;
+use App\Services\Auth\VerificarCorreoInstitucionalService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -50,6 +51,8 @@ class ListarSolicitudesRegistroService
      */
     public function ejecutar(int $idDocente): Collection
     {
+        $verificador = app(VerificarCorreoInstitucionalService::class);
+
         $filas = DB::table('usuario as u')
             ->leftJoin('validacion_registro as v', function ($join): void {
                 $join->on('v.id_solicitante', '=', 'u.id_usuario')->where('v.decision', 'aprobado');
@@ -62,7 +65,8 @@ class ListarSolicitudesRegistroService
             ->get([
                 'u.id_usuario', 'u.nombre', 'u.apellido', 'u.nombre_usuario', 'u.correo', 'u.cod_sis', 'u.fecha_creacion',
                 'v.id_validador', 'd.nombre as validador_nombre', 'd.apellido as validador_apellido', 'd.nombre_usuario as validador_usuario',
-            ]);
+            ])
+            ->filter(fn (object $fila): bool => ! $verificador->esElegible((string) $fila->correo));
 
         return $filas->groupBy('id_usuario')->map(function (Collection $grupo) use ($idDocente): array {
             $u = $grupo->first();
@@ -90,10 +94,16 @@ class ListarSolicitudesRegistroService
     public static function contarPendientes(): int
     {
         try {
+            $verificador = app(VerificarCorreoInstitucionalService::class);
+
             return (int) Cache::remember(
                 self::CLAVE_PENDIENTES,
                 self::TTL_PENDIENTES,
-                fn (): int => DB::table('usuario')->where('estado_cuenta', EstadoCuenta::Pendiente->value)->count(),
+                fn (): int => DB::table('usuario')
+                    ->where('estado_cuenta', EstadoCuenta::Pendiente->value)
+                    ->pluck('correo')
+                    ->filter(fn ($correo): bool => ! $verificador->esElegible((string) $correo))
+                    ->count(),
             );
         } catch (QueryException $error) {
             report($error);

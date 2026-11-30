@@ -6,6 +6,7 @@
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
  * @created 2026-11-22
+ * @updated 2026-11-30
  *
  * @description
  * Examenes del auxiliar para su seccion "Examenes > Ver examenes" (HU 24):
@@ -26,6 +27,11 @@
  * - 2026-11-28  [Valery D. Ortuno P]  refactor: mismo formato que el listado
  *   del docente (Ver examenes del auxiliar usa su misma vista) y filtro por
  *   curso; salen acceso y origen, que eran de la vista anterior.
+ * - 2026-11-30  [Valery D. Ortuno P]  fix: "Ver examenes" del auxiliar daba
+ *   "Server Error" (missing FROM-clause entry for table "ae"): un merge volvio
+ *   a pedir ae.ver_ingreso/ae.ver_monitor sin el join y dejo un bloque que
+ *   usaba una variable inexistente. Se quitan; los permisos los resuelve
+ *   AccesoAuxiliarService.
  *
  * @see  App\Http\Controllers\Api\ExamenAuxiliarController
  * @see  App\Services\Auxiliar\AccesoAuxiliarService
@@ -65,14 +71,10 @@ class ListarExamenesAuxiliarService
                 ->on('ac.id_curso', '=', 'c.id_curso')
                 ->where('ac.id_auxiliar', '=', $idAuxiliar)
                 ->where('ac.estado', '=', AccesoAuxiliarService::ESTADO_ACTIVO))
-            ->leftJoin('auxiliar_examen as ae', fn (JoinClause $union) => $union
-                ->on('ae.id_examen', '=', 'e.id_examen')
-                ->where('ae.id_auxiliar', '=', $idAuxiliar))
             ->whereIn('e.id_examen', $this->idsAsignados($idAuxiliar))
             ->select([
                 'e.id_examen', 'e.fecha', 'e.hora_inicio', 'e.duracion', 'e.nombre_examen', 't.nombre_tipo_examen',
                 'c.id_curso', 'c.nombre_curso', 'ac.id_auxiliar as curso_asignado',
-                'ae.ver_ingreso', 'ae.ver_monitor',
             ])
             ->selectRaw('(select count(*) from registro_asistencia ra where ra.id_examen = e.id_examen) as ingresados')
             ->get();
@@ -150,17 +152,6 @@ class ListarExamenesAuxiliarService
         // Como el docente ve sus cursos propios: el auxiliar ve los suyos, o
         // todos si lo asignaron al examen suelto.
         $asignados = $grupo->whereNotNull('curso_asignado')->pluck('nombre_curso')->unique()->sort()->values();
-
-        // Por curso ve las dos paginas; si no, lo que marco el docente.
-        if ($asignados->isNotEmpty()) {
-            $acceso = 'Ingreso y Monitor';
-            $origen = 'Por el curso '.$asignados->implode(', ');
-        } else {
-            $ingreso = (bool) $fila->ver_ingreso;
-            $monitor = (bool) $fila->ver_monitor;
-            $acceso = $ingreso && $monitor ? 'Ingreso y Monitor' : ($ingreso ? 'Solo Ingreso' : 'Solo Monitor');
-            $origen = 'Asignado a este examen';
-        }
 
         $tipo = trim((string) ($fila->nombre_examen ?? ''));
         $tipo = $tipo === '' ? trim((string) $fila->nombre_tipo_examen) : $tipo;
