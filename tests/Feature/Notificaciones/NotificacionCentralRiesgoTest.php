@@ -86,6 +86,7 @@ class NotificacionCentralRiesgoTest extends TestCase
 
         (require database_path('migrations/2026_10_11_000001_agregar_oculta_a_notificacion_docente.php'))->up();
         (require database_path('migrations/2026_10_11_000002_agregar_tipo_a_notificacion_docente.php'))->up();
+        (require database_path('migrations/2026_11_24_000002_agregar_detalles_a_notificacion_docente.php'))->up();
 
         $this->crearDatos();
     }
@@ -103,19 +104,17 @@ class NotificacionCentralRiesgoTest extends TestCase
         $avisos = app(NotificacionService::class)->notificarCentralRiesgo($registro);
 
         $this->assertCount(2, $avisos);
-
-        // Un aviso por materia activa: curso A y curso B, nunca el finalizado.
+        $this->assertDatabaseCount('notificacion_docente', 2);
         $this->assertDatabaseHas('notificacion_docente', [
-            'id_notificacion' => 1, 'id_central_riesgo' => 1, 'id_curso' => self::CURSO_A,
+            'id_central_riesgo' => 1, 'id_docente_destinatario' => self::DOCENTE_A,
             'tipo' => 'central_riesgo', 'estado' => 'recibido', 'oculta' => false,
         ]);
         $this->assertDatabaseHas('notificacion_docente', [
-            'id_notificacion' => 2, 'id_central_riesgo' => 1, 'id_curso' => self::CURSO_B,
+            'id_central_riesgo' => 1, 'id_docente_destinatario' => self::DOCENTE_B,
             'tipo' => 'central_riesgo', 'estado' => 'recibido', 'oculta' => false,
         ]);
         $this->assertDatabaseMissing('notificacion_docente', ['id_curso' => self::CURSO_FINALIZADO]);
         $this->assertDatabaseMissing('notificacion_docente', ['id_curso' => self::CURSO_SIN_ESTUDIANTE]);
-        $this->assertDatabaseCount('notificacion_docente', 2);
     }
 
     public function test_cada_docente_solo_ve_el_aviso_de_su_materia(): void
@@ -133,6 +132,46 @@ class NotificacionCentralRiesgoTest extends TestCase
 
         $this->assertCount(1, $delDocenteB);
         $this->assertSame('Física II', $delDocenteB->first()['materia']);
+    }
+
+    public function test_estudiante_en_4_cursos_del_mismo_docente_llega_un_solo_aviso(): void
+    {
+        $registro = $this->registroCentral(id: 10, tipo: 'tramposo');
+
+        DB::table('curso')->insert([
+            ['id_curso' => 11, 'nombre_curso' => 'Smitear', 'sis_doc' => self::DOCENTE_A, 'estado' => 'EnCurso'],
+            ['id_curso' => 12, 'nombre_curso' => 'Inglés 3', 'sis_doc' => self::DOCENTE_A, 'estado' => 'EnCurso'],
+            ['id_curso' => 13, 'nombre_curso' => 'Programación I', 'sis_doc' => self::DOCENTE_A, 'estado' => 'EnCurso'],
+        ]);
+        DB::table('estudiante_curso')->insert([
+            ['sis_estudiante' => self::SIS_ESTUDIANTE, 'id_curso' => 11],
+            ['sis_estudiante' => self::SIS_ESTUDIANTE, 'id_curso' => 12],
+            ['sis_estudiante' => self::SIS_ESTUDIANTE, 'id_curso' => 13],
+        ]);
+
+        $avisos = app(NotificacionService::class)->notificarCentralRiesgo($registro);
+
+        $this->assertCount(2, $avisos);
+        $this->assertDatabaseCount('notificacion_docente', 2);
+
+        $delDocenteA = app(NotificacionService::class)->listarPara(Usuario::findOrFail(self::DOCENTE_A));
+        $this->assertCount(1, $delDocenteA);
+        $this->assertStringContainsString('Matemática I', $delDocenteA->first()['materia']);
+        $this->assertStringContainsString('Smitear', $delDocenteA->first()['materia']);
+        $this->assertStringContainsString('Inglés 3', $delDocenteA->first()['materia']);
+        $this->assertStringContainsString('Programación I', $delDocenteA->first()['materia']);
+        $this->assertStringContainsString('en las materias de', $delDocenteA->first()['descripcion']);
+    }
+
+    public function test_estudiante_en_cursos_de_dos_docentes_distintos_llega_un_aviso_a_cada_uno(): void
+    {
+        $registro = $this->registroCentral(id: 11, tipo: 'tramposo');
+
+        app(NotificacionService::class)->notificarCentralRiesgo($registro);
+
+        $this->assertCount(1, app(NotificacionService::class)->listarPara(Usuario::findOrFail(self::DOCENTE_A)));
+        $this->assertCount(1, app(NotificacionService::class)->listarPara(Usuario::findOrFail(self::DOCENTE_B)));
+        $this->assertDatabaseCount('notificacion_docente', 2);
     }
 
     public function test_un_auxiliar_no_recibe_avisos_de_ingreso(): void
@@ -194,7 +233,29 @@ class NotificacionCentralRiesgoTest extends TestCase
         $this->assertDatabaseCount('notificacion_docente', 0);
     }
 
-    private function registroCentral(int $id = 1, string $sis = self::SIS_ESTUDIANTE, string $tipo = 'tramposo'): CentralRiesgo
+    public function test_tramposo_confirmado_en_examen_compartido_genera_un_aviso_por_docente(): void
+    {
+        DB::table('usuario')->insert([
+            'id_usuario' => 10, 'cod_sis' => 'DOCC', 'password' => 'x', 'nombre_usuario' => 'Doc', 'apellido' => 'C',
+        ]);
+        DB::table('rol_usuario')->insert(['id_usuario' => 10, 'id_rol' => 1]);
+        DB::table('curso')->insert([
+            'id_curso' => 20, 'nombre_curso' => 'Compartida', 'sis_doc' => 10, 'estado' => 'EnCurso',
+        ]);
+        DB::table('examen_curso')->insert(['id_examen' => 1, 'id_curso' => 20]);
+
+        $registro = $this->registroCentral(id: 12, tipo: 'tramposo');
+
+        $avisos = app(NotificacionService::class)->notificarCentralRiesgo($registro, porConfirmacion: true);
+
+        $this->assertCount(3, $avisos);
+        $this->assertDatabaseCount('notificacion_docente', 3);
+        $this->assertCount(1, app(NotificacionService::class)->listarPara(Usuario::findOrFail(self::DOCENTE_A)));
+        $this->assertCount(1, app(NotificacionService::class)->listarPara(Usuario::findOrFail(self::DOCENTE_B)));
+        $this->assertCount(1, app(NotificacionService::class)->listarPara(Usuario::findOrFail(10)));
+    }
+
+    private function registroCentral(int $id = 1, string $sis = self::SIS_ESTUDIANTE, string $tipo = 'tramposo', bool $porConfirmacion = false): CentralRiesgo
     {
         DB::table('central_riesgo')->insert([
             'id_registro' => $id,
@@ -282,6 +343,9 @@ class NotificacionCentralRiesgoTest extends TestCase
             $tabla->integer('id_docente_destinatario')->nullable();
             $tabla->integer('id_invitacion')->nullable();
             $tabla->string('estado');
+            $tabla->dateTime('fecha_evento')->nullable();
+            $tabla->dateTime('fecha_lectura')->nullable();
+            $tabla->json('detalles')->nullable();
         });
     }
 
