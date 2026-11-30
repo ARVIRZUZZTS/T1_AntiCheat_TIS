@@ -264,7 +264,8 @@ class MonitorEnVivo extends Component
         $this->idDocenteConfiguracion = $this->resolverDocenteConfiguracion($examen);
 
         if (auth()->check()) {
-            Gate::authorize('monitorear', $examen);
+            $habilidad = $this->modoVista === 'ingreso' ? 'ingresar' : 'monitorear';
+            Gate::authorize($habilidad, $examen);
         }
     }
 
