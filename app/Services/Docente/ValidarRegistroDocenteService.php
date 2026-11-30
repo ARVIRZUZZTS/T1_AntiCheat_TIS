@@ -33,6 +33,7 @@ namespace App\Services\Docente;
 use App\Enums\EstadoCuenta;
 use App\Models\Rol;
 use App\Models\Usuario;
+use App\Services\Auth\VerificarCorreoInstitucionalService;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -52,6 +53,8 @@ class ValidarRegistroDocenteService
     public const MENSAJE_MOTIVO_REQUERIDO = 'El motivo es obligatorio.';
 
     public const MENSAJE_MOTIVO_LARGO = 'El motivo admite hasta 300 caracteres.';
+
+    public const MENSAJE_CORREO_INSTITUCIONAL = 'Las cuentas institucionales se verifican por correo; no pasan por validacion manual.';
 
     /**
      * @return array{nombre: string, aprobaciones: int, habilitada: bool}
@@ -124,7 +127,7 @@ class ValidarRegistroDocenteService
         $resultado = DB::transaction(function () use ($idSolicitante, $idDocente, $decision) {
             $solicitud = DB::table('usuario as u')
                 ->where('u.id_usuario', $idSolicitante)
-                ->select(['u.id_usuario', 'u.nombre', 'u.apellido', 'u.nombre_usuario', 'u.estado_cuenta'])
+                ->select(['u.id_usuario', 'u.nombre', 'u.apellido', 'u.nombre_usuario', 'u.correo', 'u.estado_cuenta'])
                 ->selectRaw('(select count(*) from usuario d join rol_usuario ru on ru.id_usuario = d.id_usuario
                     join rol r on r.id_rol = ru.id_rol
                     where d.id_usuario = ? and d.estado_cuenta = ? and r.nombre_rol = ?) as puede_validar',
@@ -148,6 +151,10 @@ class ValidarRegistroDocenteService
 
             if ($solicitud === null || $solicitud->estado_cuenta !== EstadoCuenta::Pendiente->value) {
                 throw new InvalidArgumentException(self::MENSAJE_RESUELTA);
+            }
+
+            if (app(VerificarCorreoInstitucionalService::class)->esElegible((string) $solicitud->correo)) {
+                throw new InvalidArgumentException(self::MENSAJE_CORREO_INSTITUCIONAL);
             }
 
             if ((int) $solicitud->ya_decidio > 0) {
