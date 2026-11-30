@@ -158,16 +158,38 @@ class NotificacionService
             return null;
         }
 
-        return DB::transaction(function () use ($registro, $idCurso): NotificacionDocente {
+        $destinatarios = $this->destinatariosIncidencia($registro, $idCurso);
+
+        return DB::transaction(function () use ($registro, $idCurso, $destinatarios): ?NotificacionDocente {
             $this->bloquearTabla();
 
-            return NotificacionDocente::create([
-                'id_notificacion' => (int) NotificacionDocente::query()->max('id_notificacion') + 1,
-                'id_central_riesgo' => $registro->id_registro,
-                'id_curso' => $idCurso,
-                'tipo' => self::TIPO_POSIBLE_TRAMPOSO,
-                'estado' => self::ESTADO_RECIBIDO,
-            ]);
+            $yaAvisados = NotificacionDocente::query()
+                ->where('id_central_riesgo', $registro->id_registro)
+                ->where('tipo', self::TIPO_POSIBLE_TRAMPOSO)
+                ->pluck('id_docente_destinatario')
+                ->filter()
+                ->map(fn ($id): int => (int) $id)
+                ->all();
+
+            $primero = null;
+            foreach ($destinatarios as $idDocente) {
+                if (in_array((int) $idDocente, $yaAvisados, true)) {
+                    continue;
+                }
+
+                $aviso = NotificacionDocente::create([
+                    'id_notificacion' => (int) NotificacionDocente::query()->max('id_notificacion') + 1,
+                    'id_central_riesgo' => $registro->id_registro,
+                    'id_curso' => $idCurso,
+                    'id_docente_destinatario' => (int) $idDocente,
+                    'tipo' => self::TIPO_POSIBLE_TRAMPOSO,
+                    'estado' => self::ESTADO_RECIBIDO,
+                ]);
+
+                $primero ??= $aviso;
+            }
+
+            return $primero;
         });
     }
 
@@ -650,6 +672,44 @@ class NotificacionService
 
         $notificacion->oculta = true;
         $notificacion->save();
+    }
+
+    /**
+     * Docentes que deben recibir aviso de incidencia: dueño del curso del caso y
+     * todos los docentes/colaboradores del examen compartido (creador, dueños de
+     * cursos del examen e invitados aceptados).
+     *
+     * @return Collection<int, int>
+     */
+    private function destinatariosIncidencia(CentralRiesgo $registro, int $idCurso): Collection
+    {
+        $ids = collect();
+
+        $docenteCurso = DB::table('curso')->where('id_curso', $idCurso)->value('sis_doc');
+        if ($docenteCurso !== null) {
+            $ids->push((int) $docenteCurso);
+        }
+
+        $examen = $registro->examen;
+        if ($examen !== null) {
+            $idExamen = (int) $examen->id_examen;
+
+            $ids = $ids
+                ->merge(DB::table('examen_curso as ec')
+                    ->join('curso as c', 'c.id_curso', '=', 'ec.id_curso')
+                    ->where('ec.id_examen', $idExamen)
+                    ->pluck('c.sis_doc'))
+                ->merge(DB::table('invitacion_examen_compartido')
+                    ->where('id_examen', $idExamen)
+                    ->where('estado', InvitacionEstado::Aceptada->value)
+                    ->pluck('id_docente_invitado'));
+
+            if ($examen->creador !== null) {
+                $ids->push((int) $examen->creador);
+            }
+        }
+
+        return $ids->filter()->map(fn ($id): int => (int) $id)->unique()->values();
     }
 
     /**
