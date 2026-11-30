@@ -535,7 +535,7 @@
                     return;
                 }
 
-                if (! await this.validarCreacion(this.$el.querySelector('form'))) {
+                if (! await this.validarCreacion(evento.target)) {
                     return;
                 }
 
@@ -568,7 +568,7 @@
                     credentials: 'same-origin',
                 });
             } catch {
-                return this.falloValidacion('No se pudo validar el examen. Intente nuevamente.');
+                return this.falloValidacion('No se pudo conectar con el servidor. Recargue la página e intente nuevamente.');
             }
 
             if (respuesta.ok) {
@@ -579,24 +579,28 @@
                 return true;
             }
 
+            const generico = `No se pudo validar el examen (HTTP ${respuesta.status}). Intente nuevamente.`;
+            const mensajes = {
+                401: 'La sesión venció. Inicie sesión nuevamente.',
+                403: 'No tiene permisos para crear exámenes en este curso.',
+                404: 'El curso seleccionado no existe.',
+                419: 'La sesión venció. Recargue la página e intente nuevamente.',
+            };
+
+            if (respuesta.status !== 422 && mensajes[respuesta.status]) {
+                return this.falloValidacion(mensajes[respuesta.status]);
+            }
+
             if (! (respuesta.headers.get('content-type') ?? '').includes('application/json')) {
-                return this.falloValidacion('No se pudo validar el examen. Intente nuevamente.');
+                return this.falloValidacion(generico);
             }
 
             const cuerpo = await respuesta.json().catch(() => ({}));
 
             if (respuesta.status !== 422) {
-                const mensajes = {
-                    401: 'La sesión venció. Inicie sesión nuevamente.',
-                    403: 'No tiene permisos para crear exámenes en este curso.',
-                    404: 'El curso seleccionado no existe.',
-                    419: 'La sesión venció. Recargue la página e intente nuevamente.',
-                };
-
-                return this.falloValidacion(mensajes[respuesta.status]
-                    ?? (typeof cuerpo?.message === 'string' && cuerpo.message !== ''
-                        ? cuerpo.message
-                        : 'No se pudo validar el examen. Intente nuevamente.'));
+                return this.falloValidacion(typeof cuerpo?.message === 'string' && cuerpo.message !== ''
+                    ? cuerpo.message
+                    : generico);
             }
 
             const errores = Object.fromEntries(

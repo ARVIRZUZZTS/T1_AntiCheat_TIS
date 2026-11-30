@@ -21,6 +21,11 @@
  * - 2026-11-30  [T1]  feat: creación inicial del registro de bitácora.
  * - 2026-11-29  [T1]  feat: acciones "estudiante a central de riesgo" e
  *   "incidencia confirmada" y lista ACCIONES de acciones conocidas.
+ * - 2026-11-30  [T1]  fix: la fecha se guarda siempre en UTC (now()->utc()),
+ *   para que el instante quede consistente aunque la zona horaria de la app
+ *   cambie entre despliegues; la pantalla la convierte a hora local.
+ * - 2026-11-30  [T1]  chore: se quita rol_cambiado de ACCIONES (no hay ninguna
+ *   accion del sistema que lo registre todavia).
  *
  * @see  App\Models\Bitacora
  */
@@ -76,7 +81,6 @@ class RegistrarBitacoraService
         self::USUARIO_DESHABILITADO,
         self::USUARIO_ELIMINADO,
         self::CONTRASENA_RESTABLECIDA,
-        self::ROL_CAMBIADO,
         self::BACKUP_CREADO,
         self::BACKUP_DESCARGADO,
         self::CURSO_ELIMINADO,
@@ -112,7 +116,11 @@ class RegistrarBitacoraService
                 'entidad_id' => $entidadId !== null ? (string) $entidadId : null,
                 'descripcion' => $descripcion,
                 'ip' => $this->ip(),
-                'fecha' => now(),
+                // Se guarda el instante en UTC a propósito: la columna es
+                // `timestamp without time zone`, así que normalizar a UTC evita
+                // que filas escritas con distinta zona horaria de la app queden
+                // desfasadas entre sí. La pantalla lo convierte a hora local.
+                'fecha' => now()->utc(),
             ]);
         } catch (\Throwable $error) {
             report($error);

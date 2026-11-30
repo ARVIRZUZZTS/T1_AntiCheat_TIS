@@ -379,9 +379,12 @@ class ListadoExamenesVistaTest extends TestCase
         $this->assertStringContainsString('cursoValido()', $formulario);
         $this->assertStringContainsString("this.errores = { cursos: 'Seleccione al menos un curso.' }", $formulario);
         $this->assertStringContainsString("'X-CSRF-TOKEN': this.csrfToken", $formulario);
+        $this->assertStringContainsString('this.validarCreacion(evento.target)', $formulario);
         $this->assertStringContainsString("respuesta.headers.get('content-type')", $formulario);
         $this->assertStringContainsString('respuesta.status !== 422', $formulario);
         $this->assertStringContainsString("419: 'La sesión venció. Recargue la página e intente nuevamente.'", $formulario);
+        $this->assertStringContainsString('No se pudo conectar con el servidor', $formulario);
+        $this->assertStringContainsString('HTTP ${respuesta.status}', $formulario);
         $this->assertStringContainsString('falloValidacion(mensaje)', $formulario);
         $this->assertStringContainsString('errorValidacion', $formulario);
     }
@@ -460,5 +463,15 @@ class ListadoExamenesVistaTest extends TestCase
         $this->assertStringNotContainsString('Ver curso ›', $cursos);
         $this->assertStringNotContainsString('examen.inscritos', $lista);
         $this->assertStringNotContainsString('examen.incidencias', $lista);
+    }
+
+    public function test_los_busquedas_no_dejan_el_directivo_keydown_sin_expresion(): void
+    {
+        $cursos = $this->fuente(resource_path('views/pages/cursos.blade.php'));
+        $auxiliares = $this->fuente(resource_path('views/livewire/auxiliares/asignar-auxiliar.blade.php'));
+
+        $this->assertStringContainsString('@keydown.enter.prevent="void 0"', $cursos);
+        $this->assertStringContainsString('@keydown.enter.prevent="void 0"', $auxiliares);
+        $this->assertStringNotContainsString('@keydown.enter.prevent />', $auxiliares);
     }
 }

@@ -75,7 +75,7 @@
 </div>
 @endif
 
-<div x-data="{ tab: @js($soloTab ?? 'estudiantes') }" class="mt-6">
+<div x-data="{ tab: @js($soloTab ?? 'estudiantes') }" class="{{ $muestraCsv ? 'mt-6' : 'mt-0 lg:mt-6' }}">
     @php
         $tabClases = 'shrink-0 whitespace-nowrap inline-flex items-center justify-center box-border border focus:ring-4 shadow-xs font-medium leading-5 rounded-base focus:outline-none px-4 py-2.5 text-sm';
         $tabActivo = 'text-white bg-brand border-transparent hover:bg-brand-strong focus:ring-brand-medium';

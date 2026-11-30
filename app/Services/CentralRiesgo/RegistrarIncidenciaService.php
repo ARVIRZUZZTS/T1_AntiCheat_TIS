@@ -91,6 +91,7 @@ class RegistrarIncidenciaService
     public function __construct(
         private readonly NotificacionService $notificaciones,
         private readonly \App\Services\Curso\AsegurarCursoEditableService $editable,
+        private readonly \App\Services\Bitacora\RegistrarBitacoraService $bitacora,
     ) {}
 
     /**
@@ -160,6 +161,25 @@ class RegistrarIncidenciaService
         // "Ingresado a la central" a sus docentes si queda como tramposo (HU 6).
         $this->notificaciones->notificarPosibleTramposo($registro);
         $this->notificaciones->notificarCentralRiesgo($registro);
+
+        // Bitácora: un registro directo como "tramposo" (lo hace un docente) ya
+        // ingresa al estudiante a la central de riesgos. El caso "sospechoso"
+        // del auxiliar aún no entra: su bitácora se escribe al confirmarlo
+        // (ResolverIncidenciaService).
+        if ($registro->tipo_infraccion === TipoInfraccion::Tramposo) {
+            $estudiante = $registro->estudiante;
+            $nombre = $estudiante !== null
+                ? trim(((string) $estudiante->nombre_estudiante).' '.((string) $estudiante->apellido_estudiante))
+                : (string) $registro->sis_estudiante;
+
+            $this->bitacora->registrar(
+                \App\Services\Bitacora\RegistrarBitacoraService::ESTUDIANTE_CENTRAL_RIESGO,
+                $registrador,
+                'estudiante',
+                $registro->sis_estudiante,
+                "Estudiante ingresado a la central de riesgo: {$nombre} (SIS {$registro->sis_estudiante}).",
+            );
+        }
 
         return $registro;
     }

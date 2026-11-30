@@ -58,6 +58,7 @@ use App\Models\EstudianteExamen;
 use App\Models\Examen;
 use App\Models\RegistroAsistencia;
 use App\Models\Usuario;
+use App\Services\Bitacora\RegistrarBitacoraService;
 use App\Services\Curso\AsegurarCursoEditableService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -76,6 +77,7 @@ class EliminarExamenCursoService
     public function __construct(
         private readonly AsegurarCursoEditableService $editable,
         private readonly NotificarEliminacionExamenService $notificaciones,
+        private readonly RegistrarBitacoraService $bitacora,
     ) {}
 
     /**
@@ -140,6 +142,24 @@ class EliminarExamenCursoService
                 $this->notificaciones->notificar($examen, $curso, $docente);
             }
         });
+
+        // Bitácora solo en el borrado manual: al eliminar el curso completo, el
+        // aviso de curso eliminado ya cubre el evento y evita ruido por examen.
+        if (! $forzar) {
+            $nombreExamen = trim((string) ($examen->nombre_examen ?? ''))
+                ?: ($examen->tipoExamen->nombre_tipo_examen ?? 'Examen #'.$examen->id_examen);
+            $nombreCurso = trim((string) ($curso->nombre_curso ?? ''));
+
+            $this->bitacora->registrar(
+                RegistrarBitacoraService::EXAMEN_ELIMINADO,
+                $docente,
+                'examen',
+                $examen->id_examen,
+                $nombreCurso !== ''
+                    ? "Examen \"{$nombreExamen}\" eliminado del curso {$nombreCurso}."
+                    : "Examen \"{$nombreExamen}\" eliminado.",
+            );
+        }
     }
 
     /**
