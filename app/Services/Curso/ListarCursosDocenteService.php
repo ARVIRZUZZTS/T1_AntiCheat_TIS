@@ -67,6 +67,9 @@
  * - 2026-11-30  [Valery D. Ortuno P]  fix: `archivables()` ya no filtra por
  *   la gestión del año actual: un curso en curso de un año anterior (o sin
  *   gestión) también se puede archivar.
+ * - 2026-11-30  [Valery D. Ortuno P]  feat: `conEstudiantes()` para el
+ *   selector de «Ver estudiantes» y «Habilitar estudiantes» (solo cursos
+ *   activos con estudiantes).
  *
  * @see  App\Services\Curso\ListarMateriasConMetricasService
  * @see  App\Http\Controllers\CursoController
@@ -281,6 +284,24 @@ class ListarCursosDocenteService
             ->each(function (Curso $curso) use ($gestiones): void {
                 $curso->setAttribute('gestion', $gestiones->get((int) $curso->id_curso));
             });
+    }
+
+    /**
+     * Cursos activos del docente que tienen al menos un estudiante (selector
+     * de «Ver estudiantes» y «Habilitar estudiantes»).
+     *
+     * @param  int  $idDocente  ID del docente (`curso.sis_doc`).
+     * @return EloquentCollection<int, Curso> Cursos `EnCurso` con estudiantes.
+     *
+     * @author Valery D. Ortuno P <valerydariana98@gmail.com>
+     *
+     * @since  2026-11-30
+     */
+    public function conEstudiantes(int $idDocente): EloquentCollection
+    {
+        return $this->activos($idDocente)
+            ->filter(fn (Curso $curso): bool => (int) $curso->estudiantes_count > 0)
+            ->values();
     }
 
     public function conExamenes(int $idDocente): EloquentCollection
