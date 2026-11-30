@@ -36,6 +36,10 @@ class UsuariosPruebaSeeder extends Seeder
 
     private const EXAMEN_COMPARTIDO = 'Examen Prueba Compartido';
 
+    private const CURSO_NO_RELACIONADO = 'Curso Prueba No Relacionado';
+
+    private const EXAMEN_NO_RELACIONADO = 'Examen Prueba No Relacionado';
+
     private int $siguienteId;
 
     public function run(): void
@@ -98,6 +102,7 @@ class UsuariosPruebaSeeder extends Seeder
 
         $this->estudiantesMultiAula($curso, $examenMultiAula);
         $this->escenarioExamenCompartido($main, $dos, $curso);
+        $this->escenarioDocenteNoRelacionado();
 
         $this->command?->info('UsuariosPruebaSeeder listo. Contraseña: '.self::PASSWORD);
     }
@@ -294,5 +299,21 @@ class UsuariosPruebaSeeder extends Seeder
         if ($aux) {
             $this->asignarExamen($aux, $examen, (int) $main->id_usuario, true, false);
         }
+    }
+
+    private function escenarioDocenteNoRelacionado(): void
+    {
+        $idC = $this->idPara('docente.c@umss.edu');
+        $docC = $this->usuario('docente.c@umss.edu', $idC, $this->valoresBase(
+            'Docente', 'C', 'docente.c', 'DOCC', EstadoCuenta::Habilitada
+        ), Rol::NOMBRE_DOCENTE);
+
+        $cursoId = (int) (Curso::query()->where('nombre_curso', self::CURSO_NO_RELACIONADO)->where('sis_doc', $docC->id_usuario)->value('id_curso') ?? ((int) Curso::query()->max('id_curso')) + 1);
+        $cursoC = Curso::query()->updateOrCreate(
+            ['nombre_curso' => self::CURSO_NO_RELACIONADO, 'sis_doc' => $docC->id_usuario],
+            ['id_curso' => $cursoId, 'fecha_creacion' => now()->toDateString(), 'estado' => CursoEstado::EnCurso->value]
+        );
+
+        $this->examen((int) $docC->id_usuario, (int) $cursoC->id_curso, self::EXAMEN_NO_RELACIONADO);
     }
 }
