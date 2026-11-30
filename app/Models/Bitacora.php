@@ -15,14 +15,20 @@
  *
  * @changelog
  * - 2026-11-30  [T1]  feat: creación inicial del modelo.
+ * - 2026-11-30  [T1]  fix: `fecha_local` convierte la fecha (guardada en UTC) a
+ *   la zona horaria de Bolivia para mostrarla; antes se pintaba el UTC crudo y
+ *   se veía 4 horas adelantado.
  *
  * @see  App\Services\Bitacora\RegistrarBitacoraService
  */
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id_bitacora
@@ -37,6 +43,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Bitacora extends Model
 {
+    /** Zona horaria en la que se muestran las fechas (Bolivia). */
+    public const ZONA_LOCAL = 'America/La_Paz';
+
     protected $table = 'bitacora';
 
     protected $primaryKey = 'id_bitacora';
@@ -48,6 +57,29 @@ class Bitacora extends Model
     protected $casts = [
         'fecha' => 'datetime',
     ];
+
+    /**
+     * Fecha para mostrar, convertida a la hora local de Bolivia. El valor
+     * guardado es UTC (lo escribe RegistrarBitacoraService): se interpreta
+     * explícitamente como UTC —sin depender de `app.timezone`— y se pasa a
+     * `America/La_Paz`, así la pantalla siempre muestra la hora local correcta.
+     *
+     * @return Attribute<?CarbonInterface, never>
+     */
+    protected function fechaLocal(): Attribute
+    {
+        return Attribute::make(
+            get: function (): ?CarbonInterface {
+                $cruda = $this->getRawOriginal('fecha');
+
+                if ($cruda === null || $cruda === '') {
+                    return null;
+                }
+
+                return Carbon::parse($cruda, 'UTC')->setTimezone(self::ZONA_LOCAL);
+            },
+        )->shouldCache();
+    }
 
     /** @return BelongsTo<Usuario, $this> */
     public function usuario(): BelongsTo
