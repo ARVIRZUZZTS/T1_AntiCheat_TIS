@@ -244,18 +244,24 @@ class NotificacionService
                 ->filter()
                 ->map(fn ($id): int => (int) $id)
                 ->all();
-            $cursosAvisados = $existentes
+
+            $cursosLegacy = $existentes
+                ->whereNull('id_docente_destinatario')
                 ->pluck('id_curso')
                 ->filter()
                 ->map(fn ($id): int => (int) $id)
                 ->all();
+            if ($cursosLegacy !== []) {
+                $duenos = DB::table('curso')->whereIn('id_curso', $cursosLegacy)->pluck('sis_doc')->filter()->map(fn ($id): int => (int) $id)->all();
+                $yaAvisados = array_values(array_unique(array_merge($yaAvisados, $duenos)));
+            }
 
             $creados = [];
 
             foreach ($destinatarios as $idDocente => $idCurso) {
                 $idDocente = (int) $idDocente;
                 $idCurso = (int) $idCurso;
-                if (in_array($idDocente, $yaAvisados, true) || in_array($idCurso, $cursosAvisados, true)) {
+                if (in_array($idDocente, $yaAvisados, true)) {
                     continue;
                 }
 
@@ -268,7 +274,6 @@ class NotificacionService
                     'estado' => self::ESTADO_RECIBIDO,
                 ]);
                 $yaAvisados[] = $idDocente;
-                $cursosAvisados[] = $idCurso;
             }
 
             return $creados;
