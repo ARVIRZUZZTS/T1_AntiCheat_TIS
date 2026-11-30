@@ -159,8 +159,8 @@
              </div>
          </template>
 
-         <div id="notificaciones-lista"
-              class="mt-6 flex flex-col gap-4"
+        <div id="notificaciones-lista"
+              class="mt-4 flex flex-col gap-3 sm:mt-6 sm:gap-4"
                data-endpoint="{{ route('api.notificaciones.index') }}"
                data-marcar-leidas="{{ route('api.notificaciones.leidas') }}">
 
@@ -260,8 +260,8 @@
 
                 if (notificacion.vence_en) {
                     var plazo = document.createElement('p');
-                    plazo.className = 'mt-2 text-xs text-muted';
-                    nodo.appendChild(plazo);
+                    plazo.className = 'mt-2 text-xs text-muted break-words';
+                    (hace ? hace.parentElement : nodo).appendChild(plazo);
 
                     // El aviso se retira de la vista al vencer, sin borrar sus datos.
                     function actualizarPlazo() {
