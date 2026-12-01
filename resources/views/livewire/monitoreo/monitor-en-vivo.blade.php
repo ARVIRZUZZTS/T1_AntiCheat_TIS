@@ -303,9 +303,19 @@
                 'hora' => $horaIngreso,
                 'registrador' => $estudiante['registrador'] ?? '—',
                 'estadoHtml' => $badgesHtml,
-                'botonHtml' => $this->modoVista === 'monitor' ? '-' : $boton($datos, $evento, $etiqueta),
+                'botonHtml' => ($this->modoVista === 'monitor' && $estadoVisual === 'pendiente') ? '-' : $boton($datos, $evento, $etiqueta),
             ];
         }
+    }
+
+    // En monitor se invierten los grupos para que los ingresados vayan primero.
+    if ($this->modoVista === 'monitor') {
+        $tmpFilas = $filasPendientes;
+        $filasPendientes = $filasIngresados;
+        $filasIngresados = $tmpFilas;
+        $tmpTarjetas = $tarjetasPendientes;
+        $tarjetasPendientes = $tarjetasIngresados;
+        $tarjetasIngresados = $tmpTarjetas;
     }
 
     $filas = $filasPendientes;

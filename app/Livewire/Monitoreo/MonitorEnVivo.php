@@ -406,9 +406,9 @@ class MonitorEnVivo extends Component
                     $prioridadA = $a['estado_asistencia'] === 'pendiente' ? 0 : 1;
                     $prioridadB = $b['estado_asistencia'] === 'pendiente' ? 0 : 1;
                 } else {
-                    // Monitor: alfabético, pendientes al final.
-                    $prioridadA = ($a['estado_asistencia'] === 'pendiente' && empty($a['incidencia'])) ? 1 : 0;
-                    $prioridadB = ($b['estado_asistencia'] === 'pendiente' && empty($b['incidencia'])) ? 1 : 0;
+                    // Monitor: ingresados primero, el resto (incidencias + pendientes) después.
+                    $prioridadA = ($a['estado_asistencia'] === 'presente') ? 0 : 1;
+                    $prioridadB = ($b['estado_asistencia'] === 'presente') ? 0 : 1;
                 }
 
                 if ($prioridadA !== $prioridadB) {
