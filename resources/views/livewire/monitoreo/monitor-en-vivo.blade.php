@@ -248,7 +248,11 @@
         }
 
         $fila[] = ['html' => $badgesHtml];
-        $fila[] = ['html' => $boton($datos, $evento, $etiqueta)];
+        if ($this->modoVista === 'monitor' && $estadoVisual === 'pendiente') {
+            $fila[] = '-';
+        } else {
+            $fila[] = ['html' => $boton($datos, $evento, $etiqueta)];
+        }
 
                 // Un pendiente "puro" (sin incidencia) va al grupo de pendientes.
                 // Los que tienen incidencia (tramposo/incidencia) se tratan como
@@ -298,7 +302,6 @@
         }
         $filas = array_merge($filas, $filasIngresados);
         $tarjetas = array_merge($tarjetas, $tarjetasIngresados);
-    }
     } else {
         $examen = null;
         $filas = [];
