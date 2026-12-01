@@ -308,26 +308,28 @@
         }
     }
 
+    // En monitor se invierten los grupos para que los ingresados vayan primero.
     if ($this->modoVista === 'monitor') {
-        // En monitor: ingresados primero, el resto (incidencias + pendientes) después.
-        $filas = $filasIngresados;
-        $tarjetas = $tarjetasIngresados;
-        if ($filasIngresados !== [] && $filasPendientes !== []) {
-            $filas[] = ['__separator' => true];
-            $tarjetas[] = ['__separador' => true];
-        }
-        $filas = array_merge($filas, $filasPendientes);
-        $tarjetas = array_merge($tarjetas, $tarjetasPendientes);
+        $tmpFilas = $filasPendientes;
+        $filasPendientes = $filasIngresados;
+        $filasIngresados = $tmpFilas;
+        $tmpTarjetas = $tarjetasPendientes;
+        $tarjetasPendientes = $tarjetasIngresados;
+        $tarjetasIngresados = $tmpTarjetas;
+    }
+
+    $filas = $filasPendientes;
+    $tarjetas = $tarjetasPendientes;
+    if ($filasPendientes !== [] && $filasIngresados !== []) {
+        $filas[] = ['__separator' => true];
+        $tarjetas[] = ['__separador' => true];
+    }
+    $filas = array_merge($filas, $filasIngresados);
+    $tarjetas = array_merge($tarjetas, $tarjetasIngresados);
     } else {
-        // En ingreso: pendientes primero, luego ingresados (como antes).
-        $filas = $filasPendientes;
-        $tarjetas = $tarjetasPendientes;
-        if ($filasPendientes !== [] && $filasIngresados !== []) {
-            $filas[] = ['__separator' => true];
-            $tarjetas[] = ['__separador' => true];
-        }
-        $filas = array_merge($filas, $filasIngresados);
-        $tarjetas = array_merge($tarjetas, $tarjetasIngresados);
+        $examen = null;
+        $filas = [];
+        $tarjetas = [];
     }
 @endphp
 
