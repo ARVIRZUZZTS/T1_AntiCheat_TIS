@@ -89,6 +89,12 @@ class CargarCsv extends Component
             Gate::authorize('gestionar', $curso);
             $this->asegurarCursoActivo($curso, 'curso');
             $this->cursoId = (int) $curso->id_curso;
+        } elseif (count($this->cursos) === 1) {
+            // Con un solo curso disponible el navegador puede marcarlo como
+            // seleccionado sin disparar `change`, dejando cursoId en null y sin
+            // mostrar la zona de carga. Se auto-selecciona para evitarlo.
+            $this->cursoId = (int) array_key_first($this->cursos);
+            $this->updatedCursoId();
         }
     }
 
