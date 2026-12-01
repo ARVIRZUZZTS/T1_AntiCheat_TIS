@@ -250,9 +250,14 @@
         $fila[] = ['html' => $badgesHtml];
         $fila[] = ['html' => $boton($datos, $evento, $etiqueta)];
 
-                if ($estadoVisual === 'ingreso') {
-            $filasIngresados[] = $fila;
-            $tarjetasIngresados[] = [
+                // Un pendiente "puro" (sin incidencia) va al grupo de pendientes.
+                // Los que tienen incidencia (tramposo/incidencia) se tratan como
+                // parte del primer grupo, junto con los ingresados.
+                $esPendientePuro = ($estadoVisual === 'pendiente' && empty($incidencia));
+
+                if ($esPendientePuro) {
+            $filasPendientes[] = $fila;
+            $tarjetasPendientes[] = [
                 'nombre' => $nombreCompleto,
                 'sis' => $estudiante['sis'],
                 'hora' => $horaIngreso,
@@ -261,8 +266,8 @@
                 'botonHtml' => $boton($datos, $evento, $etiqueta),
             ];
         } else {
-            $filasPendientes[] = $fila;
-            $tarjetasPendientes[] = [
+            $filasIngresados[] = $fila;
+            $tarjetasIngresados[] = [
                 'nombre' => $nombreCompleto,
                 'sis' => $estudiante['sis'],
                 'hora' => $horaIngreso,
@@ -273,14 +278,32 @@
         }
     }
 
-    $filas = $filasPendientes;
-    $tarjetas = $tarjetasPendientes;
-    if ($filasPendientes !== [] && $filasIngresados !== []) {
-        $filas[] = ['__separator' => true];
-        $tarjetas[] = ['__separador' => true];
+    if ($this->modoVista === 'monitor') {
+        // En monitor: ingresados + incidencias/tramposos primero, pendientes al final.
+        $filas = $filasIngresados;
+        $tarjetas = $tarjetasIngresados;
+        if ($filasIngresados !== [] && $filasPendientes !== []) {
+            $filas[] = ['__separator' => true];
+            $tarjetas[] = ['__separador' => true];
+        }
+        $filas = array_merge($filas, $filasPendientes);
+        $tarjetas = array_merge($tarjetas, $tarjetasPendientes);
+    } else {
+        // En ingreso: pendientes primero, luego ingresados (como antes).
+        $filas = $filasPendientes;
+        $tarjetas = $tarjetasPendientes;
+        if ($filasPendientes !== [] && $filasIngresados !== []) {
+            $filas[] = ['__separator' => true];
+            $tarjetas[] = ['__separador' => true];
+        }
+        $filas = array_merge($filas, $filasIngresados);
+        $tarjetas = array_merge($tarjetas, $tarjetasIngresados);
     }
-    $filas = array_merge($filas, $filasIngresados);
-    $tarjetas = array_merge($tarjetas, $tarjetasIngresados);
+    } else {
+        $examen = null;
+        $filas = [];
+        $tarjetas = [];
+    }
 @endphp
 
 {{-- El título y el subtítulo los pinta x-ui.page-header (layouts/app.blade.php),
