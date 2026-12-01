@@ -302,6 +302,7 @@
         }
         $filas = array_merge($filas, $filasIngresados);
         $tarjetas = array_merge($tarjetas, $tarjetasIngresados);
+    }
     } else {
         $examen = null;
         $filas = [];
