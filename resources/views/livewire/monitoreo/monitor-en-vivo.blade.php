@@ -303,11 +303,6 @@
         $filas = array_merge($filas, $filasIngresados);
         $tarjetas = array_merge($tarjetas, $tarjetasIngresados);
     }
-    } else {
-        $examen = null;
-        $filas = [];
-        $tarjetas = [];
-    }
 @endphp
 
 {{-- El título y el subtítulo los pinta x-ui.page-header (layouts/app.blade.php),
