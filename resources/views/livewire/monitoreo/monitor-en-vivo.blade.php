@@ -94,19 +94,37 @@
         $examen = $this->examen;
     $finExamen = \Carbon\Carbon::parse($examen->hora_inicio)->addMinutes((int) $examen->duracion)->format('H:i');
     $materia = $examen->cursos->sortBy('id_curso')->first()?->nombre_curso ?? '—';
-    $aula = $examen->ambientes->first()?->nombre_ambiente ?? '—';
     $materialPermitido = $examen->materialesPermitidos->pluck('descripcion')->implode(', ');
 
-    // Subtítulo del header, bajo el "Monitor en vivo": la materia del examen y
-    // su tipo de examen en una sola línea gris. El tipo sale del catálogo
-    // (`Examen::tipoExamen`) con la misma etiqueta que usa el listado de
-    // exámenes de la materia (`TipoExamen::etiquetaDe()`). El `filter()` deja
-    // fuera la parte que falte, así un examen sin curso o sin tipo no muestra
-    // un separador huérfano.
+    $tipoExamen = \App\Enums\TipoExamen::etiquetaDe(
+        $examen->tipoExamen?->nombre_tipo_examen,
+        $examen->nombre_examen,
+    );
+    $fechaExamen = $examen->fecha !== null
+        ? \Carbon\Carbon::parse($examen->fecha)->format('d/m/Y')
+        : null;
+    $fechaHoraExamen = collect([
+        $fechaExamen,
+        substr((string) $examen->hora_inicio, 0, 5),
+    ])->filter()->implode(' ');
+    $descripcionExamen = collect([$tipoExamen, $fechaHoraExamen])
+        ->filter()
+        ->implode(' · ');
+
     $subtituloExamen = collect([
-        $examen->cursos->sortBy('id_curso')->first()?->nombre_curso,
-        \App\Enums\TipoExamen::etiquetaDe($examen->tipoExamen?->nombre_tipo_examen),
+        $tipoExamen,
+        $materia,
+        $fechaHoraExamen,
     ])->filter()->implode(' · ');
+
+    $formatearAulas = static function (?string $aulas): string {
+        $lista = collect(explode(',', (string) $aulas))
+            ->map(fn (string $aula): string => trim($aula))
+            ->filter()
+            ->values();
+
+        return $lista->isEmpty() ? 'Sin aula' : $lista->implode(' o ');
+    };
 
     // Insignia de estado: se rinde con el componente del design system para no
     // duplicar el mapa de colores de `x-ui.badge`. `ComponentSlot` implementa
@@ -225,12 +243,15 @@
             ? substr($estudiante['hora_ingreso'], 0, 8)
             : substr((string) $examen->hora_inicio, 0, 8);
 
+        $aulaAsignada = $formatearAulas($estudiante['aula'] ?? null);
+
         $datos = [
             'nombre' => $nombreCompleto,
             'sis' => $estudiante['sis'],
             'materia' => $materia,
-            'aula' => $aula,
-            'aulaActual' => $aula,
+            'examen' => $descripcionExamen,
+            'aula' => $aulaAsignada,
+            'aulaActual' => $aulaAsignada,
             'aulaRegistrada' => $estudiante['aula_registro'] ?? '—',
             'ambientes' => $examen->ambientes->map(fn ($ambiente) => ['id' => $ambiente->id_ambiente, 'nombre' => $ambiente->nombre_ambiente])->values()->all(),
             'habilitacion' => $estadoVisual === 'rechazado' ? 'No habilitado' : 'Habilitada',
@@ -301,6 +322,8 @@
         $tarjetas = [];
     }
 @endphp
+
+@section('subtitle', $subtituloExamen ?? null)
 
 {{-- El título y el subtítulo los pinta x-ui.page-header (layouts/app.blade.php),
      igual que materia-estudiantes.blade.php: esta vista tenía su propio

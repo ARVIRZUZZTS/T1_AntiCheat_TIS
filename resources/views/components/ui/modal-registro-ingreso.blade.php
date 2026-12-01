@@ -30,6 +30,7 @@
         nombre: '',
         sis: '',
         materia: '',
+        examen: '',
         aula: '',
         habilitacion: '',
         aulaActual: '',
@@ -43,6 +44,7 @@
             this.nombre = datos.nombre || '';
             this.sis = datos.sis || '';
             this.materia = datos.materia || '';
+            this.examen = datos.examen || '';
             this.aula = datos.aula || '';
             this.habilitacion = datos.habilitacion || 'Habilitada';
             this.aulaActual = datos.aulaActual || datos.aula || '';
@@ -72,7 +74,8 @@
             <div class="flex items-start justify-between gap-3 border-b border-default pb-4 md:pb-5">
                 <div>
                     <h3 id="titulo-modal-ingreso" class="text-lg font-medium text-heading">Registro de Ingreso</h3>
-                    <p class="text-sm text-muted"><span x-text="materia"></span> · aula <span x-text="aula"></span></p>
+                    <p class="text-sm font-medium text-body" x-text="examen"></p>
+                    <p class="text-sm text-muted"><span x-text="materia"></span> · <span x-text="aula"></span></p>
                 </div>
                 <button
                     type="button"
