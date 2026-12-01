@@ -8,6 +8,7 @@
  * @created 2026-11-27
  *
  * @updated 2026-11-28
+ * @updated 2026-11-30
  *
  * @description
  * Datos de la página "Eliminar auxiliar": los auxiliares del usuario
@@ -20,8 +21,10 @@
  * los que es responsable (`id_docente_responsable`); el coordinador solo a los
  * que él creó (`id_creador`). Nunca a sí mismo ni a los eliminados.
  *
- * Todo sale en tres consultas (sin N+1): las cuentas, sus asignaciones de curso
- * (de cualquier docente, activas o pasadas) y la cantidad de exámenes asignados.
+ * Todo sale en cuatro consultas (sin N+1): las cuentas, sus asignaciones de
+ * curso (de cualquier docente, activas o pasadas), la cantidad de exámenes
+ * asignados y quiénes ya registraron ingresos, incidencias o cambios de
+ * estudiantes en un examen.
  *
  * @changelog
  * - 2026-11-27  [Diego Tejerina]  feat: creación inicial.
@@ -29,6 +32,8 @@
  *   activos, cursos anteriores y exámenes asignados, y si se puede eliminar
  *   (solo sin nada asociado) con el motivo si no; se quitan el estado y la
  *   lista de cursos de los filtros.
+ * - 2026-11-30  [Valery D. Ortuno P]  feat: tampoco es eliminable quien ya
+ *   registro ingresos, incidencias o cambios de estudiantes en un examen.
  *
  * @see  App\Services\Auxiliar\EliminarAuxiliarService
  * @see  App\Livewire\Auxiliares\EliminarAuxiliar
@@ -74,8 +79,18 @@ class ListarAuxiliaresEliminablesService
             ->groupBy('id_auxiliar')
             ->pluck('total', 'id_auxiliar');
 
+        // Quienes ya registraron algo en un examen (ingresos, incidencias o
+        // cambios de estudiantes): tienen historial aunque no tengan asignaciones.
+        $conRegistros = $ids === [] ? [] : DB::table('registro_asistencia')
+            ->whereIn('id_registrador', $ids)->select('id_registrador as id')
+            ->union(DB::table('central_riesgo')->whereIn('id_registrador', $ids)->select('id_registrador as id'))
+            ->union(DB::table('estudiante_examen')->whereIn('modificado_por', $ids)->select('modificado_por as id'))
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+
         $auxiliares = $cuentas
-            ->map(function (object $auxiliar) use ($cursos, $examenes): array {
+            ->map(function (object $auxiliar) use ($cursos, $examenes, $conRegistros): array {
                 $suyos = $cursos->get($auxiliar->id_usuario, collect());
                 $esActivo = fn (object $fila): bool => $fila->asignacion === AccesoAuxiliarService::ESTADO_ACTIVO
                     && $fila->estado_curso === CursoEstado::EnCurso->value;
@@ -84,6 +99,7 @@ class ListarAuxiliaresEliminablesService
                 $pasados = $suyos->reject($esActivo)->pluck('nombre_curso')->unique()
                     ->diff($activos)->values()->all();
                 $totalExamenes = (int) ($examenes->get($auxiliar->id_usuario) ?? 0);
+                $registro = in_array((int) $auxiliar->id_usuario, $conRegistros, true);
 
                 $nombre = trim((string) ($auxiliar->nombre !== null && trim((string) $auxiliar->nombre) !== ''
                     ? $auxiliar->nombre
@@ -101,10 +117,10 @@ class ListarAuxiliaresEliminablesService
                     'cursosActivos' => $activos,
                     'cursosPasados' => $pasados,
                     'examenes' => $totalExamenes,
-                    'eliminable' => $activos === [] && $pasados === [] && $totalExamenes === 0,
+                    'eliminable' => $activos === [] && $pasados === [] && $totalExamenes === 0 && ! $registro,
                     'motivo' => match (true) {
                         $activos !== [] => self::MOTIVO_CURSOS_ACTIVOS,
-                        $pasados !== [] || $totalExamenes > 0 => self::MOTIVO_CON_HISTORIAL,
+                        $pasados !== [] || $totalExamenes > 0 || $registro => self::MOTIVO_CON_HISTORIAL,
                         default => '',
                     },
                 ];

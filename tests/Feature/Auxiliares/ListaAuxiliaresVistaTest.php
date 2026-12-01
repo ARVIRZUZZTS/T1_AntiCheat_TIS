@@ -7,6 +7,8 @@
  *
  * @created 2026-11-27
  *
+ * @updated 2026-11-30
+ *
  * @description
  * Lista de auxiliares: muestra usuario, carnet, correo, asignaciones y la
  * etiqueta "Coordinador", y el botón "Reenviar credenciales" regenera la
@@ -14,6 +16,8 @@
  *
  * @changelog
  * - 2026-11-27  [Diego Tejerina]  feat: creación inicial.
+ * - 2026-11-30  [Valery D. Ortuno P]  test: carnet, correo y asignaciones
+ *   ya no salen en la lista; se comprueban en «Ver detalle».
  *
  * @see  App\Livewire\Auxiliares\GestionAuxiliares
  * @see  App\Services\Auxiliar\ReenviarCredencialesAuxiliarService
@@ -70,13 +74,28 @@ class ListaAuxiliaresVistaTest extends TestCase
 
         Livewire::test(GestionAuxiliares::class)
             ->assertSee('Ana Maria Perez Lopez')
-            ->assertSee('auxa@ejemplo.com')
-            ->assertSee('Curso: Calculo I')
             ->assertSee('Coordinador')
-            ->assertSee('5551234')
-            ->assertSee('coordb@ejemplo.com')
+            ->assertDontSee('auxa@ejemplo.com')
+            ->assertDontSee('Calculo I')
+            ->assertDontSee('5551234')
+            ->assertDontSee('coordb@ejemplo.com')
             // El reenvío se moverá a "Editar auxiliar"; ya no está en la lista.
             ->assertDontSee('Reenviar credenciales');
+    }
+
+    public function test_ver_detalle_muestra_carnet_correo_y_cursos(): void
+    {
+        $this->actingAs(Usuario::findOrFail(self::DOCENTE));
+
+        Livewire::test(GestionAuxiliares::class)
+            ->call('verDetalle', self::COORDINADOR)
+            ->assertSee('5551234')
+            ->assertSee('coordb@ejemplo.com')
+            ->call('cerrarDetalle')
+            ->call('verDetalle', self::AUX_ASIGNADO)
+            ->assertSee('auxa@ejemplo.com')
+            ->assertSee('Calculo I')
+            ->assertDontSee('5551234');
     }
 
     public function test_reenviar_credenciales_resetea_la_contrasena_y_la_envia(): void
@@ -126,7 +145,7 @@ class ListaAuxiliaresVistaTest extends TestCase
         Livewire::test(GestionAuxiliares::class)
             ->assertSee('202300001')
             ->assertSee('Tipo: UMSS')
-            ->assertSee('Curso: '.$etiqueta)
+            ->assertDontSee($etiqueta)
             ->call('verDetalle', self::AUX_ASIGNADO)
             ->assertSee($etiqueta);
     }

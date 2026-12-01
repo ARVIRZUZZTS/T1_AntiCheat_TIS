@@ -8,11 +8,12 @@
  * @created 2026-10-24
  *
  * @updated 2026-11-28
+ * @updated 2026-11-30
  *
  * @description
  * Pruebas de integración del alta de curso (POST /cursos) contra el esquema
  * real de desarrollo (DatabaseTransactions, IDs dedicados 900400+). La materia
- * se elige por `id_materia` (del catálogo) y el grupo es un número del 1 al 10;
+ * se elige por `id_materia` (del catálogo) y el grupo admite letras y números;
  * el nombre del curso se arma solo como "Materia - Grupo N". Cubre el alta, las
  * validaciones, el duplicado (materia+grupo+gestión+año) y el tope de 5 materias
  * por docente.
@@ -26,6 +27,8 @@
  * - 2026-11-04  [Valery D. Ortuno P]  test: año desde el actual; no se repite.
  * - 2026-11-28  [Diego Tejerina]  test: materia por id, grupo numérico (1-10),
  *   nombre autogenerado, duplicado por materia+grupo+gestión+año y tope de 5.
+ * - 2026-11-30  [Valery D. Ortuno P]  test: el grupo acepta letras y números
+ *   (1A, JJ) en mayúsculas, hasta 4.
  */
 
 namespace Tests\Feature\Cursos;
@@ -148,16 +151,23 @@ class CrearCursoTest extends TestCase
         $this->assertDatabaseMissing('curso', ['sis_doc' => self::ID_DOCENTE]);
     }
 
-    public function test_el_grupo_debe_ser_un_numero_del_1_al_10(): void
+    public function test_el_grupo_acepta_letras_y_numeros_en_mayusculas(): void
     {
-        $mensaje = 'El grupo debe ser un numero del 1 al 10.';
+        $this->post(route('cursos.store'), $this->datosValidos(['grupo' => ' 1a ']))
+            ->assertRedirect(route('cursos'));
+        $this->post(route('cursos.store'), $this->datosValidos(['grupo' => 'JJ']))
+            ->assertRedirect(route('cursos'));
 
-        $this->post(route('cursos.store'), $this->datosValidos(['grupo' => 0]))
-            ->assertSessionHasErrors(['grupo' => $mensaje]);
-        $this->post(route('cursos.store'), $this->datosValidos(['grupo' => 11]))
-            ->assertSessionHasErrors(['grupo' => $mensaje]);
-        $this->post(route('cursos.store'), $this->datosValidos(['grupo' => 'A']))
-            ->assertSessionHasErrors(['grupo' => 'Ingrese el grupo.']);
+        $this->assertDatabaseHas('curso', ['nombre_curso' => 'Prueba Alta Curso - Grupo 1A', 'numero_grupo' => '1A']);
+        $this->assertDatabaseHas('curso', ['nombre_curso' => 'Prueba Alta Curso - Grupo JJ', 'numero_grupo' => 'JJ']);
+    }
+
+    public function test_el_grupo_solo_admite_letras_y_numeros_hasta_4(): void
+    {
+        $this->post(route('cursos.store'), $this->datosValidos(['grupo' => '1-A']))
+            ->assertSessionHasErrors(['grupo' => 'El grupo solo puede tener letras y numeros (ej: 1, 1A, JJ).']);
+        $this->post(route('cursos.store'), $this->datosValidos(['grupo' => 'ABCDE']))
+            ->assertSessionHasErrors(['grupo' => 'El grupo no debe superar los 4 caracteres.']);
 
         $this->assertDatabaseMissing('curso', ['sis_doc' => self::ID_DOCENTE]);
     }

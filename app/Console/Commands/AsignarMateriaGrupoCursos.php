@@ -68,7 +68,7 @@ class AsignarMateriaGrupoCursos extends Command
                 $idMateria = $oficialPorNombre[$normalizado] ?? null;
 
                 $curso->id_materia = $idMateria;
-                $curso->numero_grupo = $grupo;
+                $curso->numero_grupo = $grupo === null ? null : (string) $grupo;
                 $curso->save();
 
                 if ($idMateria === null) {

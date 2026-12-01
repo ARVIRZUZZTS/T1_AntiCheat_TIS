@@ -15,9 +15,9 @@
  * Componente de la subopción «Archivar curso»: una sola tabla con
  * los cursos propios en curso arriba y los archivados abajo; cada grupo
  * ordenado por gestión (la más reciente arriba) y por nombre dentro de cada
- * gestión. Solo se listan los
- * activos con gestión del año actual (sin gestión o de otro año quedan
- * afuera); los archivados no se filtran. Cada tarjeta ofrece
+ * gestión. Los activos se listan de
+ * cualquier año (también sin gestión), para poder archivar los que quedaron
+ * en curso de gestiones pasadas. Cada tarjeta ofrece
  * su acción como texto: «Archivar» en rojo para los activos y «Restaurar» en
  * gris para los archivados. Cada acción se confirma en su modal y delega en su
  * servicio (Gate + transacción + lockForUpdate); el resultado sale en el mismo
@@ -37,6 +37,8 @@
  * - 2026-11-30  [Valery D. Ortuno P]  feat: arriba los cursos para archivar y
  *   abajo los archivados (para restaurar); cada grupo se ordena por gestión,
  *   de la más reciente a la más antigua, y por nombre dentro de la gestión.
+ * - 2026-11-30  [Valery D. Ortuno P]  fix: se listan los activos de cualquier
+ *   año, no solo los de la gestión del año actual.
  */
 
 declare(strict_types=1);

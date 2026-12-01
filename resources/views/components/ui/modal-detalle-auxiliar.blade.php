@@ -3,6 +3,7 @@
     @author  OchoaCesar
     @created 2026-11-24
     @updated 2026-11-24
+    @updated 2026-11-30
 
     @description
     Modal de detalle de un auxiliar de la lista «Auxiliares»: muestra todos
@@ -15,10 +16,13 @@
     - 2026-11-24  [OchoaCesar]  feat: creación inicial del componente.
     - 2026-11-24  [OchoaCesar]  style: el modal muestra solo la lista de
       cursos (el nombre y el código SIS ya están en la tabla).
+    - 2026-11-30  [Valery D. Ortuno P]  feat: el modal suma carnet, correo y
+      examenes asignados (salieron de la tabla y de las tarjetas).
 --}}
 
 @props([
     'abierto' => false,
+    'auxiliar' => [],
     'cursos' => [],
 ])
 
@@ -52,6 +56,17 @@
                 </div>
 
                 <div class="space-y-4 py-4">
+                    <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                        <div class="min-w-0">
+                            <dt class="text-xs font-medium text-muted">Carnet</dt>
+                            <dd class="mt-0.5 break-words text-body">{{ ($auxiliar['carnet'] ?? '') !== '' ? $auxiliar['carnet'] : '—' }}</dd>
+                        </div>
+                        <div class="min-w-0">
+                            <dt class="text-xs font-medium text-muted">Correo</dt>
+                            <dd class="mt-0.5 break-all text-body">{{ ($auxiliar['correo'] ?? '') !== '' ? $auxiliar['correo'] : '—' }}</dd>
+                        </div>
+                    </dl>
+
                     <p class="text-sm font-bold text-heading">Cursos asignados</p>
 
                     @if (count($cursos) > 0)
@@ -64,6 +79,17 @@
                         </ul>
                     @else
                         <p class="text-sm text-body-subtle">Este auxiliar no tiene cursos asignados.</p>
+                    @endif
+
+                    @if (($auxiliar['examenes'] ?? []) !== [])
+                        <p class="text-sm font-bold text-heading">Examenes asignados</p>
+                        <ul class="space-y-2">
+                            @foreach ($auxiliar['examenes'] as $examen)
+                                <li class="rounded-base border border-default bg-neutral-secondary-soft px-3 py-2 text-sm text-body">
+                                    {{ $examen }}
+                                </li>
+                            @endforeach
+                        </ul>
                     @endif
                 </div>
 

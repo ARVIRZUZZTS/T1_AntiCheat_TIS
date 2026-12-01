@@ -81,6 +81,27 @@ class ConfiguracionExamenDocenteController extends Controller
         return response()->json(['mensaje' => 'Examen eliminado con exito']);
     }
 
+    /**
+     * Elimina el examen de todos los cursos que gestiona el docente.
+     *
+     * @param  Request  $request  Request con el docente autenticado.
+     * @param  Examen  $examen  Examen de la URL.
+     * @param  EliminarExamenCursoService  $servicio  Servicio de eliminacion.
+     * @return JsonResponse Mensaje de exito.
+     */
+    public function desvincularCursosPropios(
+        Request $request,
+        Examen $examen,
+        EliminarExamenCursoService $servicio,
+    ): JsonResponse {
+        $usuario = $request->user();
+        abort_unless($usuario instanceof Usuario, 401);
+
+        $servicio->ejecutarDeCursosPropios($usuario, $examen);
+
+        return response()->json(['mensaje' => 'Examen eliminado con exito']);
+    }
+
     /** @return array<string, mixed> */
     private function datos(ConfiguracionExamenDocente $configuracion): array
     {

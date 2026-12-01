@@ -19,14 +19,16 @@
  * título de cada curso, la acción «Archivar» en rojo y «Restaurar» en gris,
  * apertura y cierre de cada modal, confirmación
  * con sus servicios, avisos de éxito y error y el trap de foco del modal de
- * archivar. Los activos se limitan a los de la gestión del año actual (sin
- * gestión o de otro año no se listan); los archivados no se filtran.
+ * archivar. Los activos se listan de cualquier año (también sin gestión), para
+ * poder archivar los que quedaron en curso de gestiones pasadas.
  *
  * @changelog
  * - 2026-11-24  [OchoaCesar]  test: activos solo de la gestión del año actual;
  *   caso nulo de gestión pasa a un curso archivado (Refs #326).
  * - 2026-11-30  [Valery D. Ortuno P]  test: activos arriba y archivados
  *   abajo, cada grupo ordenado por gestión y por nombre.
+ * - 2026-11-30  [Valery D. Ortuno P]  test: los activos de un año anterior y
+ *   sin gestión también se listan para archivar.
  */
 
 declare(strict_types=1);
@@ -122,7 +124,7 @@ class ArchivarRestaurarCursoVistaTest extends TestCase
         $servicio = app(ListarCursosDocenteService::class);
 
         $this->assertSame(
-            ['Curso En Curso', 'Otro Curso'],
+            ['Curso Anio Anterior', 'Curso En Curso', 'Curso Sin Gestion', 'Otro Curso'],
             $servicio->archivables(self::DOCENTE)->pluck('nombre_curso')->all(),
         );
 
@@ -131,22 +133,20 @@ class ArchivarRestaurarCursoVistaTest extends TestCase
             ->update(['estado' => CursoEstado::Archivado->value]);
 
         $this->assertSame(
-            ['Otro Curso'],
+            ['Curso Anio Anterior', 'Curso Sin Gestion', 'Otro Curso'],
             $servicio->archivables(self::DOCENTE)->pluck('nombre_curso')->all(),
         );
         $this->assertTrue($servicio->archivables(999999)->isEmpty());
     }
 
-    public function test_servicio_archivables_excluye_cursos_sin_gestion_y_del_anio_anterior(): void
+    public function test_servicio_archivables_incluye_cursos_sin_gestion_y_de_anios_anteriores(): void
     {
         $nombres = app(ListarCursosDocenteService::class)
             ->archivables(self::DOCENTE)
             ->pluck('nombre_curso')
             ->all();
 
-        $this->assertSame(['Curso En Curso', 'Otro Curso'], $nombres);
-        $this->assertNotContains('Curso Sin Gestion', $nombres);
-        $this->assertNotContains('Curso Anio Anterior', $nombres);
+        $this->assertSame(['Curso Anio Anterior', 'Curso En Curso', 'Curso Sin Gestion', 'Otro Curso'], $nombres);
     }
 
     public function test_servicio_archivados_devuelve_solo_archivados_propios_ordenados(): void
@@ -178,8 +178,8 @@ class ArchivarRestaurarCursoVistaTest extends TestCase
             ->assertSee('Otro Curso')
             ->assertSee('Curso Archivado Propio')
             ->assertSee('Curso Archivado Sin Gestion')
-            ->assertDontSee('Curso Sin Gestion')
-            ->assertDontSee('Curso Anio Anterior')
+            ->assertSee('Curso Sin Gestion')
+            ->assertSee('Curso Anio Anterior')
             ->assertDontSee('Curso Archivado Ajeno')
             ->html();
 
@@ -193,9 +193,16 @@ class ArchivarRestaurarCursoVistaTest extends TestCase
 
         $this->assertSame($nuevos, array_values(array_intersect($nombres, $nuevos)));
         $this->assertSame('Curso Archivado Sin Gestion', end($nombres));
+
+        // Entre los activos, el del año anterior va despues de los del año
+        // actual y el sin gestion al final del grupo (antes de los archivados).
+        $posicion = array_flip($nombres);
+        $this->assertGreaterThan($posicion['Gamma Primer'], $posicion['Curso Anio Anterior']);
+        $this->assertGreaterThan($posicion['Curso Anio Anterior'], $posicion['Curso Sin Gestion']);
+        $this->assertLessThan($posicion['Alfa Segundo'], $posicion['Curso Sin Gestion']);
     }
 
-    public function test_solo_se_muestran_los_activos_de_la_gestion_del_anio_actual(): void
+    public function test_se_muestran_los_activos_de_cualquier_anio_y_sin_gestion(): void
     {
         $this->actingAs(Usuario::findOrFail(self::DOCENTE));
 
@@ -203,8 +210,8 @@ class ArchivarRestaurarCursoVistaTest extends TestCase
             ->assertSee('Curso En Curso')
             ->assertSee('Otro Curso')
             ->assertSee('Curso Archivado Propio')
-            ->assertDontSee('Curso Sin Gestion')
-            ->assertDontSee('Curso Anio Anterior');
+            ->assertSee('Curso Sin Gestion')
+            ->assertSee('Curso Anio Anterior');
     }
 
     public function test_la_tabla_muestra_la_cantidad_de_estudiantes(): void

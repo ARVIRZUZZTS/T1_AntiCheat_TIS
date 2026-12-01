@@ -3,12 +3,13 @@
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
     @created 2026-10-24
     @updated 2026-11-28
+    @updated 2026-11-30
 
     @description
     "Crear curso": formulario de alta. La materia se elige con un buscador
     (x-ui.selector-materia) que filtra el catálogo por nombre o código, muestra
-    el semestre y deja agregar una materia nueva si no existe. El grupo es un
-    número del 1 al 10. Debajo van la gestión y el año. El nombre del curso lo
+    el semestre y deja agregar una materia nueva si no existe. El grupo acepta
+    letras y números (1, 1A, JJ), hasta 4. Debajo van la gestión y el año. El nombre del curso lo
     arma el servidor como "Materia - Grupo N". Todo se valida en
     StoreCursoRequest / RegistrarCursoService.
 
@@ -22,6 +23,8 @@
       aviso de curso repetido arriba.
     - 2026-11-28  [Diego Tejerina]  feat: la materia se elige con el buscador del
       catálogo (y "Agregar materia"); el grupo pasa a ser un número del 1 al 10.
+    - 2026-11-30  [Valery D. Ortuno P]  fix: el grupo acepta letras y numeros
+      (1A, JJ), hasta 4, y se escribe en mayusculas.
 
     @see  App\Http\Controllers\CursoController
     @see  App\Http\Requests\StoreCursoRequest
@@ -66,9 +69,9 @@
                  claseErrorDe(campo) {
                      return this.errorDe(campo) || this.errorDe('curso') ? '{{ $claseError }}' : '';
                  },
-                 // Solo digitos, hasta 2 (1 a 10); el rango lo valida el servidor.
+                 // Solo letras y numeros en mayusculas, hasta 4 (1, 1A, JJ).
                  sanearGrupo() {
-                     this.grupo = this.grupo.replace(/\D/g, '').slice(0, 2);
+                     this.grupo = this.grupo.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
                  },
                  sanearAnio() {
                      this.anio = this.anio.replace(/\D/g, '').slice(0, 4);
@@ -96,9 +99,8 @@
                         label="Grupo"
                         id="grupo_curso"
                         name="grupo"
-                        inputmode="numeric"
-                        maxlength="2"
-                        placeholder="Numero del 1 al 10"
+                        maxlength="4"
+                        placeholder="Ej: 1, 1A, JJ"
                         x-model="grupo"
                         @input="sanearGrupo()"
                         x-bind:class="claseErrorDe('grupo')"

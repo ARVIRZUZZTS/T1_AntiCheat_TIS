@@ -7,6 +7,8 @@
  *
  * @created 2026-11-22
  *
+ * @updated 2026-11-30
+ *
  * @description
  * Pruebas de la HU 24 (asignar auxiliar a un curso o examen): la pagina
  * "Asignar auxiliar" lista a todos los auxiliares con sus asignaciones en los
@@ -34,6 +36,9 @@
  *   examenes pasados, y el orden por el examen mas proximo.
  * - 2026-11-29  [Valery D. Ortuno P]  test: el sidebar del auxiliar ya no
  *   muestra "Proximos Examenes".
+ * - 2026-11-30  [Valery D. Ortuno P]  test: el docente ve y asigna a todos
+ *   los auxiliares, tambien al que solo estuvo en un curso ya archivado; el
+ *   limite por pertenencia es solo del coordinador.
  *
  * @see App\Livewire\Auxiliares\AsignarAuxiliar
  * @see App\Services\Auxiliar\AsignarAuxiliarService
@@ -47,6 +52,7 @@ use App\Models\Examen;
 use App\Models\Usuario;
 use App\Services\Auxiliar\AccesoAuxiliarService;
 use App\Services\Auxiliar\AsignarAuxiliarService;
+use App\Services\Auxiliar\ListarAsignacionesAuxiliaresService;
 use App\Services\Auxiliar\ListarExamenesAuxiliarService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
@@ -148,6 +154,22 @@ class AsignarAuxiliarTest extends TestCase
         $this->assertSame([], $ana['examenes']);
         $this->assertSame(1, DB::table('auxiliar_curso')->where('id_auxiliar', self::ANA)->count());
         $this->assertSame(1, DB::table('auxiliar_examen')->where('id_auxiliar', self::ANA)->count());
+    }
+
+    public function test_el_docente_ve_y_asigna_al_auxiliar_de_un_curso_archivado(): void
+    {
+        // Abel no tiene docente responsable ni creador y su unico curso se
+        // archivo: igual sale en la lista del docente, sin asignaciones.
+        DB::table('usuario')->insert(['id_usuario' => 12, 'cod_sis' => 'SIS12', 'password' => 'x', 'nombre_usuario' => 'Abel', 'apellido' => 'Soto']);
+        DB::table('rol_usuario')->insert(['id_usuario' => 12, 'id_rol' => 2]);
+        DB::table('auxiliar_curso')->insert(['id_auxiliar' => 12, 'id_curso' => self::ARCHIVADO, 'estado' => 'Activo']);
+
+        $abel = collect(app(ListarAsignacionesAuxiliaresService::class)->ejecutar(self::ROBERTO)['auxiliares'])->firstWhere('id', 12);
+        $this->assertNotNull($abel);
+        $this->assertSame([], $abel['cursos']);
+
+        app(AsignarAuxiliarService::class)->asignarCurso(self::ROBERTO, 12, self::CALCULO);
+        $this->assertTrue(DB::table('auxiliar_curso')->where(['id_auxiliar' => 12, 'id_curso' => self::CALCULO, 'estado' => 'Activo'])->exists());
     }
 
     public function test_ordena_por_el_examen_mas_proximo_y_sin_asignaciones_al_final(): void
