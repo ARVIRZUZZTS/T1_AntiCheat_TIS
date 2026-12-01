@@ -402,12 +402,12 @@
                             @continue
                         @endif
                         <div class="bg-neutral-primary-soft border border-default rounded-base shadow-xs p-4">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <p class="font-semibold text-heading truncate">{{ $tarjeta['nombre'] }}</p>
-                                    <p class="text-sm text-muted">{{ $tarjeta['sis'] }}</p>
+                            <div class="min-w-0">
+                                <p class="font-semibold text-heading break-words whitespace-normal">{{ $tarjeta['nombre'] }}</p>
+                                <p class="text-sm text-muted break-words">{{ $tarjeta['sis'] }}</p>
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    {!! $tarjeta['estadoHtml'] !!}
                                 </div>
-                                {!! $tarjeta['estadoHtml'] !!}
                             </div>
 
                             @if ($modoVista === 'monitor')
