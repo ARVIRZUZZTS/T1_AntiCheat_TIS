@@ -303,23 +303,31 @@
                 'hora' => $horaIngreso,
                 'registrador' => $estudiante['registrador'] ?? '—',
                 'estadoHtml' => $badgesHtml,
-                'botonHtml' => $this->modoVista === 'monitor' ? '-' : $boton($datos, $evento, $etiqueta),
+                'botonHtml' => ($this->modoVista === 'monitor' && $estadoVisual === 'pendiente') ? '-' : $boton($datos, $evento, $etiqueta),
             ];
         }
     }
 
-    $filas = $filasPendientes;
-    $tarjetas = $tarjetasPendientes;
-    if ($filasPendientes !== [] && $filasIngresados !== []) {
-        $filas[] = ['__separator' => true];
-        $tarjetas[] = ['__separador' => true];
-    }
-    $filas = array_merge($filas, $filasIngresados);
-    $tarjetas = array_merge($tarjetas, $tarjetasIngresados);
+    if ($this->modoVista === 'monitor') {
+        // En monitor: ingresados primero, el resto (incidencias + pendientes) después.
+        $filas = $filasIngresados;
+        $tarjetas = $tarjetasIngresados;
+        if ($filasIngresados !== [] && $filasPendientes !== []) {
+            $filas[] = ['__separator' => true];
+            $tarjetas[] = ['__separador' => true];
+        }
+        $filas = array_merge($filas, $filasPendientes);
+        $tarjetas = array_merge($tarjetas, $tarjetasPendientes);
     } else {
-        $examen = null;
-        $filas = [];
-        $tarjetas = [];
+        // En ingreso: pendientes primero, luego ingresados (como antes).
+        $filas = $filasPendientes;
+        $tarjetas = $tarjetasPendientes;
+        if ($filasPendientes !== [] && $filasIngresados !== []) {
+            $filas[] = ['__separator' => true];
+            $tarjetas[] = ['__separador' => true];
+        }
+        $filas = array_merge($filas, $filasIngresados);
+        $tarjetas = array_merge($tarjetas, $tarjetasIngresados);
     }
 @endphp
 
