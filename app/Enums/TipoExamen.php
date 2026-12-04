@@ -5,34 +5,14 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-05
- *
  * @updated 2026-11-28
  *
- * @description
- * Enum de dominio con los tipos de examen admitidos por la base de datos
- * (tipo `tipo_examen_nombre`, tabla `tipo_examen`). Es la única fuente de los
- * valores válidos y de su significado: el listado de exámenes de la materia y
- * el selector del formulario de alta toman de acá el nombre a mostrar, en vez
- * de dejar los valores crudos del catálogo sueltos en las pantallas. `examen
- * parcial` se dividió en primer parcial, segundo parcial y `otro`, que admite
- * nombre libre.
- *
- * Ojo con el nombre: este enum NO es {@see \App\Models\TipoExamen}, que mapea la
- * tabla `tipo_examen` para leerla con Eloquent.
+ * Tipos y etiquetas de examen; sus valores coinciden con el catálogo.
+ * El modelo homónimo representa la tabla Eloquent.
  *
  * @changelog
- * - 2026-10-05  [Alex Candia]  feat: creación inicial del enum.
- * - 2026-10-05  [Alex Candia]  feat: significado de cada código (etiqueta()),
- *   etiquetaDe() para mapear un valor de la base y opciones() con el nombre
- *   legible. Antes las etiquetas eran el propio código, que resultaba ambiguo
- *   en la lista de exámenes.
- * - 2026-10-10  [Valery D. Ortuno P]  fix: el enum queda alineado con el catálogo
- *   de Supabase y sus etiquetas. Antes tenía seis códigos (PP, SP...) que no
- *   existían en la base, así que el alta de examen fallaba al resolver el tipo.
- *
- * @see  App\Services\Examen\ListarExamenesCursoService
- * @see  resources/views/components/ui/form-crear-examen.blade.php
+ * - [Alex Candia] Tipos y etiquetas de examen.
+ * - [Valery D. Ortuno P] Alineación con el catálogo.
  */
 
 namespace App\Enums;

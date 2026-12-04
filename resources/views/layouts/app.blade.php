@@ -1,79 +1,16 @@
 {{--
     @file    app.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-09-29
     @updated 2026-11-29
 
-    @description
-    Layout principal del panel. Estructura flex con sidebar + main.
-    El sidebar siempre está visible y el main contiene el contenido dinámico.
+    Layout principal del panel con navegación, encabezado y contenido adaptable.
+    Flowbite se reinicializa tras las navegaciones y actualizaciones de Livewire.
 
     @changelog
-    - 2026-09-29  [David E. Chavez T.]  feat: estructura flex con sidebar + main.
-    - 2026-10-08  [OchoaCesar]  refactor: permitir header custom vía @hasSection('header') para evitar header doble en detalle de materia.
-    - 2026-10-11  [OchoaCesar]  feat: meta csrf-token para las peticiones fetch con token (modales de incidencia).
-    - 2026-10-12  [Diego Tejerina]  fix: reinicializar los componentes JS de
-      Flowbite (drawer, etc.) en `livewire:navigated` y tras cada morph de
-      Livewire; sin esto dejaban de responder después de la primera
-      navegación.
-    - 2026-10-12  [Diego Tejerina]  fix: `<main>` pasa a `min-w-0` (sin esto,
-      un `flex-1` dentro de un flex en fila no puede achicarse por debajo del
-      ancho mínimo de su contenido, y cualquier tabla ancha empujaba TODA la
-      página a un scroll horizontal). El div raíz pasa a `items-start`: con el
-      sidebar en `fixed` (ver components/ui/sidebar.blade.php) ya no cuenta
-      como ítem del flex, así que el botón hamburguesa quedaba como único
-      hermano angosto de `<main>` y el `align-items: stretch` por defecto lo
-      estiraba y centraba en toda la altura de la página en vez de dejarlo
-      arriba.
-    - 2026-10-12  [Diego Tejerina]  fix: `overflow-x-hidden` en el `<body>`
-      como resguardo final: el sidebar off-canvas (fixed + translateX(-100%))
-      queda con su caja en left=-288px cuando está cerrado, y eso basta para
-      que el navegador considere la página "desplazable" unos pixeles hacia la
-      izquierda aunque nada se vea mal; con esto ya no hay forma de arrastrar
-      la página horizontalmente en ninguna vista.
-    - 2026-10-12  [Diego Tejerina]  fix: el hamburguesa deja de vivir dentro de
-      x-ui.sidebar. Al ser `<aside>` `fixed`, ya no cuenta como ítem del flex
-      del layout, y el botón hamburguesa (el único hermano angosto que quedaba
-      junto a `<main>`) se ponía en fila con todo el contenido en vez de
-      arriba: la "columna de 88px" que empujaba la página entera. Ahora
-      x-ui.page-header dibuja una franja de ancho completo (hamburguesa o
-      flecha de volver + título + subtítulo) arriba de `<main>`, dentro del
-      mismo contenedor en columna, para mobile y desktop. El título/subtítulo
-      de cada vista salen de @section('title')/@section('subtitle') (o de
-      $title/$subtitle si la vista los pasa como variable), y $backRoute
-      cambia el hamburguesa por la flecha en las vistas de detalle.
-    - 2026-10-12  [Diego Tejerina]  fix: la rama `@else` también acepta
-      @section('back-route', ...) para fijar la flecha de volver. Los
-      componentes Livewire que se renderizan con `->extends('layouts.app')`
-      (ese método de Livewire, no el `@extends` nativo de Blade) no
-      propagan una variable PHP suelta como `$backRoute` hacia el layout —
-      por eso funcionaba en páginas Blade clásicas (`materia-estudiantes`,
-      que pasa `backRoute` como dato de vista) pero no en
-      `registrar-incidencia.blade.php`, que la fijaba con un `@php` suelto
-      y la hamburguesa seguía apareciendo en vez de la flecha.
-    - 2026-10-12  [Diego Tejerina]  fix: `<main>` de la rama `@else` pasa a
-      `lg:min-h-0 lg:overflow-y-auto` en desktop. `<body>` lleva
-      `overflow-x-hidden` (ver entrada de arriba) y, por la regla de CSS que
-      fuerza el otro eje a 'auto' cuando uno de los dos ejes no es 'visible',
-      `<body>` terminaba siendo el contenedor que de verdad hacía scroll. El
-      sidebar es `sticky`, pero al quedar adentro de ese `<body>` scrolleable
-      en vez de adentro de un contenedor con altura acotada, se iba con el
-      scroll en vistas largas como `registrar-incidencia.blade.php` (el
-      sidebar `sticky` no "flota" si su contenedor de scroll no es el que
-      tiene la altura fija). Ahora `<main>` es el que scrollea, acotado por
-      el `lg:h-screen` del wrapper, y el sidebar —su hermano, fuera de ese
-      scroll— no se mueve.
-    - 2026-11-29  [Valery D. Ortuno P]  fix: en mobile la barra de arriba
-      (hamburguesa y titulo) ya no se pierde al bajar. El `<body>` pasa de
-      `overflow-x-hidden` a `overflow-x-clip`: `hidden` convertia al `<body>`
-      en contenedor de scroll (fuerza el otro eje a 'auto') y el `sticky` del
-      header quedaba pegado a un `<body>` que nunca scrollea. `clip` recorta
-      igual lo que se sale de lado sin crear ese contenedor; el `<html>` sigue
-      con `overflow-x-hidden`, que pasa a la ventana. Se mide el alto del
-      header en `--alto-header` para que los buscadores (clase `barra-fija`,
-      ver resources/css/app.css) se queden fijos justo debajo; y el de un
-      selector fijo (`data-selector-fijo`) en `--alto-selector`, para que el
-      buscador quede debajo del selector y no lo tape.
+    - [David E. Chavez T.] Estructura inicial del panel.
+    - [OchoaCesar] Encabezado personalizado y token CSRF.
+    - [Diego Tejerina] Navegación Livewire y ajustes de distribución y desplazamiento.
+    - [Valery D. Ortuno P] Encabezado y selectores fijos en móvil.
 --}}
 
 <!DOCTYPE html>

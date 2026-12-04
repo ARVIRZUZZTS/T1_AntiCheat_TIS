@@ -5,21 +5,11 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Restringe "Crear auxiliar" y "Asignar auxiliar" a quienes pueden gestionar
- * auxiliares: los docentes y los auxiliares con el permiso de coordinador. Un
- * auxiliar sin permiso que entre por la URL recibe acceso denegado (403).
+ * Restringe la creación y asignación de auxiliares según el permiso del usuario.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (permiso de coordinador).
- * - 2026-11-28  [Valery D. Ortuno P]  feat: parametro `crear` / `asignar` para
- *   exigir uno de los dos permisos de coordinador.
- * - 2026-11-28  [Valery D. Ortuno P]  docs: `crear` ya solo cubre Crear
- *   auxiliar (Eliminar auxiliar pasa a ser solo de docentes).
- *
- * @see  App\Models\Usuario::puedeGestionarAuxiliares()
+ * - [Diego Tejerina] Restricción para coordinadores.
+ * - [Valery D. Ortuno P] Permisos separados de creación y asignación.
  */
 
 namespace App\Http\Middleware;

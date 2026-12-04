@@ -5,34 +5,15 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-23
- *
- * @updated 2026-11-20
  * @updated 2026-11-23
  *
- * @description Autoriza el reporte de horarios de ingreso de un examen a su
- * docente responsable o a un docente invitado que acepto la invitacion, y la
- * edicion de los datos base del examen solo a su creador.
- *
- * Un examen vinculado a algún curso archivado es estrictamente de solo lectura:
- * las capacidades de escritura/configuración/monitoreo (acciones que modifican
- * estado) quedan bloqueadas, conservando el acceso de lectura según aplique.
+ * Autoriza acceso, edición y monitoreo de exámenes.
+ * Un examen vinculado a un curso archivado queda en modo de solo lectura.
  *
  * @changelog
- * - 2026-11-19  [Valery D. Ortuno P]  refactor: se quita `ver`; el permiso del
- *   detalle se revisa dentro de la consulta de ObtenerDetalleExamenService
- *   (ahorra tres consultas a la base remota).
- * - 2026-11-22  [Valery D. Ortuno P]  feat: `monitorear` deja pasar al auxiliar
- *   con el curso activo o con el examen asignado con Monitor (HU 24).
- * - 2026-11-23  [Valery D. Ortuno P]  fix: `invitarDocente` es solo para el
- *   anfitrion (creador); un invitado que acepto ya no puede invitar a otros.
- * - 2026-11-23  [Valery D. Ortuno P]  perf: `invitarDocente` revisa primero el
- *   creador (sin consultar) y luego rol y curso archivado en una sola consulta.
- * - 2026-11-20  [Equipo T1]  feat: bloqueo de escrituras si algún curso
- *   vinculado al examen está archivado (HU #321 · Task #323).
- *
- * @see  App\Services\Reporte\ConsultarReporteHorarioIngresoService
- * @see  App\Http\Controllers\Api\ExamenEdicionController
+ * - [Alex Candia] Autorización inicial para exámenes.
+ * - [Valery D. Ortuno P] Permisos de monitoreo e invitaciones.
+ * - [Equipo T1] Bloqueo de escrituras para cursos archivados.
  */
 
 namespace App\Policies;

@@ -5,27 +5,14 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-10-09
- *
- * @updated 2026-10-09
- * @updated 2026-10-24
  * @updated 2026-10-26
  *
  * @description Confirma o descarta incidencias pendientes (sospechosas) dentro de una transacción.
  *
  * @changelog
- * - 2026-10-09  [Diego Tejerina]  feat: resolver incidencias sin duplicados (#142).
- * - 2026-10-11  [David E. Chavez T.]  feat: al confirmar se avisa a los
- *   docentes de las materias activas del estudiante (HU 6 · T1).
- * - 2026-10-24  [Valery D. Ortuno P]  fix: confirmar pasa el caso a
- *   `tramposo`, porque la central de riesgos ahora lista por tipo de
- *   infracción (tramposo = confirmado); sin esto un caso confirmado no
- *   aparecía en la central.
- * - 2026-10-26  [Valery D. Ortuno P]  refactor: pendiente es sospechoso y
- *   confirmar solo lo pasa a tramposo; ya no se escriben `estado_incidencia`
- *   ni `id_confirmador`, eliminadas de la base.
- *
- * @see App\Policies\CentralRiesgoPolicy
+ * - [Diego Tejerina] Resolución de incidencias sin duplicados.
+ * - [David E. Chavez T.] Avisos al confirmar una incidencia.
+ * - [Valery D. Ortuno P] Estado de revisión derivado del tipo de infracción.
  */
 
 namespace App\Services\CentralRiesgo;

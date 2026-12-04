@@ -1,27 +1,12 @@
 {{--
     @file    modal-deshabilitar.blade.php
     @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
-    @created 2026-09-26
-    @updated 2026-09-26
+    Modal de deshabilitación con motivo obligatorio.
+    El texto del estudiante y SIS permanece unido para la prueba de interfaz.
 
-    @description
-    Componente UI Blade reutilizable para el modal de deshabilitación de un
-    estudiante: título, texto informativo, campo de motivo obligatorio con
-    máximo de 150 caracteres y los botones Deshabilitar (rojo) / Cancelar
-    (azul).
     @changelog
-    - 2026-09-26  [Alisson D. Alvarado]  feat: creación inicial del componente UI.
-    - 2026-10-12  [Diego Tejerina]  fix: los botones del footer se apilan en
-      mobile (flex-col, ancho completo) y vuelven a quedar en fila desde
-      sm:, para que sean consistentes con el resto de modales del sistema.
-    - 2026-10-12  [Diego Tejerina]  nota: el SIS de "Estudiante: X (SIS: Y)"
-      queda a propósito SIN font-mono (a diferencia de la tabla y las demás
-      pantallas). ModalDeshabilitarSoloTest busca el texto literal completo
-      ("Estudiante: Ana Lopez (SIS: 202201013)") y un <span> en medio lo
-      parte en dos strings. Envolverlo rompía ese assert.
-
-    @see  resources/views/pages/curso-detalle.blade.php
-    @see  resources/views/livewire/examenes/estudiantes-curso.blade.php
+    - [Alisson D. Alvarado] Modal inicial de deshabilitación.
+    - [Diego Tejerina] Adaptación móvil y texto compatible con pruebas.
 --}}
 
 @props([

@@ -5,57 +5,16 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-05
+ * @updated 2026-11-23
  *
- * @updated 2026-10-10
- * @updated 2026-10-24
- * @updated 2026-10-26
- * @updated 2026-11-04
- *
- * @description
- * Validación del alta de examen del formulario de crear examen. Los nombres de campo
- * son los que emite el formulario: tipo_examen, fecha (dd/mm/aaaa), hora_inicio
- * (H:i), duracion, y los arrays ambientes[], materiales[] y normas[], más los dos
- * textos de material y normas escritas a mano.
- *
- * El tipo se valida contra {@see TipoExamen}, o sea contra el enum y no contra
- * una lista de textos escrita acá: los valores válidos tienen una sola fuente.
- *
- * @see  App\Http\Controllers\ExamenController
- * @see  App\Services\Examen\RegistrarExamenService
- * @see  resources/views/components/ui/form-crear-examen.blade.php
+ * Valida el formulario de examen, sus catálogos y la disponibilidad del curso.
+ * Las reglas de unicidad también se reutilizan en la edición.
  *
  * @changelog
- * - 2026-10-05  [Alex Candia]  feat: creación inicial del request.
- * - 2026-10-10  [Alex Candia]  fix: el tipo pasa de `Rule::enum` a `in:` con los
- *   valores del enum. La regla enum entrega la clave `validation.enum` al
- *   traductor y nunca pasa por messages(), así que su mensaje salía en inglés.
- * - 2026-10-10  [Alex Candia]  fix: la fecha exige cuatro dígitos de año.
- *   `date_format:d/m/Y` acepta `10/12/262` y esa fecha se guardaba como 0262.
- * - 2026-10-10  [Alex Candia]  feat: mensajes claros de hora y fecha inválidas,
- *   y validación del año (`19xx`/`20xx`) con su propio mensaje.
- * - 2026-10-10  [Alex Candia]  fix: el piso horario pasa de `after` a
- *   `after_or_equal` (con su clave de mensaje). `after` es estricto, así que
- *   rechazaba las 06:45 exactas, que son una hora válida del rango.
- * - 2026-10-24  [Valery D. Ortuno P]  feat: authorize() exige que el curso sea
- *   del docente autenticado (CursoPolicy), ahora que existe el login.
- * - 2026-10-24  [Valery D. Ortuno P]  feat: no se crean exámenes en cursos
- *   finalizados (CursoPolicy::crearExamen) y los mensajes van sin acentos.
- * - 2026-10-26  [Valery D. Ortuno P]  perf: ambientes, materiales y normas se
- *   validan con `in` contra el catálogo cacheado (CatalogosExamenService)
- *   en vez de `exists`, que hacía una consulta por cada opción marcada.
- * - 2026-11-04  [Valery D. Ortuno P]  fix: no se aceptan fechas ni horas
- *   pasadas (hora de Bolivia, la zona de la aplicación): la fecha anterior a
- *   hoy da "Ingrese una fecha valida." y, si es hoy, la hora que ya pasó da
- *   "Ingrese una hora valida.". La ventana horaria pasa a 06:00-22:00.
- * - 2026-11-07  [Diego Tejerina]  refactor: la regla de "un solo final /
- *   segunda instancia por curso" sale a dos metodos protegidos
- *   (cursosParaUnicoPorTipo/examenExcluidoDeUnicoPorTipo) para que
- *   UpdateExamenRequest la reutilice excluyendo el examen que edita (Task #261).
- *   Sin cambios de comportamiento en el alta.
- * - 2026-11-23  refactor: la hora actual pasa a ser válida (comparación
- *   estricta `<` en vez de `<=`), así un examen que inicia exactamente ahora
- *   no se rechaza.
+ * - [Alex Candia] Validación inicial y mensajes de fecha, hora y tipo.
+ * - [Valery D. Ortuno P] Autorización, catálogos y fechas futuras.
+ * - [Diego Tejerina] Regla de unicidad reutilizable en edición.
+ * - [2026-11-23] Se admite la hora actual como inicio.
  */
 
 namespace App\Http\Requests;

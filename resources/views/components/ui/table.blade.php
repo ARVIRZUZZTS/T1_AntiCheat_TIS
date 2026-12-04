@@ -1,49 +1,17 @@
 {{--
     @file    table.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-09-23
-    @updated 2026-09-26
     @updated 2026-11-09
 
-    @description
-    Tabla de datos con encabezados y filas. $headers es un arreglo de
-    strings y $rows un arreglo de filas; cada celda puede ser un string
-    o ['heading' => true, 'value' => ...] para la columna de cabecera
-    de la fila, o ['html' => ...] para contenido HTML (badges, botones).
-    Una fila puede traer la clave '__rowClass' => 'clases-tailwind' para
-    pintar el fondo de esa fila completa, '__xShow' => 'expresion-alpine'
-    para ocultar la fila según el estado del formulario (se ignora al
-    renderizar celdas), y '__rowAttrs' => ['data-x' => 'y'] para fijar
-    atributos arbitrarios en el <tr>, que es como el monitor en vivo marca
-    cada fila para filtrarla desde el navegador. Con $compact, las filas
-    bajan de py-4 a py-2.5 (~44px de alto).
-
-    El slot nombrado `body` reemplaza el bucle de $rows y sirve para tablas
-    cuyas filas las dibuja Alpine con x-for (reportes).
-
-    El prop opcional `empty` muestra ese mensaje dentro de la tabla (una fila
-    con colspan de todos los encabezados) cuando $rows queda vacío y no hay
-    slot `body`; sin el prop el comportamiento no cambia.
-
-    @see  resources/views/pages/curso-detalle.blade.php
+    Tabla con filas configurables o slot `body`, ancho mínimo y estado vacío.
+    Las claves `__rowClass`, `__xShow` y `__rowAttrs` configuran cada fila.
 
     @changelog
-    - 2026-09-23  [David E. Chavez T.]  feat: creación inicial del componente.
-    - 2026-09-26  [Alisson D. Alvarado] feat: soporte de visibilidad por fila
-      con la clave '__xShow' (misma convención '__' que '__rowClass').
-    - 2026-10-10  [T1]  feat: soporte de atributos por fila con la clave
-      '__rowAttrs' (misma convención '__' que las dos anteriores).
-    - 2026-10-12  [Diego Tejerina]  feat: prop opcional `minWidth` para fijar
-      un ancho mínimo a la tabla (por ejemplo 'min-w-[640px]') en tablas con
-      muchas columnas que en mobile quedarían ilegibles si se achicaran al
-      ancho de la pantalla; el scroll queda contenido en este componente
-      (`overflow-x-auto` del div envolvente), nunca en la página. Sin este
-      prop el comportamiento no cambia.
-    - 2026-10-23  [Alex Candia]  feat: slot `body` para filas dinámicas de
-      Alpine sin duplicar el contenedor ni los encabezados en cada reporte.
-    - 2026-11-09  [OchoaCesar]  feat: prop opcional `empty` para mostrar un
-      mensaje dentro de la tabla cuando no hay filas. Sin el prop el
-      comportamiento no cambia.
+    - [David E. Chavez T.] Tabla inicial.
+    - [Alisson D. Alvarado, T1] Visibilidad y atributos por fila.
+    - [Diego Tejerina] Ancho mínimo y desplazamiento horizontal.
+    - [Alex Candia] Slot para filas dinámicas de Alpine.
+    - [OchoaCesar] Mensaje de tabla vacía.
 --}}
 
 @props([

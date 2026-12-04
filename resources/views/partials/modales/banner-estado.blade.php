@@ -1,21 +1,10 @@
 {{--
     @file    banner-estado.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-10-10
-    @updated 2026-10-10
-
-    @description
-    Partial compartido con el banner de estado de los modales de ingreso.
-    Recibe $variante (puede-ingresar, ingresado, no-habilitado, central-riesgos),
-    $titulo y $subtitulo. Pinta un bloque con borde izquierdo de acento, un
-    icono circular y los dos textos centrados. Los colores salen únicamente
-    de los tokens definidos en app.css.
+    Banner compartido para los estados de ingreso.
 
     @changelog
-    - 2026-10-10  [David E. Chavez T.]  feat: creación inicial del partial.
-
-    @see  resources/views/components/ui/modal-registro-ingreso.blade.php
-    @see  plan_modales.md (sección 4.4)
+    - [David E. Chavez T.] Parcial inicial de estados.
 --}}
 
 @php

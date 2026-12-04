@@ -1,13 +1,9 @@
 {{--
     @file    credenciales-auxiliar.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
-    @created 2026-11-27
-    @description
-    Cuerpo del correo con las credenciales de acceso de un auxiliar: usuario
-    (su correo), contraseña y enlace de ingreso. Estilos en línea porque los
-    clientes de correo no cargan hojas externas.
+    Correo de credenciales con estilos en línea para clientes de correo.
     @changelog
-    - 2026-11-27  [Diego Tejerina]  feat: creación inicial (envío de credenciales).
+    - [Diego Tejerina] Plantilla de credenciales del auxiliar.
 --}}
 <!DOCTYPE html>
 <html lang="es">

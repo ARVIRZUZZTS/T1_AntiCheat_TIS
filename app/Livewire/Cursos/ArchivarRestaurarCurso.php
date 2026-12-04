@@ -5,40 +5,14 @@
  *
  * @author  OchoaCesar <cesareduardonick@gmail.com>
  *
- * @created 2026-11-22
- *
- * @updated 2026-11-23
- * @updated 2026-11-24
  * @updated 2026-11-30
  *
- * @description
- * Componente de la subopción «Archivar curso»: una sola tabla con
- * los cursos propios en curso arriba y los archivados abajo; cada grupo
- * ordenado por gestión (la más reciente arriba) y por nombre dentro de cada
- * gestión. Los activos se listan de
- * cualquier año (también sin gestión), para poder archivar los que quedaron
- * en curso de gestiones pasadas. Cada tarjeta ofrece
- * su acción como texto: «Archivar» en rojo para los activos y «Restaurar» en
- * gris para los archivados. Cada acción se confirma en su modal y delega en su
- * servicio (Gate + transacción + lockForUpdate); el resultado sale en el mismo
- * aviso inline de éxito. Bajo el nombre de cada curso se muestra su gestión con
- * año, igual que en «Ver cursos».
+ * Lista cursos propios activos y archivados para confirmar su cambio de estado.
+ * Los activos de cualquier gestión pueden archivarse.
  *
  * @changelog
- * - 2026-11-22  [OchoaCesar]  feat: fusiona las subsecciones "Archivar curso"
- *   y "Restaurar curso" en una página única con pestañas; se retiran los dos
- *   componentes y vistas separados.
- * - 2026-11-23  [OchoaCesar]  refactor: se eliminan las pestañas; la lista es
- *   única con los archivados al final y la apertura de un modal cierra el otro.
- * - 2026-11-23  [OchoaCesar]  feat: cada tarjeta muestra la gestión del curso
- *   bajo el título, con el mismo formato que «Ver cursos».
- * - 2026-11-24  [OchoaCesar]  feat: la lista muestra solo los cursos en curso
- *   de la gestión del año actual (Refs #326).
- * - 2026-11-30  [Valery D. Ortuno P]  feat: arriba los cursos para archivar y
- *   abajo los archivados (para restaurar); cada grupo se ordena por gestión,
- *   de la más reciente a la más antigua, y por nombre dentro de la gestión.
- * - 2026-11-30  [Valery D. Ortuno P]  fix: se listan los activos de cualquier
- *   año, no solo los de la gestión del año actual.
+ * - [OchoaCesar] Pantalla unificada para archivar y restaurar.
+ * - [Valery D. Ortuno P] Orden por gestión y cursos activos de cualquier año.
  */
 
 declare(strict_types=1);

@@ -1,29 +1,11 @@
 {{--
     @file    avatar.blade.php
     @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
-    @created 2026-09-24
-    @updated 2026-09-24
-
-    @description
-    Avatar circular: muestra imagen si se provee $src, en caso contrario
-    las iniciales del nombre sobre fondo neutro. $tone permite recolorear
-    el fondo (default, sospechoso, tramposo) reutilizando los mismos
-    tokens de estado que x-ui.badge.
+    Avatar circular con imagen o iniciales y tonos de estado.
 
     @changelog
-    - 2026-09-24  [Alisson D. Alvarado]  feat: creación inicial del componente.
-    - 2026-10-12  [Diego Tejerina]  fix: las iniciales se limitan a 2 (primera
-      letra del primer y del último nombre/apellido) en vez de una por cada
-      palabra; con nombres de 3 o 4 palabras el círculo quedaba con las letras
-      amontonadas en vez de las 2 que pide el diseño.
-    - 2026-10-12  [Diego Tejerina]  fix: el tono 'default' pasa de gris a azul
-      claro (pedido explícito: "azul claro normal"). Se agrega un anillo
-      blanco (`ring-2 ring-neutral-primary`) al círculo: en una fila
-      resaltada en amarillo/rojo por observación, el fondo del avatar
-      'sospechoso'/'tramposo' usa EXACTAMENTE los mismos tokens que el
-      resaltado de la fila (están pensados para verse juntos), así que el
-      círculo se fundía con la fila y parecía solo texto suelto. El anillo lo
-      separa visualmente sin cambiar el color de ninguno de los dos.
+    - [Alisson D. Alvarado] Componente inicial.
+    - [Diego Tejerina] Límite de iniciales y contraste del avatar.
 --}}
 
 @props([

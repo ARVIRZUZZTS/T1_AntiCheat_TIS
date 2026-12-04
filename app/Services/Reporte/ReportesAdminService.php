@@ -5,29 +5,11 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-11-30
- *
- * @description
- * Reportes generales / del sistema para el administrador (distintos de los
- * reportes por examen del docente). Son de solo lectura y alimentan las
- * subsecciones de la sección "Reportes" del admin:
- *
- *  - Docentes: cada docente con su estado, cuántos cursos tiene y cuántos
- *    alumnos distintos suman esos cursos.
- *  - Cursos: cada curso con su docente, estado, cantidad de alumnos y de
- *    exámenes.
- *  - Sistema: métricas de funcionamiento (usuarios por rol y por estado,
- *    totales de cursos/exámenes/estudiantes, últimos backups y actividad de la
- *    bitácora).
- *
- * Las listas largas se devuelven como query builder para que la vista las
- * pagine (sin N+1: los conteos van como subconsultas en la misma consulta).
+ * Reportes administrativos de docentes, cursos y sistema.
+ * Las listas se paginan y sus conteos usan subconsultas para evitar N+1.
  *
  * @changelog
- * - 2026-11-30  [T1]  feat: reportes generales del administrador.
- *
- * @see  App\Livewire\Admin\Reportes
- * @see  App\Services\Backup\GestionarRespaldosService
+ * - [T1] Reportes generales del administrador.
  */
 
 namespace App\Services\Reporte;

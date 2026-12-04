@@ -5,46 +5,14 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-22
- *
  * @updated 2026-11-23
  *
- * @description
- * Invitaciones recibidas a un examen compartido (HU 132): listar, aceptar
- * asociando el examen a cursos propios (en el mismo paso) y rechazar.
- *
- * Un examen compartido es el mismo examen para los docentes que lo comparten;
- * asociarlo a cursos del invitado sirve para que los estudiantes de esos
- * cursos entren a las aulas del examen y para que lo vean los auxiliares de
- * esos cursos. Al aceptar:
- *
- *  1. la invitacion pasa a "aceptado";
- *  2. el invitado recibe su configuracion del examen (la fila que agrupa a
- *     sus estudiantes inscritos). No se copian reglas ni materiales: son los
- *     del examen, los mismos para todos sus docentes;
- *  3. el examen queda en los cursos elegidos (`examen_curso`) y se inscriben
- *     sus estudiantes (`estudiante_examen`);
- *  4. se notifica a quien invito.
- *
- * Todo va en una transaccion y con consultas de conjunto (INSERT ... SELECT):
- * cada viaje a la base remota pesa (~400 ms) y antes eran mas de 40 viajes
- * (uno por estudiante, por regla, por material...); ahora son una docena,
- * sin importar cuantos estudiantes o reglas haya.
+ * Acepta o rechaza invitaciones a exámenes compartidos (HU 132).
+ * Al aceptar, asocia los cursos e inscribe estudiantes en una transacción.
+ * Las reglas y materiales se comparten desde el examen, sin copiarlos.
  *
  * @changelog
- * - 2026-11-22  [Valery D. Ortuno P]  feat: creacion inicial (HU 132).
- * - 2026-11-23  [Valery D. Ortuno P]  perf: aceptar y asociar en un solo paso y
- *   con consultas de conjunto; rechazar liviano; una sola lista con las
- *   pendientes y las aceptadas que aun no tienen curso.
- * - 2026-11-23  [Valery D. Ortuno P]  fix: aceptar ya no copia reglas ni
- *   materiales al invitado; el examen compartido usa los del examen.
- * - 2026-11-23  [Valery D. Ortuno P]  perf: la validacion de los cursos viaja en
- *   la misma consulta que bloquea la invitacion.
- * - 2026-11-28  [Valery D. Ortuno P]  refactor: se quita `asociar()` y la lista
- *   ya no trae aceptadas sin curso: aceptar elige los cursos en el mismo paso.
- *
- * @see  App\Livewire\Invitaciones\Index
- * @see  App\Services\Examen\ConfiguracionExamenDocenteService::crearPara()
+ * - [Valery D. Ortuno P] Respuesta y asociación de cursos en un paso.
  */
 
 namespace App\Services\Invitacion;

@@ -5,21 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Datos ya normalizados para dar de alta un auxiliar. El `tipoAuxiliar` decide
- * si lleva código SIS: 'UMSS' lo exige (identidad y unicidad), 'externo' no. El
- * carnet (cédula) es opcional para todos y es el documento que alimenta la
- * contraseña. El alta nunca otorga el permiso de coordinador: eso va después en
- * las asignaciones.
+ * Datos normalizados para crear un auxiliar; el permiso de coordinación se asigna después.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (alta de auxiliar).
- * - 2026-11-29  [Diego Tejerina]  refactor: se quita `puedeCrearAuxiliares`; el
- *   permiso de coordinador ya no se pide ni se otorga al crear (va en asignar).
- *
- * @see  App\Services\Auxiliar\CrearAuxiliarService
+ * - [Diego Tejerina] Datos de alta y separación de permisos de coordinación.
  */
 
 namespace App\Support\DTO;

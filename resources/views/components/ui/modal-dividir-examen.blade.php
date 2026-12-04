@@ -1,23 +1,12 @@
 {{--
     @file    modal-dividir-examen.blade.php
     @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
-    @created 2026-10-25
     @updated 2026-10-26
 
-    @description
-    Modal de vista previa para la division de examen por ambientes.
-    Muestra cada ambiente, su rango o criterio y la cantidad de estudiantes
-    asignados, con botones Cancelar y Confirmar division. Al confirmar, delega
-    en el endpoint que usa DividirExamenService y avisa a la vista para abrir
-    el modal de exito.
+    Vista previa y confirmación de división de examen por ambientes.
 
     @changelog
-    - 2026-10-25  [Alisson D. Alvarado]  feat: creacion inicial del modal de vista previa de division.
-    - 2026-10-26  [Alisson D. Alvarado]  fix: corrige el selector CSRF, usa la ruta nombrada
-      y muestra el error de la division sin cerrar el modal.
-
-    @see  resources/views/partials/examenes-curso.blade.php
-    @see  App\Http\Controllers\Api\DividirExamenController
+    - [Alisson D. Alvarado] Vista previa, confirmación y manejo de errores.
 --}}
 
 @props([])

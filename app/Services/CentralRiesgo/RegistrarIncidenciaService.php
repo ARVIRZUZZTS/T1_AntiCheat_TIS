@@ -5,52 +5,14 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-10-25
- *
- * @updated 2026-10-26
- * @updated 2026-11-07
  * @updated 2026-11-22
  *
- * @description
- * Registro de una incidencia en la central de riesgos desde el monitor en vivo
- * (HU 5). Es el único camino de registro: lo usan el registro rápido del
- * ingreso, el del monitor y el del estudiante no inscrito.
- *
- * Reglas:
- *  - Tipo según el rol del registrador: un docente registra `tramposo`
- *    (confirmado) y un auxiliar `sospechoso` (en revisión); el tipo es
- *    también el estado de la incidencia.
- *  - Uno o varios motivos, todos de la lista del origen
- *    (Motivo::paraIngreso() o paraMonitor()); se guardan en
- *    `central_riesgo_motivo`. La descripción admite hasta 300 caracteres y es
- *    obligatoria si "Otro" está entre los elegidos.
- *  - Si el SIS no existe en la base, se da de alta al estudiante con los datos
- *    que dio (SIS, nombres y apellidos, obligatorios) como no verificado. El
- *    SIS de un estudiante nuevo tiene 9 dígitos, sí o sí; uno que ya está en
- *    la base se acepta como está (hay datos de prueba con 8).
- *  - Curso: si el estudiante está inscrito en el examen, el de su inscripción;
- *    si no, el primer curso del registrador en ese examen (para un auxiliar,
- *    el primero que tiene asignado).
- *
- * Los errores de validación se lanzan como InvalidArgumentException con un
- * mensaje para mostrar (el monitor los muestra tal cual).
+ * Registra incidencias desde el monitor (HU 5), incluidas las de no inscritos.
+ * El rol determina el estado y se admiten varios motivos según el origen.
+ * Los estudiantes nuevos requieren SIS de nueve dígitos y quedan sin verificar.
  *
  * @changelog
- * - 2026-10-25  [Valery D. Ortuno P]  feat: creación inicial del servicio.
- * - 2026-10-26  [Valery D. Ortuno P]  perf: el estudiante y su inscripción salen
- *   de una sola consulta, y la incidencia llega a las notificaciones con el
- *   estudiante ya cargado (no lo vuelven a consultar): dos viajes menos.
- * - 2026-11-07  [Valery D. Ortuno P]  feat: varios motivos por incidencia
- *   (`central_riesgo_motivo`, vía MotivosIncidencia).
- * - 2026-11-07  [Valery D. Ortuno P]  fix: el SIS de un estudiante que se da
- *   de alta desde el registro tiene 9 dígitos (antes se aceptaban 8 o 9).
- * - 2026-11-22  [Valery D. Ortuno P]  feat: en un examen compartido la incidencia
- *   usa la inscripcion del estudiante en cualquier curso del examen (control
- *   de aula, HU 132), prefiriendo la del docente que mira.
- *
- * @see  App\Support\DTO\RegistroIncidenciaDTO
- * @see  App\Livewire\Monitoreo\MonitorEnVivo
- * @see  App\Services\Notificacion\NotificacionService
+ * - [Valery D. Ortuno P] Registro, motivos múltiples y exámenes compartidos.
  */
 
 namespace App\Services\CentralRiesgo;

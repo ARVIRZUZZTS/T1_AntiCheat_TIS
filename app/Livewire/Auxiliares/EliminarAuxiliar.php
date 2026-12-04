@@ -5,30 +5,14 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
  * @updated 2026-11-28
  *
- * @description
- * Componente Livewire de la subsección "Eliminar auxiliar", con el formato de
- * "Eliminar examen": tabla paginada (8 por página) de los auxiliares del
- * usuario con lo que tienen asociado y la acción "Eliminar", más una búsqueda
- * dinámica (nombre, correo, SIS o carnet, o curso). Al presionar "Eliminar":
- * si el auxiliar tiene algo asociado (cursos activos, cursos o exámenes de
- * antes) se muestra el aviso dentro de su fila y no se abre el modal; si no,
- * se abre el modal de confirmación y la eliminación lógica la hace
- * EliminarAuxiliarService (policy + guardas + transacción + lockForUpdate). Al
- * terminar se muestra el modal "Auxiliar eliminado con exito".
+ * Búsqueda y confirmación de eliminación lógica de auxiliares.
+ * Las asociaciones existentes impiden la eliminación y muestran un aviso.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial.
- * - 2026-11-28  [Valery D. Ortuno P]  refactor: formato de Eliminar examen; solo
- *   se elimina al auxiliar sin nada asociado y, si no, el aviso sale en su fila;
- *   se quitan los filtros de materia y estado (la búsqueda incluye los cursos).
- *
- * @see  App\Services\Auxiliar\ListarAuxiliaresEliminablesService
- * @see  App\Services\Auxiliar\EliminarAuxiliarService
- * @see  App\Policies\UsuarioPolicy
+ * - [Diego Tejerina] Componente de eliminación.
+ * - [Valery D. Ortuno P] Avisos por asociaciones y búsqueda por curso.
  */
 
 namespace App\Livewire\Auxiliares;

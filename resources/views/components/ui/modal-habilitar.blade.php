@@ -1,31 +1,11 @@
 {{--
     @file    modal-habilitar.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
-    @created 2026-09-26
-    @updated 2026-09-26
-
-    @description
-    Componente UI Blade reutilizable para el modal de confirmación de
-    habilitación de un estudiante (issue #25): título, texto informativo y
-    los botones Habilitar / Cancelar (ambos azules, sin campo de motivo — a
-    diferencia de x-ui.modal-deshabilitar, que sí lo requiere). Sigue el
-    mismo patrón dual Livewire/Alpine que ese componente, y además cierra
-    con clic fuera del modal y con Esc (criterio 3 de la issue #25).
+    Modal de confirmación de habilitación compatible con Livewire y Alpine (#25).
+    El texto del estudiante y SIS permanece unido para la prueba de interfaz.
 
     @changelog
-    - 2026-09-26  [Diego Tejerina]  feat: creación inicial del componente UI.
-    - 2026-10-12  [Diego Tejerina]  fix: los botones del footer se apilan en
-      mobile (flex-col, ancho completo) y vuelven a quedar en fila desde
-      sm:, para que sean consistentes con el resto de modales del sistema.
-    - 2026-10-12  [Diego Tejerina]  nota: el SIS de "Estudiante: X (SIS: Y)"
-      queda a propósito SIN font-mono (a diferencia de la tabla y las demás
-      pantallas). ModalHabilitarSoloTest busca el texto literal completo
-      ("Estudiante: Ana Lopez (SIS: 202201013)") y un <span> en medio lo
-      parte en dos strings. Envolverlo rompía ese assert.
-
-    @see  resources/views/pages/curso-detalle.blade.php
-    @see  resources/views/livewire/examenes/estudiantes-curso.blade.php
-    @see  resources/views/components/ui/modal-deshabilitar.blade.php
+    - [Diego Tejerina] Modal de habilitación y adaptación móvil.
 --}}
 
 @props([

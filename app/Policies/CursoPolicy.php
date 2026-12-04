@@ -5,30 +5,15 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-10-24
- *
  * @updated 2026-11-20
  *
- * @description
- * Autoriza la gestión de un curso (ver su detalle y sus exámenes) solo al
- * docente responsable del curso (`curso.sis_doc`), y la creación de exámenes
- * solo si además el curso sigue en curso. La eliminación queda reservada al
- * docente que creó el curso. Los cursos archivados son estrictamente de solo
- * lectura: ninguna capacidad de escritura aplica sobre ellos.
+ * Autoriza la gestión de cursos según su propietario y estado.
+ * Los cursos archivados son de solo lectura hasta su restauración.
  *
  * @changelog
- * - 2026-10-24  [Valery D. Ortuno P]  feat: creación inicial de la policy.
- * - 2026-10-24  [Valery D. Ortuno P]  feat: crearExamen() impide crear
- *   exámenes en un curso finalizado (HU 11).
- * - 2026-11-16  [Alex Candia]  feat: eliminar() reserva el borrado al docente
- *   dueño del curso, sin incluir a los invitados.
- * - 2026-11-20  [Equipo T1]  feat: archivar() y bloqueo de escrituras para
- *   cursos archivados (HU #321 · Task #323).
- * - 2026-11-20  [Equipo T1]  feat: restaurar() permite volver a `EnCurso` un
- *   curso archivado del docente propietario (HU #322 · Task #325).
- *
- * @see  App\Http\Controllers\CursoController
- * @see  App\Http\Controllers\ExamenController
+ * - [Valery D. Ortuno P] Gestión del curso y creación de exámenes.
+ * - [Alex Candia] Eliminación reservada al propietario.
+ * - [Equipo T1] Archivo, restauración y bloqueo de escrituras.
  */
 
 namespace App\Policies;

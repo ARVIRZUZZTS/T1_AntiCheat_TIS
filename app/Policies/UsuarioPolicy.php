@@ -5,38 +5,13 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Autoriza acciones sobre una cuenta de usuario. Por ahora solo la eliminación
- * lógica de un auxiliar (subsección "Eliminar auxiliar"):
- *
- *  - El objetivo debe ser un auxiliar.
- *  - Nadie puede eliminarse a sí mismo.
- *  - El **docente responsable** (`id_docente_responsable`) puede eliminar a sus
- *    auxiliares.
- *  - El auxiliar coordinador no elimina: solo crea y asigna auxiliares.
- *
- * Laravel descubre la policy por convención de nombre (modelo `Usuario` →
- * `UsuarioPolicy`), igual que `CursoPolicy` y `ExamenPolicy`.
- *
- * El administrador gestiona a todos los usuarios (docentes y auxiliares), con
- * tres protecciones que valen también contra otro administrador:
- *
- *  - Nadie puede actuar sobre el usuario administrador **protegido**
- *    (`es_protegido`): no se lo elimina, deshabilita ni se le quita el rol.
- *  - Nadie puede eliminarse ni deshabilitarse a sí mismo.
- *  - Solo un administrador entra a la gestión de usuarios.
+ * Autoriza la gestión de usuarios y la eliminación de auxiliares.
+ * Impide actuar sobre la propia cuenta o sobre el administrador protegido.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial con eliminar().
- * - 2026-11-28  [Valery D. Ortuno P]  fix: solo el docente responsable
- *   elimina; el auxiliar coordinador ya no puede eliminar.
- * - 2026-11-30  [T1]  feat: gestión de usuarios del administrador y protección
- *   del administrador protegido (eliminar/deshabilitar/quitar rol).
- *
- * @see  App\Services\Auxiliar\EliminarAuxiliarService
- * @see  App\Services\Usuario\GestionarUsuarioService
+ * - [Diego Tejerina] Autorización para eliminar auxiliares.
+ * - [Valery D. Ortuno P] Restricción al docente responsable.
+ * - [T1] Gestión administrativa y protección del administrador.
  */
 
 namespace App\Policies;

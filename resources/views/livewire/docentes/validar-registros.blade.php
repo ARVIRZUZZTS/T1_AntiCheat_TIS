@@ -1,22 +1,10 @@
 {{--
     @file    validar-registros.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
-    @created 2026-11-08
-
-    @description
-    Vista del componente ValidarRegistros (HU 26): cards de los docentes
-    pendientes de validación con su contador "X de 2 verificaciones", los
-    docentes que ya aprobaron y los botones Aprobar / Desaprobar. Aprobar abre
-    una confirmación; Desaprobar pide un motivo obligatorio (hasta 300).
-
-    Una columna en móvil, dos en tablet y tres en pantallas grandes; los
-    botones ocupan todo el ancho de la card en móvil. El margen exterior es el
-    mismo de las demás pantallas (el layout no pone ninguno).
+    Solicitudes docentes pendientes con aprobación y rechazo (HU 26).
 
     @changelog
-    - 2026-11-08  [Valery D. Ortuno P]  feat: creación inicial (HU 26).
-
-    @see  App\Livewire\Docentes\ValidarRegistros
+    - [Valery D. Ortuno P] Vista de validación de registros.
 --}}
 
 @php

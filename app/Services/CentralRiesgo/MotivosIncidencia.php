@@ -5,24 +5,10 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-07
- *
- * @description
- * Acceso a los motivos de las incidencias (`central_riesgo_motivo`): una
- * incidencia puede tener varios. Concentra en un lugar cómo se guardan y cómo
- * se leen, para que el registro, la central de riesgos y los reportes no
- * repitan la consulta.
- *
- *  - guardar(): una fila por motivo, dentro de la transacción del registro.
- *  - seleccionar(): suma a una consulta de `central_riesgo` sus motivos en un
- *    texto separado por comas (subconsulta), así una lista sigue siendo una
- *    sola consulta. Motivo::lista() y Motivo::etiquetas() lo leen.
+ * Centraliza la lectura y el registro de motivos múltiples por incidencia.
  *
  * @changelog
- * - 2026-11-07  [Valery D. Ortuno P]  feat: creación inicial (motivos múltiples).
- *
- * @see  App\Enums\Motivo
- * @see  database/migrations/2026_11_07_000001_motivos_multiples_incidencia.php
+ * - [Valery D. Ortuno P] Almacenamiento y consulta de motivos múltiples.
  */
 
 namespace App\Services\CentralRiesgo;

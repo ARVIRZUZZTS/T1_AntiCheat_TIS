@@ -5,24 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-28
- *
- * @description
- * Interpreta un `nombre_curso` heredado (texto libre) para separar la materia
- * del número de grupo, en la migración de datos. Tolera los formatos que
- * aparecen en la base: "Materia - Grupo 2", "Materia Grupo 2", "Materia G1",
- * "Materia - 2". Si no se reconoce un grupo, devuelve la materia completa y
- * grupo null (se reporta para revisión manual). No modifica tildes ni
- * mayúsculas de la materia: la comparación con el catálogo se hace aparte, con
- * Validadores::normalizarNombreMateria.
- *
- * Es una utilidad pura de formato, sin lógica de negocio (arquitectura.md).
+ * Separa materia y grupo en nombres heredados; devuelve grupo null si no lo reconoce.
  *
  * @changelog
- * - 2026-11-28  [Diego Tejerina]  feat: creación inicial.
- *
- * @see  App\Support\NombreCurso
- * @see  App\Console\Commands\AsignarMateriaGrupoCursos
+ * - [Diego Tejerina] Interpretación de nombres de curso heredados.
  */
 
 namespace App\Support;

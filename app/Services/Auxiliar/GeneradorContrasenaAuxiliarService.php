@@ -5,27 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Genera la contraseña en claro de un auxiliar. La diferencia con el docente es
- * el prefijo `AUX-`.
- *
- *  - Con documento (código SIS o carnet): `AUX-` + iniciales de las dos
- *    primeras palabras del nombre + el documento + iniciales de las dos
- *    primeras palabras del apellido, todo en mayúsculas. Si un campo tiene una
- *    sola palabra, su inicial se repite. Ej.: Manual Jorge / Camacho Flores /
- *    9479386 → `AUX-MJ9479386CF`.
- *  - Sin documento (externo sin carnet): `AUX-` + 10 caracteres aleatorios.
- *
- * Las tildes y la eñe se normalizan (Á→A, Ñ→N) y los apóstrofos o guiones se
- * ignoran al sacar la inicial. La contraseña se entrega en claro para enviarla
- * por correo; quien la persiste la guarda con hash y nunca se muestra.
+ * Genera contraseñas de auxiliar con prefijo AUX-; sin documento usa una parte aleatoria.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (regla AUX-).
- *
- * @see  App\Services\Auxiliar\CrearAuxiliarService
+ * - [Diego Tejerina] Generación de contraseña de auxiliar.
  */
 
 namespace App\Services\Auxiliar;

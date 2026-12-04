@@ -5,21 +5,11 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Aviso para quien corresponde saber que se creó una cuenta de auxiliar y que
- * sus credenciales ya se enviaron al auxiliar. NO lleva la contraseña. Lo
- * recibe el creador y, si el creador es un coordinador, también el docente
- * responsable.
- *
- * Reutiliza la configuración y el estilo del correo de registro de docentes.
+ * Avisa de la creación de un auxiliar al creador y, si corresponde, al docente.
+ * El aviso no incluye la contraseña.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (aviso al creador).
- *
- * @see  App\Services\Auxiliar\CrearAuxiliarService
- * @see  resources/views/emails/auxiliar-creado.blade.php
+ * - [Diego Tejerina] Aviso de cuenta creada.
  */
 
 namespace App\Mail;

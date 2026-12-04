@@ -5,20 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Reenvía las credenciales de un auxiliar: como la contraseña se guarda con
- * hash y no se puede recuperar, se regenera con la misma regla del alta
- * (`GeneradorContrasenaAuxiliarService`), se guarda el nuevo hash y se envía al
- * correo del auxiliar. El documento para la contraseña es el carnet (cédula);
- * si el auxiliar no tiene carnet, la contraseña es aleatoria.
+ * Regenera la contraseña del auxiliar y envía las credenciales por correo.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (reenvío = reseteo).
- *
- * @see  App\Services\Auxiliar\GeneradorContrasenaAuxiliarService
- * @see  App\Mail\CredencialesAuxiliarMail
+ * - [Diego Tejerina] Restablecimiento y reenvío de credenciales.
  */
 
 namespace App\Services\Auxiliar;

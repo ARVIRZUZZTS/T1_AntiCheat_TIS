@@ -1,21 +1,12 @@
 {{--
     @file    archivar-restaurar-curso.blade.php
     @author  OchoaCesar
-    @created 2026-11-22
     @updated 2026-11-29
 
-    @description
-    Página «Archivar curso»: una sola tabla con los cursos en curso primero y
-    los archivados al final. Solo se listan los activos con gestión del año
-    actual; los archivados no se filtran. Cada fila muestra la gestión, la
-    cantidad de estudiantes y su acción: «Archivar» en rojo para los activos y
-    «Restaurar» en gris para los archivados. Cada acción se confirma en su
-    modal y comparte el aviso inline de éxito.
+    Lista de cursos con acciones para archivar o restaurar.
 
     @changelog
-    - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
-      `lg`) cada curso se ve como tarjeta con todos sus datos; la tabla queda
-      desde `lg`.
+    - [Valery D. Ortuno P] Presentación adaptable a pantallas pequeñas.
 --}}
 
 @section('title', 'Archivar curso')

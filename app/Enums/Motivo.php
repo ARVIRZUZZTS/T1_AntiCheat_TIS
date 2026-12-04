@@ -5,43 +5,15 @@
  *
  * @author  Valery D. Ortuno P. <valerydariana98@gmail.com>
  *
- * @created 2026-09-29
- *
- * @updated 2026-10-10
- * @updated 2026-10-25
  * @updated 2026-11-07
  *
- * @description
- * Enum de dominio con los motivos por los que se puede registrar una incidencia
- * en la central de riesgos (tipo `motivo` de la base de datos).
- *
- * El `value` de cada caso es el texto exacto que guarda PostgreSQL, con
- * espacios y en minúscula; `etiqueta()` devuelve el texto que ve la persona.
- * Una incidencia puede tener varios motivos (`central_riesgo_motivo`). El
- * motivo `Otro` es genérico: cuando está entre los elegidos, la descripción
- * del hecho es obligatoria y va en `central_riesgo.detalle_motivo`.
- * `lista()` y `etiquetas()` ordenan y muestran varios motivos juntos
- * ("Motivo 1 · Motivo 2").
- *
- * Los motivos que se ofrecen dependen de dónde se registra la incidencia en el
- * monitor en vivo: `paraIngreso()` al registrar el ingreso y `paraMonitor()`
- * durante el examen. Es la única fuente de esas dos listas: la usan los modales
- * y la validación del servidor.
- *
- * @see  App\Services\CentralRiesgo\RegistrarIncidenciaService
+ * Motivos de incidencia: sus valores deben coincidir con el enum de PostgreSQL.
+ * Las listas de ingreso y monitor se comparten entre los modales y la validación.
+ * Una incidencia admite varios motivos; «Otro» exige describir el hecho.
  *
  * @changelog
- * - 2026-09-29  [Valery D. Ortuno P]  feat: creación inicial del enum (#70).
- * - 2026-10-10  [Alex Candia]  fix: los valores pasan a llevar espacios
- *   (`intento de ingreso no autorizado`), que es como los guarda el enum `motivo`
- *   de PostgreSQL. Con guiones bajos el registro de incidencias fallaba al
- *   insertar, porque ningún valor del enum existía en la base.
- * - 2026-10-25  [Valery D. Ortuno P]  feat: motivo `EnExamenSinRegistroDeIngreso`,
- *   listas paraIngreso() y paraMonitor() (antes repetidas en el modal), y
- *   etiquetas sin acentos; "Intento de ingreso a examen no autorizado" pasa a
- *   "Intento de ingreso sin autorizacion" (HU 5).
- * - 2026-11-07  [Valery D. Ortuno P]  feat: lista() y etiquetas() para las
- *   incidencias con varios motivos.
+ * - [Valery D. Ortuno P] Motivos, listas por vista y selección múltiple.
+ * - [Alex Candia] Valores compatibles con PostgreSQL.
  */
 
 namespace App\Enums;

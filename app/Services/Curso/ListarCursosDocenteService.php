@@ -5,75 +5,16 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-10-24
- *
- * @updated 2026-10-26
- * @updated 2026-11-09
- * @updated 2026-11-23
- * @updated 2026-11-24
  * @updated 2026-11-30
  *
- * @description
- * Lista los cursos de un docente para las secciones Cursos y Exámenes.
- *
- * - `conMetricas()`: solo sus cursos con las métricas de
- *   ListarMateriasConMetricasService, primero los activos y después los
- *   archivados (filtro Archivados de Ver cursos), cada grupo del más reciente
- *   al más antiguo.
- *   Los cursos compartidos por invitación ya no se listan: las invitaciones
- *   son por examen y se manejan en la sección Exámenes (`activos()`).
- * - `activos()`: solo los cursos en curso propios, para elegir uno en
- *   Exámenes. Un examen compartido aparece en el curso propio del invitado
- *   (al aceptar lo asocia a sus cursos), no en el curso del otro docente.
- * - `archivables()`: los cursos en curso propios, de cualquier año (también
- *   sin gestión), para la subsección «Archivar curso» (no se pueden archivar
- *   cursos compartidos).
- *
- * El orden se aplica acá y no en ListarMateriasConMetricasService porque ese
- * servicio también alimenta a Reportes, que depende de su orden por id.
+ * Lista los cursos propios del docente para Cursos y Exámenes.
+ * El orden se aplica aquí porque Reportes depende del orden por id del servicio de métricas.
  *
  * @changelog
- * - 2026-10-24  [Valery D. Ortuno P]  feat: creación inicial del servicio.
- * - 2026-10-24  [Valery D. Ortuno P]  feat: cada curso de conMetricas() trae su
- *   gestión con año ("Segundo semestre 2026") para la lista de cursos.
- * - 2026-10-26  [Valery D. Ortuno P]  perf: los cursos del docente y sus
- *   gestiones salen de una sola consulta (antes eran dos).
- * - 2026-11-09  [Diegootm]  fix: la lista de Cursos ya no incluye cursos
- *   invitados ni las claves `invitado`/`es_anfitrion` — el criterio era
- *   incorrecto, las invitaciones son por examen y solo se manejan en Exámenes
- *   (ahí `activos()` sigue marcando el curso anfitrión).
- * - 2026-11-21  [Equipo T1]  feat: agrega `archivados()` para la vista
- *   Restaurar curso (Refs #326).
- * - 2026-11-21  [Equipo T1]  feat: `archivables()` para la vista de archivado.
- * - 2026-11-23  [Valery D. Ortuno P]  fix: `activos()` ya no suma los cursos del
- *   otro docente de un examen compartido: el invitado veia en Exámenes todos
- *   los exámenes de esos cursos, incluso los que no le compartieron. El
- *   examen compartido sale en su propio curso. Se quita `es_anfitrion` del
- *   curso (la vista ya no lo usaba).
- * - 2026-11-23  [OchoaCesar]  feat: `gestionesPorCurso()` expone la gestión con
- *   año de cualquier curso propio (activo o archivado) para la lista única de
- *   «Archivar/Restaurar cursos», con el mismo formato que «Ver cursos».
- * - 2026-11-23  [Valery D. Ortuno P]  fix: `conMetricas()` vuelve a incluir los
- *   cursos archivados, para el filtro Archivados de Ver cursos (sale la
- *   subopcion "Cursos archivados" del sidebar). Editar curso ya filtra solo
- *   los activos.
- * - 2026-11-24  [OchoaCesar]  feat: `archivables()` solo devuelve los cursos en
- *   curso con gestión del año actual (Refs #326); los archivados no se filtran.
- * - 2026-11-24  [Equipo T1]  fix: `cursosConGestion()` es publica para que el
- *   selector de exámenes etiquete también cursos finalizados o compartidos.
- * - 2026-11-30  [Valery D. Ortuno P]  feat: `ordenarPorGestion()` ordena una
- *   lista de cursos por gestión, de la más reciente a la más antigua, y
- *   alfabéticamente dentro de la misma gestión (lista de «Archivar curso»).
- * - 2026-11-30  [Valery D. Ortuno P]  fix: `archivables()` ya no filtra por
- *   la gestión del año actual: un curso en curso de un año anterior (o sin
- *   gestión) también se puede archivar.
- * - 2026-11-30  [Valery D. Ortuno P]  feat: `conEstudiantes()` para el
- *   selector de «Ver estudiantes» y «Habilitar estudiantes» (solo cursos
- *   activos con estudiantes).
- *
- * @see  App\Services\Curso\ListarMateriasConMetricasService
- * @see  App\Http\Controllers\CursoController
- * @see  App\Http\Controllers\ExamenController
+ * - [Valery D. Ortuno P] Listados, métricas, orden y filtros de cursos.
+ * - [Diegootm] Exclusión de cursos invitados.
+ * - [Equipo T1] Listados para archivar y restaurar cursos.
+ * - [OchoaCesar] Gestiones para cursos propios.
  */
 
 namespace App\Services\Curso;

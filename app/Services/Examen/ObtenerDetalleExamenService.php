@@ -5,35 +5,13 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-19
- *
  * @updated 2026-11-23
  *
- * @description
- * Arma el detalle de solo lectura de un examen para "Ver examenes": tipo,
- * fecha, horario y duracion, ambientes, quien lo creo, los docentes del examen
- * (creador, invitados que aceptaron y docentes de sus cursos) con los cursos que
- * cada uno vinculo, y las reglas y los materiales permitidos (del catalogo y los
- * escritos a mano).
- *
- * Las reglas y los materiales son los del examen, los mismos para todos sus
- * docentes (un examen compartido es uno solo), como en el monitor en vivo.
- *
- * Cada consulta a la base remota pesa (~380 ms), asi que todo sale en dos:
- * una para los datos del examen, que de paso dice si el docente puede verlo
- * (lo creo, gestiona uno de sus cursos, tiene su configuracion o acepto la
- * invitacion), y otra (UNION ALL) para todas las listas. Asi el endpoint no
- * necesita cargar el examen ni consultar permisos por separado.
+ * Prepara el detalle de examen para docentes y auxiliares autorizados.
+ * Las reglas y materiales pertenecen al examen compartido.
  *
  * @changelog
- * - 2026-11-19  [Valery D. Ortuno P]  feat: creacion inicial.
- * - 2026-11-23  [Valery D. Ortuno P]  fix: reglas y materiales del examen, no de
- *   la configuracion de cada docente: en un examen compartido son los mismos.
- * - 2026-11-28  [Valery D. Ortuno P]  feat: tambien lo ve el auxiliar asignado
- *   al examen (por su curso activo o suelto), para su Ver examenes.
- *
- * @see  App\Http\Controllers\Api\ExamenDetalleController
- * @see  App\Services\Monitoreo\GenerarReporteAsistenciaService
+ * - [Valery D. Ortuno P] Detalle compartido y acceso de auxiliares.
  */
 
 namespace App\Services\Examen;

@@ -1,25 +1,12 @@
 {{--
     @file    modal-registro-ingreso.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-09-29
     @updated 2026-10-10
 
-    @description
-    Componente UI Blade reutilizable para el modal de registro de ingreso de
-    un estudiante a un examen (M1). Muestra el banner de habilitación, la
-    ficha del estudiante y sus datos, y los botones Confirmar / Cancelar /
-    Rechazar. Se abre con el evento 'abrir-modal-ingreso' recibiendo un
-    objeto con los datos del estudiante. Sigue el patrón Alpine de los otros
-    modales del sistema.
+    Modal de registro de ingreso; recibe los datos mediante `abrir-modal-ingreso`.
 
     @changelog
-    - 2026-09-29  [David E. Chavez T.]  feat: creación inicial del componente.
-    - 2026-10-10  [David E. Chavez T.]  refactor: se reemplaza el input de
-      hora manual por banner de estado + ficha + filas de detalle, siguiendo
-      el diseño de plan_modales.md (sección 4).
-
-    @see  resources/views/pages/monitoreo.blade.php
-    @see  resources/views/partials/modales/banner-estado.blade.php
+    - [David E. Chavez T.] Modal de ingreso con estado y datos del estudiante.
 --}}
 
 @props([])

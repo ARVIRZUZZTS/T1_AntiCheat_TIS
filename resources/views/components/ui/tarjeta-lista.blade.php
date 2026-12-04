@@ -1,25 +1,11 @@
 {{--
     @file    tarjeta-lista.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
-    @created 2026-11-29
-
-    @description
-    Tarjeta de una fila de tabla en pantallas chicas, con el mismo orden en
-    todas las listas: titulo (la primera columna), subtitulo opcional y la
-    etiqueta opcional (por ejemplo "Coordinador"); debajo los datos del resto
-    de columnas en dos columnas (slot por defecto, con x-ui.dato-tarjeta); el
-    aviso de bloqueo si lo hay (slot `aviso`) y al final la accion a todo el
-    ancho (slot `acciones`), separada por una linea.
-
-    Los atributos (wire:key, x-show, data-*) pasan al <li>, para que la tarjeta
-    se oculte o se identifique igual que su fila de la tabla.
+    Tarjeta móvil con datos, aviso y acciones opcionales.
+    Los atributos se aplican al elemento de lista para Livewire y Alpine.
 
     @changelog
-    - 2026-11-29  [Valery D. Ortuno P]  feat: creacion inicial (vista mobile de
-      las listas de eliminar, archivar y auxiliares).
-
-    @see  resources/views/components/ui/lista-tarjetas.blade.php
-    @see  resources/views/components/ui/dato-tarjeta.blade.php
+    - [Valery D. Ortuno P] Tarjeta adaptable para listas móviles.
 --}}
 
 @props([

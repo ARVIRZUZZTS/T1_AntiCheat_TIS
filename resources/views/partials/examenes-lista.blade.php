@@ -1,65 +1,15 @@
 {{--
     @file    examenes-lista.blade.php
     @author  Alex Candia
-    @created 2026-11-18
-    @updated 2026-11-18
-    @updated 2026-11-19
-    @updated 2026-11-20
-    @updated 2026-11-22
-    @updated 2026-11-23
-    @updated 2026-11-24
-    @updated 2026-11-29
     @updated 2026-11-30
 
-    @description
-    Listado exclusivo de la subopción «Ver examenes». No contiene la barra de
-    pestañas ni los formularios, selectores o modales de Crear, Editar,
-    Eliminar, Invitar o Dividir: esas acciones viven en sus propias páginas del
-    submenú.
-
-    Un selector acota la lista a un curso. Cada tarjeta muestra el examen y un
-    botón "Ver detalle" que abre un modal con toda su información (tipo, fecha,
-    horario, duración, cursos, ambientes, quien lo creó, reglas y materiales
-    permitidos), que llega de GET /api/examenes/{examen}/detalle.
+    Listado de exámenes con filtro por curso y detalle en un modal.
+    Las URLs configurables permiten reutilizarlo para docentes y auxiliares.
 
     @changelog
-    - 2026-11-18  [Alex Candia]  feat: listado propio de "Ver lista de examenes".
-    - 2026-11-19  [Valery D. Ortuno P]  refactor: la lista es solo de consulta:
-      sale "Eliminar" (queda en la página Eliminar examen) y el código de las
-      otras pestañas que no se usaba; entra "Ver detalle" con su modal, con el
-      mismo formato que el detalle de la central de riesgos (docentes del
-      examen con sus cursos, tipo con mayuscula y reglas con viñetas). Se
-      quita el icono de la tarjeta.
-    - 2026-11-19  [Valery D. Ortuno P]  perf: el detalle abre al instante con
-      los datos de la tarjeta y solo espera docentes, reglas y materiales; se
-      pide al pasar el mouse por "Ver detalle" y queda guardado para reabrirlo.
-    - 2026-11-22  [Valery D. Ortuno P]  fix: el selector de curso muestra solo el
-      nombre; se quita "(Anfitrion)", que es de un examen compartido y no de un
-      curso.
-    - 2026-11-23  [Valery D. Ortuno P]  style: tarjeta con el formato de Ver
-      cursos: el tipo de examen como titulo y debajo, mas suave, "Curso:" con
-      el nombre del curso; luego fecha y horario, y "Ver detalle". Se quitan
-      ambientes e ingresos de la tarjeta (estan en el detalle). Si es
-      anfitrion ya no sale tambien "Propio". Espacio entre el filtro y su
-      numero ("Todos 35"). El selector de curso vuelve a mostrar solo el nombre.
-    - 2026-11-24  [Valery D. Ortuno P]  style: el selector de curso es mas ancho en
-      escritorio (en movil sigue ocupando todo el ancho).
-    - 2026-11-28  [Valery D. Ortuno P]  feat: las URLs del listado y del detalle
-      se pueden pasar desde la pagina, asi Ver examenes del auxiliar usa esta
-      misma vista con sus examenes asignados.
-    - 2026-11-20  [OchoaCesar]  refactor: la eliminación de examen pasa a la
-      página propia /examenes/eliminar (subopción del sidebar); se retiran de
-      aquí el botón "Eliminar" de la tarjeta, el aviso de bloqueo y sus
-      modales.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`) la
-      barra con el selector de curso y los filtros se queda fija debajo del
-      header al bajar (`barra-fija`).
-    - 2026-11-30  [Valery D. Ortuno P]  feat: el texto de la lista vacia se puede
-      pasar desde la pagina ($mensajeVacio); el auxiliar ve "No hay examenes
-      disponibles.".
-
-    @see  App\Http\Controllers\Api\ExamenDetalleController
-    @see  resources/views/pages/examenes.blade.php
+    - [Alex Candia] Listado inicial de exámenes.
+    - [Valery D. Ortuno P] Detalle, filtros y reutilización para auxiliares.
+    - [OchoaCesar] Separación de la eliminación en su propia página.
 --}}
 
 @php

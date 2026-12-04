@@ -7,19 +7,13 @@ namespace App\Support\DTO;
  *
  * @author  Equipo T1
  *
- * @created 2026-11-21
- *
  * @updated 2026-11-24
  *
- * @description
  * Resumen de la carga de una lista de estudiantes a un curso.
  *
  * @changelog
- * - 2026-11-21  [Equipo T1]  feat: DTO de resultado de carga (HU 25).
- * - 2026-11-23  [Equipo T1]  feat: `habilitados`, `deshabilitados` y `reemplazo`
- *   para el resumen del banner de éxito y el cruce con la central de riesgos (HU 25).
- * - 2026-11-24  [OchoaCesar]  feat: se elimina `reemplazo`; la carga solo añade
- *   estudiantes e ignora los repetidos del curso (HU 25).
+ * - [Equipo T1] Resultado de carga y estados de habilitación.
+ * - [OchoaCesar] Adición de estudiantes sin reemplazar los existentes.
  */
 final class CargarListaEstudiantesResultado
 {

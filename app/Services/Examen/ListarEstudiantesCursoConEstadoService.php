@@ -5,44 +5,15 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-09-24
- *
- * @updated 2026-09-29
  * @updated 2026-10-24
  *
- * @description
- * Servicio de la feature Examen que lista los estudiantes de un curso con el
- * estado de habilitación en el examen actual (habilitado/deshabilitado) y su
- * observación de la central de riesgos (sospechoso/tramposo). Soporta filtro
- * por estado, búsqueda por nombre o código SIS y paginación en la base. Es de
- * solo lectura: nunca modifica estados.
- *
- * El criterio de la búsqueda (qué se busca según el primer caracter del
- * término) ya no está en este servicio: lo aporta
- * {@see BusquedaEstudianteService}, que es su única fuente.
- *
- * @see  App\Services\Examen\BusquedaEstudianteService
- * @see  App\Http\Controllers\Api\EstudianteExamenController
- * @see  App\Livewire\Examenes\EstudiantesCurso
+ * Lista estudiantes con estado de habilitación y observaciones de riesgo.
+ * La búsqueda se delega a BusquedaEstudianteService.
  *
  * @changelog
- * - 2026-09-24  [T1]  feat: creación inicial del servicio.
- * - 2026-09-25  [T1]  fix: permitir espacios en validarBusqueda para poder
- *   buscar por nombre y apellido juntos.
- * - 2026-09-26  [Alisson D. Alvarado]  refactor: delegar el criterio de la
- *   búsqueda a BusquedaEstudianteService; ahora un término que empieza con un
- *   dígito busca solo por código SIS y uno que empieza por letra solo por nombre.
- * - 2026-09-29  [Valery D. Ortuno P]  fix: filtros, conteos y última infracción
- *   se resuelven con `Estudiante::centralRiesgos()` en vez de pasar por
- *   `registrosAsistencia`, porque desde #70 una incidencia se registra aunque el
- *   estudiante no tenga fila de ingreso.
- * - 2026-10-24  [Valery D. Ortuno P]  feat: el filtro y el conteo `tramposos`
- *   ("Central de Riesgo" en pantalla) pasan a contar a los estudiantes que
- *   están en la central por una incidencia del curso (tramposo confirmada, en
- *   cualquier examen del curso), en vez de los tramposos del examen actual.
- * - 2026-10-24  [Valery D. Ortuno P]  refactor: "en la central por el curso"
- *   pasa a ser tramposo con ese `id_curso`, la misma regla que la lista de la
- *   central de riesgos (ya no mira `estado_incidencia` ni el examen).
+ * - [T1] Listado y búsqueda iniciales.
+ * - [Alisson D. Alvarado] Extracción de reglas de búsqueda.
+ * - [Valery D. Ortuno P] Filtros y conteos de incidencias por curso.
  */
 
 namespace App\Services\Examen;

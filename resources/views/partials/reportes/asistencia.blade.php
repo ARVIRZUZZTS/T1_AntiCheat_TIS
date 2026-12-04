@@ -1,27 +1,13 @@
 {{--
     @file    asistencia.blade.php
     @author  AI Assistant
-    @created 2026-10-24
-    @updated 2026-10-26
     @updated 2026-11-27
 
-    @description
-    Pestaña "Reporte de asistencia" (HU-7). Parcial con su propio x-data
-    que escucha el evento global de selección de materia/examen.
+    Reporte de asistencia que escucha la selección de curso y examen (HU 7).
 
     @changelog
-    - 2026-10-26  [OchoaCesar]  fix: `registrador` es un string en los datos
-      reales del endpoint (no un objeto), así que la tabla, los filtros y el
-      mock de prueba pasan a leerlo como texto: antes pintaban "undefined".
-    - 2026-10-26  [OchoaCesar]  fix: el resumen por aula agrupa y muestra el
-      `docente_cargo` real (configuración del estudiante) en vez del
-      registrador: con "Todos los docentes" la columna "Docente a cargo"
-      salía "Sin registro" para todo ingreso aún no confirmado.
-    - 2026-10-26  [Alex Candia]  feat: el título y el subtítulo usan la materia,
-      el tipo y la fecha enviados por la selección, igual que horarios de
-      ingreso.
-    - 2026-11-27  [Alex Candia]  fix: se elimina el conjunto de estudiantes de
-      prueba; el reporte solo consume el endpoint real.
+    - [OchoaCesar] Formato del registrador y docente a cargo por aula.
+    - [Alex Candia] Encabezado compartido y conexión al endpoint real.
 --}}
 <div
     x-data="{

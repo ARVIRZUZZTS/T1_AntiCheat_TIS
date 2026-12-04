@@ -5,20 +5,10 @@
  *
  * @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
  *
- * @created 2026-10-09
- *
- * @updated 2026-10-09
- *
- * @description
- * Endpoint JSON de detalle de una incidencia de la central de riesgos. Es la
- * fuente de datos de la futura vista "ver detalle": devuelve estudiante, SIS,
- * motivo, materia, reportante, fecha y hora, estado y descripción. Si la
- * incidencia no existe responde 404 con un mensaje controlado.
+ * API de detalle de incidencias; responde 404 si no existe el registro.
  *
  * @changelog
- * - 2026-10-09  [Alisson D. Alvarado]  feat: endpoint de detalle de incidencia.
- *
- * @see  App\Services\CentralRiesgo\ConsultarDetalleIncidenciaService
+ * - [Alisson D. Alvarado] Consulta de detalle de incidencia.
  */
 
 namespace App\Http\Controllers\Api;

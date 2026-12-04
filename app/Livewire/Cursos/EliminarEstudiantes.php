@@ -5,19 +5,8 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-28
- *
- * @description
- * Componente Livewire de "Cursos > Eliminar estudiantes" (HU 34), con el
- * formato de "Eliminar curso": tabla paginada (8 por página) de los cursos
- * activos del docente que tienen estudiantes cargados, con un buscador y la
- * acción "Eliminar estudiantes". Si el curso ya tomó algún examen o tiene
- * ingresos o incidencias, el aviso sale dentro de su fila y no se abre el
- * modal; si no, el modal de confirmación quita la lista con
- * EliminarEstudiantesCursoService y muestra el modal de éxito.
- *
- * @see  App\Services\Curso\ListarCursosEliminarEstudiantesService
- * @see  App\Services\Curso\EliminarEstudiantesCursoService
+ * Gestión de eliminación de listas de estudiantes de cursos activos (HU 34).
+ * Los cursos con exámenes iniciados o historial muestran un aviso de bloqueo.
  */
 
 namespace App\Livewire\Cursos;

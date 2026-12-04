@@ -5,51 +5,15 @@
  *
  * @author  OchoaCesar <cesareduardonick@gmail.com>
  *
- * @created 2026-11-16
- *
  * @updated 2026-11-24
  *
- * @description
- * Elimina lógicamente un examen de un curso: revoca la vinculación
- * `examen_curso` del curso elegido y borra las inscripciones de ese curso
- * (`estudiante_examen` y sus ambientes), sin tocar la fila del examen ni los
- * datos de otros cursos ni de otros docentes (configuraciones, invitaciones,
- * ingresos e incidencias quedan intactos).
- *
- * Al desvincularlo avisa a los auxiliares activos del curso y a los docentes
- * que comparten el examen (no a quien elimina); el aviso se crea dentro de
- * la transacción y solo cuando el borrado es manual (no `$forzar`).
- *
- * Si el examen estaba compartido en varios cursos, solo se desvincula el
- * curso pedido y el examen sigue vivo para los demás; si era su único curso,
- * el examen queda sin cursos (huérfano) y los listados lo excluyen.
- *
- * Dos guardas impiden perder datos con historia:
- *  1. El examen ya inició o finalizó (misma regla de ventana horaria que
- *     ListarExamenesCursoService::resolverEstado).
- *  2. El examen tiene ingresos (registro_asistencia) o incidencias
- *     (central_riesgo) registrados.
- *
- * Eliminar un curso completo necesita desvincular sus exámenes aunque tengan
- * historia; para ese caso el parámetro `$forzar` omite las dos guardas y no
- * genera avisos de examen eliminado. El examen sigue vivo para otros cursos
- * con los que se comparta.
+ * Desvincula exámenes de cursos conservando los datos de otros cursos.
+ * La eliminación manual comprueba el historial y notifica a los afectados;
+ * `$forzar` omite esas guardas y avisos al eliminar un curso completo.
  *
  * @changelog
- * - 2026-11-16  [OchoaCesar]  feat: creación inicial del servicio.
- * - 2026-11-16  [Alex Candia]  feat: parámetro $forzar para desvincular
- *   exámenes desde la eliminación de un curso.
- * - 2026-11-24  [OchoaCesar]  feat: aviso «Examen eliminado» a los auxiliares
- *   activos del curso y a los docentes que comparten el examen (solo en el
- *   borrado manual, no al eliminar el curso completo).
- * - 2026-11-30  [Alex Candia]  feat: `ejecutarDeCursosPropios()` elimina el
- *   examen de todos los cursos del docente en una sola transacción.
- *
- * @see  App\Http\Controllers\Api\ConfiguracionExamenDocenteController
- * @see  App\Services\Curso\EliminarCursoService
- * @see  App\Services\Examen\ListarExamenesCursoService
- * @see  App\Services\Examen\NotificarEliminacionExamenService
- * @see  resources/views/partials/examenes-curso.blade.php
+ * - [OchoaCesar] Desvinculación y avisos de examen eliminado.
+ * - [Alex Candia] Desvinculación forzada y operación por cursos propios.
  */
 
 namespace App\Services\Examen;

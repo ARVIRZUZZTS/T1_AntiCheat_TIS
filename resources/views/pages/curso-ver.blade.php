@@ -2,38 +2,14 @@
     @file    curso-ver.blade.php
     @author  OchoaCesar <cesareduardonick@gmail.com>
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
-    @created 2026-11-15
-    @updated 2026-11-19
-    @updated 2026-11-29
     @updated 2026-11-30
 
-    @description
-    Página de las subopciones "Ver estudiantes" y "Habilitar estudiantes" del
-     sidebar: un selector con los cursos activos del docente y, debajo, solo la
-     sección pedida del elegido (lista de estudiantes en lectura o habilitación, sin
-    tarjetas de conteo), reutilizando el parcial curso-contenido. El selector es
-    server-driven: al cambiarlo recarga con ?curso=ID. Si se llega desde la
-    lista con ese query, viene preseleccionado.
+    Vista de estudiantes o habilitaciones con selector de curso.
 
     @changelog
-    - 2026-11-15  [Diego Tejerina]  feat: página con selector de curso + el
-      contenido del detalle (OchoaCesar) reutilizado debajo.
-    - 2026-11-15  [Alex Candia]  refactor: la página sirve las subopciones
-      "Ver estudiantes" y "Habilitar estudiantes" (título, acción del selector
-      y sección según $soloTab).
-    - 2026-11-19  [Valery D. Ortuno P]  refactor: las dos paginas dejan de
-      recibir y mostrar los conteos del curso (Inscritos, Habilitados,
-      Deshabilitados, Central de Riesgo); basta con el curso elegido.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`) el
-      selector de curso se queda fijo debajo del header al bajar
-      (`selector-fijo`), y el buscador de la lista se pega debajo de el, asi
-      no se tapan entre si.
-    - 2026-11-30  [Valery D. Ortuno P]  fix: sin cursos muestra el mensaje que
-      manda el controlador (sin cursos activos con estudiantes).
-
-    @see  App\Http\Controllers\CursoController::verEstudiantes()
-    @see  App\Http\Controllers\CursoController::habilitarEstudiantes()
-    @see  resources/views/partials/curso-contenido.blade.php
+    - [OchoaCesar, Diego Tejerina] Contenido compartido y selector de curso.
+    - [Alex Candia] Vistas de estudiantes y habilitaciones.
+    - [Valery D. Ortuno P] Selector móvil y estado sin cursos.
 --}}
 
 @extends('layouts.app')

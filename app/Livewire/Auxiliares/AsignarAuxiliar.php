@@ -5,27 +5,11 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-22
- *
- * @description
- * Pagina "Asignar auxiliar" (HU 24): la lista de todos los auxiliares con
- * sus asignaciones dentro de los cursos del docente y el boton "Asignar".
- * El modal asigna a un curso (ve Ingreso y Monitor en todos sus examenes) o a
- * un examen futuro, eligiendo que paginas ve (Ingreso, Monitor o las dos).
- * Las asignaciones se quitan en "Desvincular auxiliar".
- *
- * Los metodos que llama el modal devuelven el error a mostrar ('' si salio
- * bien) para que el modal quede abierto con el mensaje cuando algo falla.
+ * Asigna auxiliares a cursos o exámenes y configura sus permisos (HU 24).
+ * Los métodos del modal devuelven el mensaje de error o una cadena vacía.
  *
  * @changelog
- * - 2026-11-22  [Valery D. Ortuno P]  feat: creacion inicial (HU 24).
- * - 2026-11-28  [Valery D. Ortuno P]  feat: al asignar a un curso el docente da
- *   los permisos "Puede crear auxiliares" y "Puede asignar auxiliares";
- *   reasignar el mismo curso solo actualiza esos permisos. Se quitan
- *   `quitarCurso()` y `quitarExamen()`: eso se hace en "Desvincular auxiliar".
- *
- * @see  App\Services\Auxiliar\AsignarAuxiliarService
- * @see  App\Services\Auxiliar\ListarAsignacionesAuxiliaresService
+ * - [Valery D. Ortuno P] Asignaciones y permisos de coordinación.
  */
 
 namespace App\Livewire\Auxiliares;

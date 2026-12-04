@@ -5,21 +5,13 @@
  *
  * @author  OchoaCesar <cesareduardonick@gmail.com>
  *
- * @created 2026-09-25
- *
  * @updated 2026-10-10
  *
- * @description
- * Controlador HTTP del endpoint de monitoreo de asistencia de un examen.
- * Delega el cálculo en la lógica de dominio y arma la respuesta JSON con el
- * examen, la hora del servidor y los estudiantes con su estado de asistencia.
+ * API del reporte de asistencia para el monitor de exámenes.
  *
  * @changelog
- * - 2026-09-25  [OchoaCesar]  feat:  creación inicial del controlador.
- * - 2026-10-10  [Alex Candia]  refactor: el examen se arma campo a campo porque
- *   `hora_fin` es un accesor del modelo y `only()` solo devuelve atributos.
- *
- * @see  GenerarReporteAsistenciaService
+ * - [OchoaCesar] Controlador inicial de monitoreo.
+ * - [Alex Candia] Inclusión de la hora final derivada en la respuesta.
  */
 
 namespace App\Http\Controllers\Api;

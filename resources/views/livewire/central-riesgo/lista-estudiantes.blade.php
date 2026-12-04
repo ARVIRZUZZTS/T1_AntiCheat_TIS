@@ -2,63 +2,13 @@
     @file    lista-estudiantes.blade.php
     @author  Valery D. Ortuno P. <valerydariana98@gmail.com>
     @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
-    @created 2026-10-10
-    @updated 2026-10-11
-    @updated 2026-10-24
-    @updated 2026-10-25
-    @updated 2026-11-07
-    @updated 2026-11-09
     @updated 2026-11-29
 
-    @description
-    Vista del componente Livewire ListaEstudiantes (HU 10): tabs de alcance
-    (Toda la institución / Mis materias), buscador por nombre o código SIS,
-    interruptor "Ordenar A-Z" y la lista de estudiantes sancionados, en cards
-    en móvil y en tabla en desktop, con paginación de 8 registros.
-
-    Al elegir un estudiante se abre el detalle de su incidencia como modal,
-    encima de la lista, con la X y un botón "Aceptar" para cerrarlo.
+    Lista de incidencias con filtros, paginación y detalle en un modal (HU 10).
 
     @changelog
-    - 2026-10-10  [Valery D. Ortuno P]  feat: creación inicial de la vista, a
-      partir del diseño que estaba mockeado en pages/central-riesgo.blade.php.
-    - 2026-10-11  [Valery D. Ortuno P]  feat: "Toda la institución" pasa a ser el
-      primer tab (y el alcance por defecto), con "Mis materias" a su derecha.
-    - 2026-10-11  [Valery D. Ortuno P]  fix: se quita el banner de "Bloqueo
-      automático" (ya no existe) y el botón "Registrar incidencia" (el registro
-      se hace desde Monitor en vivo).
-    - 2026-10-11  [Valery D. Ortuno P]  fix: el detalle deja de partir la
-      pantalla en dos y pasa a ser un modal con (x) y botón "Aceptar"; la lista
-      ya no se oculta en móvil.
-    - 2026-10-11  [Valery D. Ortuno P]  feat: el estudiante se muestra como
-      "Apellido, Nombre", para que el orden A-Z se lea igual que la lista.
-    - 2026-10-11  [Valery D. Ortuno P]  fix: el estudiante vuelve a mostrarse
-      como "Nombre Apellido"; el orden A-Z sigue siendo por apellido.
-    - 2026-10-11  [Valery D. Ortuno P]  fix: se quitan los avatares de iniciales
-      de la lista (cards y tabla).
-    - 2026-10-24  [Valery D. Ortuno P]  feat: la lista muestra solo la materia
-      del curso registrado y el detalle suma el grupo por separado; los textos
-      visibles van sin acentos.
-    - 2026-10-25  [Valery D. Ortuno P]  feat: etiqueta "No verificado" en la lista
-      y aviso en el detalle para los estudiantes dados de alta desde una
-      incidencia (HU 5).
-    - 2026-11-07  [Valery D. Ortuno P]  feat: número de incidencia del
-      estudiante (1 la primera vez que entra a la central, 2 la segunda...) en
-      las cards, en la tabla y en el detalle.
-    - 2026-11-07  [Valery D. Ortuno P]  feat: una incidencia puede tener varios
-      motivos; se muestran todos ("Motivo 1 · Motivo 2") en la lista y en el
-      detalle, y en la card van en su propia línea, debajo del número.
-    - 2026-11-09  [Alisson D. Alvarado]  feat: pestaña para revisar sospechosos de mis materias.
-    - 2026-11-09  [Alisson D. Alvarado]  fix: simplificar las acciones de revisión de sospechosos.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
-      el buscador con "Ordenar A-Z" se queda fijo debajo del header al bajar
-      (`barra-fija`). Las pestanas de ambito van en una fila con scroll de
-      lado (como en Ver examenes) en vez de bajar a otra linea.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en Incidencias pendientes sale
-      el titulo "Sospechosos de mis materias" de la tabla de escritorio.
-
-    @see  App\Livewire\CentralRiesgo\ListaEstudiantes
-    @see  resources/views/partials/busqueda-estudiante.blade.php
+    - [Valery D. Ortuno P] Listado adaptable, detalle y motivos múltiples.
+    - [Alisson D. Alvarado] Vista y acciones de revisión de sospechosos.
 --}}
 
 @php

@@ -5,30 +5,11 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-11-30
- *
- * @description
- * Alta y edición de usuarios desde el administrador. Reutiliza lo existente:
- *
- *  - Auxiliar: delega en `CrearAuxiliarService` (alta transaccional, generación
- *    de usuario y contraseña, y envío de credenciales por correo). El admin no
- *    es docente, así que el auxiliar nace sin permiso de coordinador y sin
- *    docente responsable (se le puede asignar luego desde "Asignar auxiliar").
- *  - Docente: alta directa en estado `habilitada` (no pasa por la validación de
- *    dos docentes, HU 26, porque la crea el administrador), con usuario generado
- *    (`GeneradorNombreUsuarioService`) y contraseña aleatoria fuerte que se
- *    muestra una sola vez.
- *
- * La edición cambia nombre, apellido y correo de un docente o auxiliar (nunca
- * del administrador protegido). Todo queda en la bitácora. Autorización vía
- * `UsuarioPolicy` (actor administrador).
+ * Alta y edición administrativa de docentes y auxiliares, registradas en bitácora.
+ * La contraseña del docente se muestra una sola vez; los auxiliares reciben correo.
  *
  * @changelog
- * - 2026-11-30  [T1]  feat: alta de docente/auxiliar y edición desde el admin.
- *
- * @see  App\Services\Auxiliar\CrearAuxiliarService
- * @see  App\Services\Usuario\GeneradorNombreUsuarioService
- * @see  App\Policies\UsuarioPolicy
+ * - [T1] Alta y edición administrativa de usuarios.
  */
 
 namespace App\Services\Usuario;

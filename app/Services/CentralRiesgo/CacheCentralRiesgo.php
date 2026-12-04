@@ -5,27 +5,11 @@
  *
  * @author  Valery D. Ortuno P. <valerydariana98@gmail.com>
  *
- * @created 2026-10-11
- *
- * @updated 2026-10-11
- *
- * @description
- * Caché corta de la central de riesgos. La base vive en Supabase y cada viaje
- * de red pesa (~1.2 s de handshake + ~0.4 s por consulta), así que la lista y
- * el detalle se guardan en la caché local para que las interacciones repetidas
- * (abrir/cerrar el detalle, repetir una búsqueda) no toquen la base.
- *
- * La frescura no depende del TTL sino de una versión: cada vez que se escribe
- * una incidencia (`CentralRiesgo` dispara `saved`/`deleted`) la versión sube y
- * las claves anteriores dejan de usarse. Los TTL quedan como red de seguridad
- * por si alguna escritura no pasara por Eloquent.
- *
- * @see  App\Livewire\CentralRiesgo\ListaEstudiantes
- * @see  App\Models\CentralRiesgo
+ * Caché de listas y detalles de riesgo, invalidada por versión al cambiar incidencias.
+ * Los TTL sirven de respaldo para escrituras que no pasen por Eloquent.
  *
  * @changelog
- * - 2026-10-11  [Valery D. Ortuno P]  feat: creación inicial: lista y detalle
- *   cacheados con invalidación por versión.
+ * - [Valery D. Ortuno P] Caché con invalidación por versión.
  */
 
 namespace App\Services\CentralRiesgo;

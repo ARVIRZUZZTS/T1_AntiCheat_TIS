@@ -1,55 +1,16 @@
 {{--
     @file    reportes.blade.php
     @author  Alex Candia <alex.leonar.candia@gmail.com>
-    @created 2026-09-29
-    @updated 2026-10-23
-    @updated 2026-10-24
-    @updated 2026-10-26
     @updated 2026-11-27
 
-    @description
-    Pantalla de reportes por materia y examen. Dos selectores dinámicos
-    (materia -> examen) condicionan la aparición del reporte elegido. Cada
-    subopción del sidebar (asistencia, horario de ingreso o intentos no
-    autorizados) llega con $soloTab y muestra solo esa pestaña; sin $soloTab se
-    conservan las tres pestañas.
-
-    Esta vista solo conserva el estado compartido (materia, examen y pestaña
-    activa). El contenido de cada reporte vive en su propio parcial bajo
-    partials/reportes/ para que el archivo no siga creciendo. Los parciales
-    escuchan el evento `reporte-seleccion-actualizada`. Se unificaron las
-    tablas con scroll horizontal usando el componente `x-ui.table`.
-
-    El selector de examen es un <select> a mano con las mismas clases de
-    x-ui.select, porque las opciones deben cambiar cuando cambia la materia
-    (x-ui.select renderiza las opciones en Blade y Alpine no puede
-    reemplazarlas después). El de materia sí usa x-ui.select directamente.
+    Estado y selectores compartidos de los reportes por curso y examen.
+    Los parciales reciben los cambios mediante `reporte-seleccion-actualizada`.
+    El selector de examen permite actualizar sus opciones con Alpine.
 
     @changelog
-    - 2026-09-29  [David E. Chavez T.]  feat: vista de reportes (mock).
-    - 2026-10-21  [Alex Candia]  feat: selectores dinámicos de materia y examen,
-      tres pestañas de reporte (asistencia, ingresos ilegales, hora de ingreso),
-      y contenido condicional a que ambos selectores tengan valor.
-    - 2026-10-23  [Alex Candia]  feat: frontend del reporte de horario de ingreso
-      con filtros por aula y rango horario, resumen, listado y exportación.
-    - 2026-10-23  [Alex Candia]  refactor: la pestaña de horario de ingreso pasa
-      a partials/reportes/horario-ingreso.blade.php con su propio estado Alpine.
-    - 2026-10-23  [Alex Candia]  refactor: se unifican las tablas con
-      `x-ui.table` y scroll horizontal. Se extrae "intentos no autorizados" a
-      `partials/reportes/ingresos-ilegales.blade.php` y se mantienen los resúmenes.
-    - 2026-10-24  [Valery D. Ortuno P]  style: la fila de pestañas pierde la
-      línea inferior que la separaba del contenido, igual que en la vista del
-      curso, para que las pestañas tengan el mismo formato en todo el sistema.
-    - 2026-10-26  [Alex Candia]  feat: el evento de selección incluye materia,
-      tipo de examen y fecha formateada para que los tres reportes usen el
-      mismo título y subtítulo.
-    - 2026-11-15  [Alex Candia]  refactor: $soloTab acota la vista a un solo
-      reporte y oculta las pestañas; cada subopción del sidebar usa su ruta.
-    - 2026-11-27  [Alex Candia]  fix: se quitan los datos de prueba de los
-      reportes y los selectores traen solo cursos/exámenes con datos del
-      reporte, con la gestión en la etiqueta del curso.
-
-    @see  resources/views/partials/reportes/horario-ingreso.blade.php
+    - [David E. Chavez T.] Vista inicial de reportes.
+    - [Alex Candia] Selectores, reportes y extracción de parciales.
+    - [Valery D. Ortuno P] Estilo uniforme de pestañas.
 --}}
 
 @extends('layouts.app')

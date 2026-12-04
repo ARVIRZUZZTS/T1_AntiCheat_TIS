@@ -5,19 +5,11 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-11-30
- *
- * @description
- * Alta de un usuario desde el administrador: elige docente o auxiliar y llena
- * los datos. El alta la hace `CrearUsuarioAdminService` (reutiliza el alta de
- * auxiliares y crea docentes habilitados). Al crear un docente se muestra su
- * contraseña una sola vez; al crear un auxiliar, sus credenciales se envían por
- * correo (igual que el alta de auxiliares que ya existía).
+ * Alta administrativa de docentes y auxiliares.
+ * La contraseña docente se muestra una vez; la del auxiliar se envía por correo.
  *
  * @changelog
- * - 2026-11-30  [T1]  feat: creación inicial.
- *
- * @see  App\Services\Usuario\CrearUsuarioAdminService
+ * - [T1] Formulario administrativo de creación de usuarios.
  */
 
 namespace App\Livewire\Admin;

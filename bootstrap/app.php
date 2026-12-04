@@ -9,11 +9,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 
 $basePath = dirname(__DIR__);
 
-// En el servidor de la UMSS el doc root debe llamarse `public_html`, no `public`.
-// Sin esto, public_path() resuelve a `public/` y @vite no encuentra
-// `build/manifest.json` (los assets igual se sirven desde /build/... porque
-// las URLs las arma asset(), no public_path()). Se detecta solo: en local no
-// existe public_html/, asi que sigue usando public/.
+// En la UMSS, Vite debe resolver los assets desde public_html en vez de public.
 $publicPath = is_dir($basePath.'/public_html') ? $basePath.'/public_html' : $basePath.'/public';
 
 $app = Application::configure(basePath: $basePath)
@@ -30,10 +26,7 @@ $app = Application::configure(basePath: $basePath)
             'puede-gestionar-auxiliares' => EnsurePuedeGestionarAuxiliares::class,
         ]);
 
-        // En produccion la app corre detras del proxy HTTPS de la UMSS: sin
-        // confiar en el proxy, Laravel veria la peticion como http y la firma
-        // del enlace de confirmacion (HU 27) no coincidiria. En local no hay
-        // proxy, asi que esto no tiene efecto.
+        // El proxy HTTPS permite validar correctamente los enlaces firmados (HU 27).
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -2,22 +2,10 @@
     @file    examenes-dividir.blade.php
     @author  Alex Candia <alex.leonar.candia@gmail.com>
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
-    @created 2026-11-15
-
-    @description
-    Página de la subopción "Dividir examen": reutiliza el parcial de la sección
-    Exámenes acotado a la pestaña Dividir con $soloTab. Muestra el selector de
-    materia y, debajo, el selector del examen y —si tiene dos o más aulas— la
-    configuración de división (previsualización y confirmación por la API, de
-    DividirExamenService), sin la barra de pestañas.
+    Reutiliza el parcial de exámenes en modo de división por aulas.
 
     @changelog
-    - 2026-11-15  [Diego Tejerina]  feat: página propia de Dividir examen
-      reutilizando el parcial acotado.
-
-    @see  resources/views/partials/examenes-curso.blade.php
-    @see  App\Http\Controllers\ExamenController::dividirVista()
-    @see  App\Services\Examen\DividirExamenService
+    - [Diego Tejerina] Página de división con el parcial compartido.
 --}}
 
 @extends('layouts.app')

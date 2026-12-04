@@ -5,38 +5,14 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @updated 2026-11-28
  * @updated 2026-11-30
  *
- * @description
- * Datos de la página "Eliminar auxiliar": los auxiliares del usuario
- * autenticado con su correo, tipo (UMSS / Externo), documento (SIS o carnet)
- * y lo que tienen asociado: cursos activos, cursos anteriores y exámenes.
- * Solo se puede eliminar al que no tiene nada asociado (`eliminable`); si no,
- * `motivo` dice por qué.
- *
- * Alcance (igual que UsuarioPolicy::eliminar): el docente ve a los auxiliares de
- * los que es responsable (`id_docente_responsable`); el coordinador solo a los
- * que él creó (`id_creador`). Nunca a sí mismo ni a los eliminados.
- *
- * Todo sale en cuatro consultas (sin N+1): las cuentas, sus asignaciones de
- * curso (de cualquier docente, activas o pasadas), la cantidad de exámenes
- * asignados y quiénes ya registraron ingresos, incidencias o cambios de
- * estudiantes en un examen.
+ * Lista auxiliares y explica si sus asignaciones o historial impiden eliminarlos.
+ * Las consultas agrupadas evitan consultar por cada auxiliar.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial.
- * - 2026-11-28  [Valery D. Ortuno P]  refactor: cada auxiliar trae sus cursos
- *   activos, cursos anteriores y exámenes asignados, y si se puede eliminar
- *   (solo sin nada asociado) con el motivo si no; se quitan el estado y la
- *   lista de cursos de los filtros.
- * - 2026-11-30  [Valery D. Ortuno P]  feat: tampoco es eliminable quien ya
- *   registro ingresos, incidencias o cambios de estudiantes en un examen.
- *
- * @see  App\Services\Auxiliar\EliminarAuxiliarService
- * @see  App\Livewire\Auxiliares\EliminarAuxiliar
+ * - [Diego Tejerina] Listado inicial de auxiliares eliminables.
+ * - [Valery D. Ortuno P] Comprobación de asignaciones e historial.
  */
 
 namespace App\Services\Auxiliar;

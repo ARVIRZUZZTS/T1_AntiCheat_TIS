@@ -5,21 +5,10 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-19
- *
- * @description
- * Endpoint del selector de ambientes de Crear / Editar examen: `store`
- * agrega un ambiente que no esta en la lista (aula, laboratorio o auditorio)
- * y lo devuelve con el mismo formato del catalogo.
- *
- * Los errores de validacion responden 422 con el mensaje del servicio.
+ * API para agregar ambientes desde el formulario de examen.
  *
  * @changelog
- * - 2026-11-19  [Valery D. Ortuno P]  feat: creacion inicial.
- * - 2026-11-19  [Valery D. Ortuno P]  refactor: se quita `destroy`; los
- *   ambientes solo se agregan.
- *
- * @see  App\Services\Ambiente\GestionarAmbientesService
+ * - [Valery D. Ortuno P] Alta de ambientes para exámenes.
  */
 
 namespace App\Http\Controllers\Api;

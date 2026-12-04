@@ -1,19 +1,10 @@
 {{--
     @file    filas-detalle.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-10-10
-    @updated 2026-10-10
-
-    @description
-    Partial compartido con el bloque de filas "etiqueta / valor" de los
-    modales de ingreso. Recibe $filas, un arreglo de ['label' => string,
-    'valor' => string]; el valor es una expresión Alpine que se pinta con
-    x-text para respetar el estado del modal.
+    Filas de etiqueta y valor para modales; el valor es una expresión Alpine.
 
     @changelog
-    - 2026-10-10  [David E. Chavez T.]  feat: creación inicial del partial.
-
-    @see  resources/views/components/ui/modal-registro-ingreso.blade.php
+    - [David E. Chavez T.] Parcial compartido de detalle.
 --}}
 
 @php $filas = $filas ?? []; @endphp

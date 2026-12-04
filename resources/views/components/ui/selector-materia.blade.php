@@ -1,21 +1,8 @@
 {{--
     @file    selector-materia.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
-    @created 2026-11-28
-
-    @description
-    Buscador de materia para "Crear curso", con el mismo patrón que el selector
-    de ambientes de Crear examen: un input que filtra una lista desplegable
-    mientras se escribe (por nombre o código) y muestra el semestre. Las materias
-    del docente salen primero. Si no hay coincidencias, ofrece "+ Agregar materia
-    '[texto]'", que abre un mini formulario (nombre, código opcional de 7 dígitos,
-    semestre opcional); al guardar crea la materia (POST api.materias.crear),
-    valida duplicados ("Esta materia ya existe") y la deja seleccionada. El id
-    elegido viaja en un input oculto ({{ $name }}); el texto del buscador no se
-    envía.
-
-    @see  App\Http\Controllers\Api\MateriaController
-    @see  App\Services\Curso\ListarMateriasSelectorService
+    Buscador de materias con opción de agregar una nueva al catálogo.
+    Envía el identificador elegido, no el texto del buscador.
 --}}
 
 @props([

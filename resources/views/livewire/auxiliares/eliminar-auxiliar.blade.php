@@ -1,33 +1,13 @@
 {{--
     @file    eliminar-auxiliar.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
-    @created 2026-11-27
     @updated 2026-11-29
 
-    @description
-    Vista de la subsección "Eliminar auxiliar", con el formato de "Eliminar
-    examen": un buscador y la tabla AUXILIAR | CORREO | ASIGNACIONES | ACCIONES
-    (8 por página). Cada fila muestra lo que el auxiliar tiene asociado (cursos
-    activos, cursos anteriores y exámenes) y la acción "Eliminar". Si tiene algo
-    asociado, al presionar "Eliminar" el aviso aparece dentro de su fila y no se
-    abre el modal; si no, se abre el modal de confirmación y, al eliminar, el
-    modal "Auxiliar eliminado con exito".
+    Búsqueda y confirmación de eliminación de auxiliares sin asociaciones.
 
     @changelog
-    - 2026-11-27  [Diego Tejerina]  feat: creación inicial.
-    - 2026-11-28  [Valery D. Ortuno P]  refactor: formato de Eliminar examen
-      (tabla con acciones y aviso de bloqueo en la fila), asignaciones activas y
-      anteriores, modal de exito; se quitan los filtros de materia y estado.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
-      `lg`) cada auxiliar se ve como tarjeta con todos sus datos y el aviso
-      dentro; la tabla queda desde `lg`. La paginacion se apila en celular.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
-      el buscador se queda fijo debajo del header al bajar
-      (`barra-fija`).
-
-    @see  app/Livewire/Auxiliares/EliminarAuxiliar.php
-    @see  resources/views/components/ui/modal-eliminar-auxiliar.blade.php
-    @see  resources/views/pages/examen-eliminar.blade.php
+    - [Diego Tejerina] Vista inicial de eliminación.
+    - [Valery D. Ortuno P] Avisos por asociaciones y diseño móvil.
 --}}
 
 @section('title', 'Eliminar auxiliar')

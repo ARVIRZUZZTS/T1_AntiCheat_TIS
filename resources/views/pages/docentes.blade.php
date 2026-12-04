@@ -1,21 +1,12 @@
 {{--
     @file    docentes.blade.php
     @author  T1 - Tech One SRL
-    @created 2026-10-17
-    @updated 2026-10-17
     @updated 2026-11-08
-    @description
-    Pantalla "Docentes": validación del registro de nuevos docentes. Aporta el
-    título y el layout; las solicitudes, los contadores y los modales viven en
-    el componente Livewire ValidarRegistros.
+    Validación de registros docentes mediante el componente Livewire.
 
     @changelog
-    - 2026-10-17  [T1]  feat: creación inicial de la vista (mock).
-    - 2026-11-08  [Valery D. Ortuno P]  feat: la lista deja de estar mockeada:
-      incrusta el componente ValidarRegistros con las solicitudes reales y
-      sus modales (HU 26). Se quitan la pestaña única y el "Deshacer".
-
-    @see  App\Livewire\Docentes\ValidarRegistros
+    - [T1] Vista inicial de docentes.
+    - [Valery D. Ortuno P] Integración de solicitudes reales (HU 26).
 --}}
 @extends('layouts.app')
 
