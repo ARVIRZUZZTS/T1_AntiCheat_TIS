@@ -4,23 +4,10 @@
  * @file    ListaExamenes.php
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
- * @created 2026-11-15
- *
- * @description
- * Componente Livewire de la subopción "Ver lista de exámenes": lista plana de
- * los exámenes del docente (propios + los que le compartieron por invitación
- * aceptada), con buscador dinámico y filtros rápidos por propiedad
- * (Propios / Invitados) y por fecha (Próximos / Finalizados). A diferencia de
- * la página anterior, NO tiene selector de materia: muestra todos los exámenes
- * juntos. El mapeo de cada examen reutiliza la misma idea que
- * ListarExamenesCursoService (Alex Candia), pero en una consulta global.
+ * Lista exámenes propios y compartidos con búsqueda y filtros.
  *
  * @changelog
- * - 2026-11-15  [Diego Tejerina]  feat: lista plana de exámenes con buscador y
- *   filtros Propios/Invitados y Próximos/Finalizados (reemplaza el selector de
- *   materia).
- *
- * @see  App\Services\Examen\ListarExamenesCursoService
+ * - [Diego Tejerina] Listado global con filtros de propiedad y fecha.
  */
 
 namespace App\Livewire\Examenes;

@@ -5,23 +5,11 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-11-30
- *
- * @description
- * Consulta la bitácora para el administrador, con filtros por texto del usuario
- * (nombre guardado en el registro), acción y rango de fechas, paginada y
- * ordenada de la más reciente a la más antigua. Solo lectura.
+ * Consulta la bitácora administrativa con filtros y paginación.
+ * Los rangos de días locales se convierten a UTC para la consulta.
  *
  * @changelog
- * - 2026-11-30  [T1]  feat: listado de la bitácora con filtros.
- * - 2026-11-29  [T1]  feat: el selector de acciones muestra las acciones
- *   conocidas del sistema además de las ya presentes en la bitácora.
- * - 2026-11-30  [T1]  fix: el rango "desde/hasta" se interpreta como días de la
- *   hora local (Bolivia) y se convierte a UTC para comparar, porque la fecha se
- *   guarda en UTC; antes `whereDate` comparaba contra el UTC crudo y dejaba
- *   fuera registros en los bordes del día.
- *
- * @see  App\Livewire\Admin\Bitacora
+ * - [T1] Filtros de bitácora y conversión de fechas locales.
  */
 
 namespace App\Services\Bitacora;

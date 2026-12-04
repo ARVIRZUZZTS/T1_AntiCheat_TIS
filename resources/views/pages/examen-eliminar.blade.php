@@ -1,45 +1,15 @@
 {{--
     @file    examen-eliminar.blade.php
     @author  OchoaCesar <cesareduardonick@gmail.com>
-    @created 2026-11-20
     @updated 2026-11-29
 
-    @description
-    Página "Eliminar examen" (subopción del sidebar, debajo de "Editar
-    examen"): la tabla de exámenes programados del docente. Cada fila muestra
-    el examen, su fecha, los cursos gestionados, la cantidad de inscritos y el
-    botón "Eliminar".
-
-    Al tocar "Eliminar" se valida en pantalla: si el examen ya inició o
-    finalizó, o tiene ingresos o incidencias, se muestra el aviso de bloqueo
-    dentro de la misma tarjeta y no se abre el modal. Si pasa, se abre el
-    modal "Eliminar examen" que confirma con los botones Eliminar / Cancelar y
-    envía DELETE a `api.examenes.eliminar`, desvinculando el examen de todos
-    los cursos propios del docente. El éxito se muestra en el modal "Examen
-    eliminado con exito" y la tarjeta se quita de la lista sin recargar.
+    Lista y confirmación para desvincular exámenes de cursos propios.
+    Los exámenes iniciados o con historial muestran un aviso de bloqueo.
 
     @changelog
-    - 2026-11-20  [OchoaCesar]  feat: página con la lista de exámenes, botón
-      de eliminación por curso propio, bloqueo previo y modales de
-      confirmación y éxito.
-    - 2026-11-20  [OchoaCesar]  fix: la tarjeta queda solo con el título y
-      su etiqueta de estado, con el botón "Eliminar" a la derecha; se quitan
-      el icono de documento y los datos de fecha, horario, ambientes e
-      ingresos.
-    - 2026-11-20  [OchoaCesar]  fix: el aviso de bloqueo se muestra dentro
-      de la tarjeta presionada; antes iba al final de la lista y no se veía
-      al hacer clic.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
-      `lg`) cada examen por curso se ve como tarjeta con todos sus datos y el
-      aviso de bloqueo dentro; la tabla queda desde `lg`.
-    - 2026-11-30  [Alex Candia]  fix: un examen compartido en varios cursos se
-      muestra una sola vez, con todos los cursos juntos, y el borrado lo quita
-      de todos los cursos propios del docente.
-
-    @see  App\Http\Controllers\ExamenController::eliminarVista()
-    @see  App\Services\Examen\ListarExamenesDocenteService
-    @see  App\Services\Examen\EliminarExamenCursoService
-    @see  resources/views/pages/curso-eliminar.blade.php
+    - [OchoaCesar] Listado, bloqueo y confirmación de eliminación.
+    - [Valery D. Ortuno P] Presentación adaptable a móviles.
+    - [Alex Candia] Eliminación de exámenes compartidos por cursos propios.
 --}}
 
 @extends('layouts.app')

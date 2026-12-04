@@ -1,45 +1,15 @@
 {{--
     @file    curso-eliminar.blade.php
     @author  Alex Candia
-    @created 2026-11-16
-    @updated 2026-11-29
     @updated 2026-11-30
 
-    @description
-    Página "Eliminar curso" (subopción del sidebar):
-    la tabla de cursos activos del docente autenticado. Cada fila muestra el
-    curso, su gestión, la cantidad de estudiantes y su botón "Eliminar".
-
-    Al tocar el botón se abre un modal que pide los auxiliares y estudiantes
-    afectados al endpoint `cursos.eliminar.afectados`, los muestra como
-    advertencia y confirma con los botones Eliminar / Cancelar. Al confirmar
-    envía DELETE a `cursos.destroy` con fetch, quita la fila de la lista y
-    muestra el aviso "Curso eliminado con exito" sin recargar la página. El
-    borrado también elimina los exámenes del curso con
-    EliminarExamenCursoService. Si se elimina el último curso, la lista muestra
-    "No tienes cursos registrados". Cancelar, la X, Esc o un clic fuera cierran
-    el modal sin cambios.
+    Listado de cursos con confirmación y conteo de personas afectadas.
+    Los cursos con historial muestran un aviso de bloqueo.
 
     @changelog
-    - 2026-11-16  [Alex Candia]  feat: lista de cursos con botón de eliminación.
-    - 2026-11-16  [Alex Candia]  feat: modal de confirmación con conteo de
-      auxiliares y estudiantes, borrado por fetch y actualización de la lista.
-    - 2026-11-27  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  docs:
-      actualizar la descripcion del menu de cursos.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
-      `lg`) cada curso se ve como tarjeta con todos sus datos; la tabla queda
-      desde `lg`.
-    - 2026-11-30  [Valery D. Ortuno P]  fix: un curso con ingresos o
-      incidencias muestra el aviso de bloqueo en su fila (tarjeta y tabla)
-      en vez de abrir el modal y fallar con "Server Error". Mobile y desktop
-      muestran los mismos mensajes: los errores de red o del servidor ya no
-      muestran el texto crudo ("Failed to fetch", "Server Error").
-
-    @see  App\Http\Controllers\CursoController::eliminar()
-    @see  App\Http\Controllers\CursoController::afectados()
-    @see  App\Http\Controllers\CursoController::destroy()
-    @see  App\Services\Curso\EliminarCursoService
-    @see  App\Services\Examen\EliminarExamenCursoService
+    - [Alex Candia] Eliminación con confirmación y conteo de afectados.
+    - [Alisson D. Alvarado] Documentación del menú de cursos.
+    - [Valery D. Ortuno P] Diseño móvil y aviso de bloqueo por historial.
 --}}
 
 @extends('layouts.app')

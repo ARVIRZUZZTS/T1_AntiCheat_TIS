@@ -5,23 +5,10 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-05
- *
- * @updated 2026-10-05
- *
- * @description
- * Servicio que publica el catálogo de normas que el modal de alta de examen
- * muestra como casillas de verificación. Es de solo lectura.
- *
- * Va al lado de {@see \App\Services\Material\ListarMaterialesService} y por el
- * mismo motivo: el catálogo se muestra completo y sin buscador, así que no
- * necesita un `termino` normalizado para que el navegador compare.
- *
- * @see  App\Services\Material\ListarMaterialesService
- * @see  resources/views/components/ui/form-crear-examen.blade.php
+ * Lista el catálogo de normas para el formulario de examen.
  *
  * @changelog
- * - 2026-10-05  [Alex Candia]  feat: creación inicial del servicio.
+ * - [Alex Candia] Listado inicial de normas.
  */
 
 namespace App\Services\Norma;

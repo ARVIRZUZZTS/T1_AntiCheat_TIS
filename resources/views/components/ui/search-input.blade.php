@@ -1,18 +1,7 @@
 {{--
     @file    search-input.blade.php
     @author  Valery D. Ortuno P. <valerydariana98@gmail.com>
-    @created 2026-09-24
-    @updated 2026-09-24
-
-    @description
-    Campo de búsqueda con icono de lupa y botón opcional. El botón y el
-    icono pueden deshabilitarse con las props correspondientes. Si se
-    provee $wireSubmit, el formulario se envía vía Livewire al método
-    indicado y el botón pasa a ser de tipo submit. El ancho lo define
-    quien lo usa (el contenedor externo), por eso el <form> ya no trae
-    max-w-md mx-auto de fábrica. Con $pill el input queda rounded-full
-    sobre fondo blanco (bg-neutral-primary-soft) en vez del rounded-base
-    gris de fábrica.
+    Campo de búsqueda con icono, botón y envío Livewire opcionales.
 --}}
 
 @props([

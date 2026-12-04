@@ -5,26 +5,8 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-28
- *
- * @description
- * Elimina la lista de estudiantes de un curso (HU 34), por ejemplo cuando se
- * cargó un CSV equivocado. Deshace lo que hace la carga:
- *
- *   - borra las habilitaciones del curso en `estudiante_examen` y sus
- *     ambientes (`estudiante_examen_ambiente` no tiene borrado en cascada);
- *   - borra las inscripciones del curso en `estudiante_curso`;
- *   - borra de `estudiante` a los que quedaron sin ningún otro curso ni
- *     historial (habilitaciones, ingresos o incidencias).
- *
- * Solo el docente dueño de un curso activo puede hacerlo (CursoPolicy
- * `eliminar` y estado EnCurso), y nunca si el curso ya tomó algún examen o
- * hay ingresos o incidencias de sus estudiantes: se vuelve a revisar dentro
- * de la transacción, con la fila del curso bloqueada.
- *
- * @see  App\Services\Curso\ListarCursosEliminarEstudiantesService
- * @see  App\Services\Curso\CargarListaEstudiantesService
- * @see  App\Livewire\Cursos\EliminarEstudiantes
+ * Elimina la lista de estudiantes de un curso activo (HU 34).
+ * El historial se comprueba dentro de la transacción con el curso bloqueado.
  */
 
 namespace App\Services\Curso;

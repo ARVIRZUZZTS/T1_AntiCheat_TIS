@@ -5,21 +5,10 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-05
- *
- * @updated 2026-10-05
- *
- * @description
- * Modelo Eloquent de la tabla `norma_personalizada`: la regla que se escribe a
- * mano al crear un examen y no viene del catálogo. No tiene FK al catálogo de
- * normas: `numero_norma` es el orden de la línea dentro del examen (1, 2, 3...),
- * que es como ya vienen los datos que hay cargados.
+ * Norma escrita para un examen; su número indica el orden dentro del examen.
  *
  * @changelog
- * - 2026-10-05  [Alex Candia]  feat: creación inicial del modelo.
- *
- * @see  App\Models\MaterialPersonalizado
- * @see  App\Services\Examen\RegistrarExamenService
+ * - [Alex Candia] Modelo de normas personalizadas.
  */
 
 namespace App\Models;

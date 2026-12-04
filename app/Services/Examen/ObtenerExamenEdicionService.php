@@ -5,19 +5,7 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-11-05
- *
- * @description
- * Devuelve los datos de un examen en el mismo formato que emite el formulario
- * de alta (fecha dd/mm/aaaa, hora H:i, ids de ambientes/materiales/normas y un
- * renglon por material/norma personalizada), para precargar la pestana Editar
- * Examen sin duplicar en el navegador la conversion de fechas ni el orden de lo
- * escrito a mano.
- *
- * Es de solo lectura.
- *
- * @see  App\Http\Controllers\Api\ExamenEdicionController
- * @see  resources/views/components/ui/form-crear-examen.blade.php
+ * Prepara datos de examen en el formato del formulario de edición.
  */
 
 namespace App\Services\Examen;

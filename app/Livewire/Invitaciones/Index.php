@@ -5,62 +5,15 @@
  *
  * @author  David E. Chavez T. <virzuzz12345@gmail.com>
  *
- * @created 2026-11-08
+ * @updated 2026-11-28
  *
- * @updated 2026-11-08
- * @updated 2026-11-22
- * @updated 2026-11-23
- *
- * @description
- * Componente Livewire de invitaciones a exámenes compartidos. Ya no tiene un
- * conmutador de pestañas interno: cada subopción del sidebar (Enviar / Aceptar
- * invitación) es su propia ruta y fija la vista con el parámetro `tab` (valor
- * por defecto de la ruta).
- *
- * Enviar (HU 131): el docente elige uno de sus cursos activos con examenes
- * programados y un examen futuro de ese curso (con fecha y hora), busca al
- * docente mientras escribe y envía; ve el resumen de lo enviado y las
- * invitaciones de ese examen con su estado.
- *
- * Aceptar (HU 132): una sola lista con las invitaciones pendientes (Aceptar /
- * Rechazar); Aceptar pide los cursos a los que se asocia el examen.
- * Aceptar pide directamente los cursos activos a los que se asocia el examen.
- * Los métodos que llama el modal devuelven el error a mostrar ('' si salió
- * bien).
- *
- * Cada viaje a la base remota pesa (~400 ms), asi que las listas salen en una
- * consulta y, tras una accion, se actualizan en memoria en vez de recargarse.
+ * Gestiona el envío y la respuesta a invitaciones de exámenes compartidos.
+ * La ruta selecciona la vista y las listas se actualizan en memoria para reducir consultas.
  *
  * @changelog
- * - 2026-11-08  [David E. Chavez T.]  feat: creación inicial.
- * - 2026-11-15  [Diego Tejerina]  refactor: se separa en dos páginas (Enviar /
- *   Aceptar invitación); el `tab` llega por la ruta, se quita el conmutador y
- *   se agrega el orden (reciente / antigua) de las recibidas.
- * - 2026-11-22  [Valery D. Ortuno P]  feat: Enviar lista solo los cursos activos
- *   propios y los examenes futuros con fecha y hora (los recien creados se
- *   distinguen), busca mientras se escribe, muestra el resumen de lo enviado y
- *   las invitaciones del examen con "Cancelar" (HU 131). Aceptar pide los
- *   cursos a los que se asocia el examen y las aceptadas sin curso se pueden
- *   asociar (HU 132).
- * - 2026-11-23  [Valery D. Ortuno P]  fix: el selector de curso de Enviar
- *   muestra solo cursos activos con examenes programados (los demas no
- *   llevaban a ningun examen y parecia que no cargaba).
- * - 2026-11-23  [Valery D. Ortuno P]  refactor: Aceptar asocia el curso en el
- *   mismo paso, una sola lista para pendientes y aceptadas sin curso, y menos
- *   consultas en cada accion (listas en una consulta y actualizadas en
- *   memoria).
- * - 2026-11-23  [Valery D. Ortuno P]  fix: Enviar solo ofrece cursos y
- *   examenes futuros creados por el docente: solo el anfitrion invita.
- * - 2026-11-23  [Valery D. Ortuno P]  refactor: `rechazar()` y `cancelar()`
- *   devuelven el error para el modal de confirmacion de la vista (antes el
- *   confirm del navegador y un aviso en la pagina).
- * - 2026-11-28  [Valery D. Ortuno P]  refactor: se quita `cancelar()`: una
- *   invitacion enviada ya no se cancela, la acepta o rechaza el invitado.
- * - 2026-11-28  [Valery D. Ortuno P]  refactor: se quita `asociar()`: aceptar
- *   elige los cursos en el mismo paso y no quedan aceptadas sin curso.
- *
- * @see  App\Services\Invitacion\AsociarCursosInvitacionService
- * @see  App\Services\Invitacion\EnviarInvitacionExamenService
+ * - [David E. Chavez T.] Creación del componente.
+ * - [Diego Tejerina] Separación de las vistas de envío y recepción.
+ * - [Valery D. Ortuno P] Selección de exámenes y asociación de cursos al aceptar.
  */
 
 namespace App\Livewire\Invitaciones;

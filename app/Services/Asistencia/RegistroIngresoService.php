@@ -5,41 +5,15 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-09-26
- *
- * @updated 2026-10-10
- * @updated 2026-10-24
- * @updated 2026-10-25
  * @updated 2026-11-22
  *
- * @description
- * Servicio del control de ingreso del monitor en vivo. Persiste las tres
- * acciones de ingreso que disparan los modales: registrar el ingreso de un estudiante
- * (fila en `registro_asistencia` con hora y registrador), rechazarlo (queda
- * deshabilitado en `estudiante_examen`) y permitir su ingreso (lo habilita).
- *
- * Los PK de estas tablas son enteros NOT NULL sin secuencia (así los define el
- * esquema), de modo que el id se calcula como max + 1 dentro de la transacción,
- * la misma técnica que usa CambiarEstadoEstudianteService.
+ * Registra, rechaza o permite ingresos desde el monitor en vivo.
+ * Los identificadores sin secuencia se calculan dentro de la transacción.
  *
  * @changelog
- * - 2026-09-26  [Alex Candia]  feat: creación inicial (solo registrar()).
- * - 2026-10-10  [T1]  fix: el servicio era código muerto: usaba
- *   `EstadoEstudianteExamen::HABILITADO` (el caso real es `Habilitado`), no
- *   asignaba el PK `id_ingreso` y lanzaba excepciones que no existen en el
- *   proyecto. Se reescribe sobre `InvalidArgumentException` (convención del
- *   proyecto) y se agregan rechazar(), permitir() y registrarIncidencia().
- * - 2026-10-24  [Valery D. Ortuno P]  fix: registrarIncidencia() guarda el curso
- *   (`id_curso`) con ResolverCursoIncidenciaService; sin él la incidencia no
- *   aparecía con materia en la central de riesgos (HU 10).
- * - 2026-10-25  [Valery D. Ortuno P]  refactor: se quita registrarIncidencia();
- *   el registro de incidencias pasa a RegistrarIncidenciaService (HU 5).
- * - 2026-11-22  [Valery D. Ortuno P]  feat: en un examen compartido vale la
- *   inscripcion del estudiante en cualquier curso del examen (control de
- *   aula, HU 132); si esta en dos, se prefiere la del docente que registra.
- *
- * @see  App\Livewire\Monitoreo\MonitorEnVivo
- * @see  App\Services\Examen\CambiarEstadoEstudianteService
+ * - [Alex Candia] Registro inicial de ingreso.
+ * - [T1] Corrección del registro y acciones de rechazo y habilitación.
+ * - [Valery D. Ortuno P] Separación de incidencias y soporte de exámenes compartidos.
  */
 
 namespace App\Services\Asistencia;

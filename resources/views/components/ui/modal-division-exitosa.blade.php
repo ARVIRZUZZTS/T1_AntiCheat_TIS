@@ -1,21 +1,12 @@
 {{--
     @file    modal-division-exitosa.blade.php
     @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
-    @created 2026-10-25
     @updated 2026-10-26
 
-    @description
-    Modal de confirmacion tras dividir el examen con exito. Muestra el mensaje
-    devuelto por el endpoint y un resumen con cada ambiente y la cantidad de
-    estudiantes asignados. El boton Aceptar cierra el proceso.
+    Confirmación de división de examen con resumen por ambiente.
 
     @changelog
-    - 2026-10-25  [Alisson D. Alvarado]  feat: creacion inicial.
-    - 2026-10-26  [Alisson D. Alvarado]  fix: muestra el mensaje del endpoint y
-      valida que el resumen sea una lista antes de recorrerlo.
-
-    @see  resources/views/partials/examenes-curso.blade.php
-    @see  App\Http\Controllers\Api\DividirExamenController
+    - [Alisson D. Alvarado] Confirmación y validación del resumen recibido.
 --}}
 
 @props([])

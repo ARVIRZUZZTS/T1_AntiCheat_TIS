@@ -1,32 +1,13 @@
 {{--
     @file    acceso-monitor.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-10-19
-
-    @description
-    Vista Livewire de "Ingreso" (Monitor en vivo): la lista de próximos exámenes,
-    con la misma línea de diseño que las tarjetas del monitor (mismo tamaño de
-    letra y componentes). El que está por iniciar se resalta y, cuando el examen
-    es de hoy y ya se puede registrar, muestra el botón "Iniciar", que abre la
-    vista de registro de ingreso (el monitor en vivo) sin cambiar su
-    funcionamiento. El layout lo pone el componente con
-    render()->extends('layouts.app'); esta vista NO debe volver a extenderlo. El
-    título lo muestra x-ui.page-header vía @section('title').
+    Lista próximos exámenes y permite iniciar el monitor cuando corresponde.
+    El componente proporciona el layout; no debe extenderse nuevamente aquí.
 
     @changelog
-    - 2026-10-19  [David E. Chavez T.]  feat: creación de la vista de acceso.
-    - 2026-11-15  [Diego Tejerina]  fix: se quita el @extends duplicado (sidebar
-      doble) y el título repetido.
-    - 2026-11-15  [Diego Tejerina]  refactor: la vista queda solo con los
-      próximos exámenes en tarjetas con la línea del monitor (mismo tamaño y
-      componentes); el examen de hoy muestra "Iniciar". Se quitan el detalle
-      suelto y la lista de auxiliares, que no eran de Ingreso.
-    - 2026-11-22  [Valery D. Ortuno P]  feat: "Iniciar" solo aparece si el
-      usuario puede ver el Monitor de ese examen (un auxiliar asignado solo a
-      Ingreso no lo ve, HU 24).
-
-    @see  App\Livewire\Monitoreo\AccesoMonitor
-    @see  resources/views/livewire/monitoreo/monitor-en-vivo.blade.php
+    - [David E. Chavez T.] Vista inicial de acceso.
+    - [Diego Tejerina] Tarjetas y eliminación del layout duplicado.
+    - [Valery D. Ortuno P] Botón de inicio según permisos de monitor.
 --}}
 
 @section('title', 'Próximos Exámenes')

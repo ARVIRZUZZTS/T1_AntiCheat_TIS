@@ -1,16 +1,9 @@
 {{--
     @file    cargar-csv.blade.php
     @author  Equipo T1
-    @created 2026-11-21
     @updated 2026-11-24
 
-    @description
-    Vista de la subopción «Cargar CSV» (HU 25): selector de curso (solo cursos
-    activos gestionables), zona de carga con arrastrar y soltar visible solo con
-    un curso elegido, y modal de confirmación de adición cuando el curso ya
-    tiene estudiantes (informa cuántos nuevos se añadirán y cuántos repetidos
-    se ignorarán; si no hay nuevos, avisa que no habrá cambios). La lógica
-    vive en App\Livewire\Cursos\CargarCsv.
+    Carga de estudiantes con selección de curso y previsualización (HU 25).
 --}}
 
 <div class="px-4 py-4 sm:px-6 sm:py-6 lg:px-8">

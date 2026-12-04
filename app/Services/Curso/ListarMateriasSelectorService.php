@@ -5,18 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-28
- *
- * @description
- * Arma el catálogo de materias para el buscador de "Crear curso": todas las
- * materias con su código y semestre, marcando las del docente para mostrarlas
- * primero (una sola consulta a `materia` y una a `docente_materia`, sin N+1).
+ * Prepara el catálogo de materias para el selector, priorizando las del docente.
  *
  * @changelog
- * - 2026-11-28  [Diego Tejerina]  feat: creación inicial.
- *
- * @see  App\Services\Docente\DocenteMateriaService
- * @see  resources/views/components/ui/selector-materia.blade.php
+ * - [Diego Tejerina] Catálogo para el buscador de materias.
  */
 
 namespace App\Services\Curso;

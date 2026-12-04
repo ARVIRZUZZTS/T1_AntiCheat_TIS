@@ -5,23 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-23
- *
- * @description
- * Decide si un correo es elegible para la verificacion automatica por correo
- * electronico (HU 27): lo es cuando su dominio termina en alguno de los
- * dominios institucionales configurados, o cuando coincide exactamente con
- * alguno de los correos de prueba. El resto de correos pasa a la validacion
- * manual de dos docentes (HU 26).
- *
- * Los dominios y correos se leen de `config/registro.php`, que ya los entrega
- * normalizados; aca solo se normaliza el correo a comparar.
+ * Determina si un correo admite verificación automática según la configuración (HU 27).
  *
  * @changelog
- * - 2026-11-23  [Diego Tejerina]  feat: creacion inicial (HU 27).
- *
- * @see  config/registro.php
- * @see  App\Services\Auth\RegistrarCuentaService
+ * - [Diego Tejerina] Verificación de dominios y correos configurados.
  */
 
 namespace App\Services\Auth;

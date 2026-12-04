@@ -2,26 +2,12 @@
     @file    examen-crear-seleccion.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
     @author  Alex Candia <alex.leonar.candia@gmail.com>
-    @created 2026-11-15
-
-    @description
-    Pagina de la subopcion "Crear examen" del sidebar. Incrusta el formulario de
-    alta que ya existe (x-ui.form-crear-examen, de Alex Candia / Valery D. Ortuno
-    P) con todos los cursos activos para elegir el curso dentro del propio
-    formulario. El envio y la validacion no cambian: el formulario hace POST a
-    cursos.examenes.store y, si falla, StoreExamenRequest redirige de vuelta con
-    los errores y el curso elegido.
+    Página de creación de examen con selector de curso dentro del formulario.
 
     @changelog
-    - 2026-10-24  [Valery D. Ortuno P]  feat: pagina de alta de examen
-      (pages/examen-crear) con el formulario reutilizable.
-    - 2026-11-15  [Diego Tejerina]  refactor: se agrega el selector de curso
-      arriba para la subopcion "Crear examen", reutilizando ese formulario.
-    - 2026-11-15  [Alex Candia]  fix: el curso se elige dentro del formulario;
-      se quita el selector aparte para no duplicarlo.
-
-    @see  App\Http\Controllers\ExamenController::crearFormulario()
-    @see  resources/views/components/ui/form-crear-examen.blade.php
+    - [Valery D. Ortuno P] Formulario reutilizable de examen.
+    - [Diego Tejerina] Página independiente de creación.
+    - [Alex Candia] Selector de curso integrado en el formulario.
 --}}
 
 @extends('layouts.app')

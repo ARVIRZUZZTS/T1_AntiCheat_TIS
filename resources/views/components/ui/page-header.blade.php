@@ -1,35 +1,14 @@
 {{--
     @file    page-header.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
-    @created 2026-10-12
     @updated 2026-11-29
 
-    @description
-    Barra de encabezado de página, única para mobile y desktop: evita que
-    cada vista arme su propio header y termine mostrando el título o el
-    subtítulo dos veces. A la izquierda va el hamburguesa (abre el Drawer de
-    Flowbite del sidebar, solo visible en mobile, `lg:hidden`) o, si se pasa
-    $back, una flecha de volver (visible en mobile y desktop, reemplaza al
-    hamburguesa). Al centro, título en negrita y subtítulo en gris debajo.
-    A la derecha, $actions es un slot opcional para botones propios de la
-    vista (por ejemplo "Cargar CSV").
-
-    El `<button>` del hamburguesa usa los mismos atributos `data-drawer-*`
-    que ya trae components/ui/sidebar.blade.php: Flowbite los detecta solo
-    con esos atributos, así que no hace falta JS propio.
-
-    @see  resources/views/components/ui/sidebar.blade.php
-    @see  resources/views/layouts/app.blade.php
+    Encabezado compartido con navegación, título y acciones opcionales.
+    El layout mide su altura para ubicar los buscadores fijos.
 
     @changelog
-    - 2026-10-12  [Diego Tejerina]  feat: creación inicial del componente.
-    - 2026-10-12  [Diego Tejerina]  fix: el ícono de la hamburguesa pasa de
-      `text-body` (gris) a `text-fg-brand` (el azul oscuro de la marca, el
-      mismo del sidebar), para todas las vistas.
-    - 2026-11-29  [Valery D. Ortuno P]  fix: `data-header-pagina` para que el
-      layout mida su alto (los buscadores fijos se pegan debajo). El
-      `sticky` ya estaba; no funcionaba por el `overflow-x-hidden` del
-      `<body>` (ver layouts/app.blade.php).
+    - [Diego Tejerina] Encabezado común y navegación móvil.
+    - [Valery D. Ortuno P] Medición para buscadores fijos.
 --}}
 
 @props([

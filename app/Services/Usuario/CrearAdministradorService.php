@@ -5,32 +5,11 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-11-30
- *
- * @description
- * Alta del usuario administrador protegido del sistema. Es el primer usuario
- * del panel de administración y es **inborrable**: nace con `es_protegido = true`
- * y con el rol administrador, en estado `habilitada`.
- *
- * Por diseño el administrador tiene **solo usuario y contraseña**: `cod_sis` y
- * `nombre_usuario` guardan el mismo identificador (p. ej. `admin`), `correo`
- * queda en NULL y no se guardan nombre ni apellido (la columna `apellido` es
- * NOT NULL en el esquema, así que se deja en cadena vacía). Más adelante se le
- * podrá agregar un correo desde su perfil sin perder la protección.
- *
- * La contraseña llega en claro desde quien llama (el comando `admin:crear`, que
- * la genera al azar y la muestra una sola vez) y se guarda con hash. Nunca se
- * escribe la contraseña en archivos, seeders ni logs.
- *
- * Es idempotente a nivel de identificador: si ya existe un usuario con ese
- * identificador se devuelve sin volver a crearlo (el comando decide si
- * restablece la contraseña).
+ * Crea el administrador protegido con contraseña almacenada como hash.
+ * El identificador se usa como código SIS y nombre de usuario.
  *
  * @changelog
- * - 2026-11-30  [T1]  feat: creación inicial (administrador protegido).
- *
- * @see  App\Console\Commands\CrearAdministradorCommand
- * @see  App\Models\Rol
+ * - [T1] Alta del administrador protegido.
  */
 
 namespace App\Services\Usuario;

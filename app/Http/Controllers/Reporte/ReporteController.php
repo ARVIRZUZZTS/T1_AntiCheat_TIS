@@ -5,22 +5,12 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-11-15
- *
  * @updated 2026-11-27
  *
- * @description
- * Controlador de las subopciones de Reportes del sidebar. Cada método
- * renderiza la vista de reportes acotada a una sola pestaña; los selectores de
- * materia y examen y el contenido de cada reporte se comparten con la vista
- * pages.reportes. La pestaña se pasa al servicio de filtros para que solo
- * aparezcan cursos y exámenes con datos de ese reporte.
- *
- * @see  App\Services\Reporte\ListarFiltrosReporteService
- * @see  resources/views/pages/reportes.blade.php
+ * Presenta cada reporte con los cursos y exámenes que tienen datos disponibles.
  *
  * @changelog
- * - 2026-11-27  [Alex Candia]  fix: los selectores se filtran según la pestaña.
+ * - [Alex Candia] Vistas y filtros por tipo de reporte.
  */
 
 namespace App\Http\Controllers\Reporte;

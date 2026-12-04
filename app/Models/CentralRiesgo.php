@@ -5,52 +5,15 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-09-24
- *
- * @updated 2026-10-11
- * @updated 2026-10-26
  * @updated 2026-11-07
  *
- * @description
- * Modelo de la tabla `central_riesgo`: mapea las infracciones registradas
- * durante un examen (tramposo, sospechoso).
+ * Modelo de incidencias de la central de riesgos.
+ * El estado se deriva del tipo y los cambios invalidan la caché.
  *
  * @changelog
- * - 2026-09-24  [T1]  feat: creación inicial del modelo.
- * - 2026-09-24  [T1]  fix: agregar `estado_incidencia` (columna NOT NULL en
- *                         la base, faltaba en fillable y casts).
- * - 2026-10-09  [Diego Tejerina]  feat: registrar docente confirmador (#142).
- * - 2026-10-09  [T1]  feat: alinear el modelo con el esquema #70 de la base:
- *   `sis_estudiante`, `id_examen` y `motivo` como columnas propias; `id_ingreso`
- *   deja de existir; `fecha_registro` pasa a timestamp y se agregan las
- *   relaciones estudiante(), examen() y materia().
- * - 2026-10-10  [T1]  fix: `id_registro` entra a `$fillable`. El PK es un entero
- *   NOT NULL sin secuencia, así que el servicio de ingreso lo asigna a mano
- *   (max + 1); sin esto Eloquent lo dejaba en null y el INSERT fallaba.
- * - 2026-10-10  [T1]  feat: `id_curso` nullable para guardar el curso elegido
- *   cuando el examen se comparte entre varios cursos; `materia()` lo prefiere
- *   sobre el primer curso del examen. `id_registro` entra a fillable porque la
- *   aplicación calcula el id (la tabla no tiene secuencia). Se castea `motivo` a
- *   `Motivo`, que `registrar()` ya usaba con `->etiqueta()`.
- * - 2026-10-11  [OchoaCesar]  fix: se restauran el cast y el fillable de
- *   `estado_incidencia`. La nota del esquema #70 de que la columna "deja de
- *   existir" era incorrecta: el esquema real de Supabase sí la tiene (enum
- *   `estado_incidencia`, default `Pendiente`; migración
- *   2026_10_09_000001_agregar_revision_incidencia, ver bd.md). Sin el cast,
- *   `ResolverIncidenciaService` comparaba un string contra
- *   `EstadoIncidencia::Pendiente` y toda confirmación/rechazo devolvía 422, y
- *   el detalle de la incidencia respondía `estado: null`.
- * - 2026-10-11  [Valery D. Ortuno P]  feat: al guardar o borrar una incidencia
- *   se invalida la caché de la central de riesgos (lista y detalle), para que
- *   las escrituras se vean al instante aunque la pantalla cachee.
- * - 2026-10-26  [Valery D. Ortuno P]  refactor: se quitan `estado_incidencia`
- *   e `id_confirmador`, eliminadas de la base; el estado sale de
- *   `tipo_infraccion` (TipoInfraccion::estado()).
- * - 2026-11-07  [Valery D. Ortuno P]  feat: scope conNumeroIncidencia(), el
- *   número de cada incidencia del estudiante en la central (1, 2, 3...).
- * - 2026-11-07  [Valery D. Ortuno P]  refactor: se quita `motivo` de fillable y
- *   casts: una incidencia puede tener varios motivos y pasan a
- *   `central_riesgo_motivo` (ver MotivosIncidencia).
+ * - [T1] Modelo, relaciones e identificador asignado por la aplicación.
+ * - [Diego Tejerina, OchoaCesar] Ajustes iniciales de revisión de incidencias.
+ * - [Valery D. Ortuno P] Caché, estado derivado y motivos múltiples.
  */
 
 namespace App\Models;

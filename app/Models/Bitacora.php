@@ -5,21 +5,11 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-11-30
- *
- * @description
- * Modelo de la tabla `bitacora`: una fila por acción importante registrada
- * (inicio de sesión, alta/edición/baja de usuarios, cambios de rol, backups,
- * etc.). Solo lectura desde la interfaz del administrador; las filas las crean
- * los Services vía `RegistrarBitacoraService`.
+ * Modelo de acciones registradas en la bitácora administrativa.
+ * Las fechas se muestran en la zona horaria de Bolivia.
  *
  * @changelog
- * - 2026-11-30  [T1]  feat: creación inicial del modelo.
- * - 2026-11-30  [T1]  fix: `fecha_local` convierte la fecha (guardada en UTC) a
- *   la zona horaria de Bolivia para mostrarla; antes se pintaba el UTC crudo y
- *   se veía 4 horas adelantado.
- *
- * @see  App\Services\Bitacora\RegistrarBitacoraService
+ * - [T1] Modelo y conversión de fecha local.
  */
 
 namespace App\Models;

@@ -5,25 +5,11 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-10-26
- *
- * @description
- * Catálogos del alta de examen (ambientes, materiales y normas) cacheados
- * unos minutos. El formulario los muestra enteros y la validación del alta
- * revisa que lo elegido exista: sin la caché eran tres consultas al abrir el
- * formulario y una más por cada opción marcada al guardar, y cada viaje a la
- * base remota pesa (~380 ms).
- *
- * Se puede cachear porque la aplicación no modifica estos catálogos; si se
- * cargan a mano en la base, aparecen al vencer la caché (CACHE_MINUTOS).
- * Las listas las siguen armando ListarAmbientesService,
- * ListarMaterialesService y ListarNormasService.
+ * Catálogos de examen compartidos por el formulario y su validación.
+ * La caché reduce las consultas repetidas de ambientes, materiales y normas.
  *
  * @changelog
- * - 2026-10-26  [Valery D. Ortuno P]  perf: creación inicial del servicio.
- *
- * @see  App\Http\Controllers\ExamenController::crear()
- * @see  App\Http\Requests\StoreExamenRequest
+ * - [Valery D. Ortuno P] Caché de catálogos de examen.
  */
 
 namespace App\Services\Examen;

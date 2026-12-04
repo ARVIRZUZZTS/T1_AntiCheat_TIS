@@ -5,35 +5,13 @@
  *
  * @author  OchoaCesar <cesareduardonick@gmail.com>
  *
- * @created 2026-11-24
- *
  * @updated 2026-11-28
  *
- * @description
- * Servicio de la feature Examen que avisa a los usuarios involucrados cuando
- * un docente elimina un examen de uno de sus cursos (desvinculación
- * `examen_curso`).
- *
- * - Auxiliares: los asignados al curso con `auxiliar_curso.estado = Activo`
- *   (los «inscritos por el docente» en ese curso).
- * - Docentes: los que aceptaron compartir el examen
- *   (`invitacion_examen_compartido.estado = aceptado`).
- * - Quien elimina se excluye para no avisarse a sí mismo.
- * - El aviso se crea dentro de la transacción del borrado (mismo patrón
- *   atómico que `NotificarCambiosExamenService` en la edición) y solo cuando
- *   el borrado no viene de eliminar el curso completo (`$forzar`).
- * - Se guarda en `detalles` el nombre del examen, el curso y quien lo
- *   eliminó: el aviso es histórico y no debe desincronizarse si luego el
- *   examen cambia de nombre.
- *
- * @see  App\Services\Notificacion\NotificacionService
- * @see  App\Services\Examen\EliminarExamenCursoService
+ * Notifica la desvinculación manual de exámenes a auxiliares y docentes afectados.
+ * Los detalles se guardan en el aviso para preservar el contexto histórico.
  *
  * @changelog
- * - 2026-11-24  [OchoaCesar]  feat: aviso «Examen eliminado» para auxiliares
- *   activos del curso y docentes que comparten el examen.
- * - 2026-11-28  [OchoaCesar]  fix: excluir cuentas eliminadas lógicamente al
- *   resolver destinatarios.
+ * - [OchoaCesar] Avisos de eliminación y selección de destinatarios.
  */
 
 namespace App\Services\Examen;

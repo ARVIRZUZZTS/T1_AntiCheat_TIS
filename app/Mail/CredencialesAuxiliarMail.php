@@ -5,23 +5,11 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Correo que recibe el auxiliar recién creado con sus credenciales de acceso:
- * su usuario (que es el correo), la contraseña en claro y el enlace para
- * ingresar al sistema. Reutiliza la configuración y el estilo del correo de
- * confirmación de registro de docentes (mismo remitente de `MAIL_*` y la misma
- * plantilla base).
- *
- * La contraseña viaja solo en este correo, hacia el auxiliar; no se muestra en
- * pantalla ni se envía al creador.
+ * Correo de credenciales enviado al auxiliar recién creado.
+ * La contraseña no se envía al creador.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (envío de credenciales).
- *
- * @see  App\Services\Auxiliar\CrearAuxiliarService
- * @see  resources/views/emails/credenciales-auxiliar.blade.php
+ * - [Diego Tejerina] Envío de credenciales al auxiliar.
  */
 
 namespace App\Mail;

@@ -1,52 +1,14 @@
 {{--
     @file    index.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-11-08
-    @updated 2026-11-08
-    @updated 2026-11-22
-    @updated 2026-11-23
     @updated 2026-11-28
 
-    @description
-    Vista del componente Livewire Invitaciones\Index. Cada subopción del sidebar
-    (Enviar / Aceptar invitación) es su propia ruta y fija `$tab`; no hay
-    conmutador.
-
-     - Enviar (HU 131): curso activo propio con examenes programados, examen
-       futuro (con fecha y hora), busqueda del docente mientras se escribe (el
-       elegido queda con borde azul), "Enviar invitacion", el aviso
-       "Invitacion enviada con exito" con el resumen y la lista de invitaciones
-       del examen con su estado.
-     - Aceptar (HU 132): una sola lista. Las pendientes tienen Aceptar /
-       Rechazar; Aceptar abre directo el modal para elegir los cursos activos a
-       los que se asocia el examen.
+    Vista de envío y aceptación de invitaciones a exámenes compartidos.
 
     @changelog
-    - 2026-11-08  [David E. Chavez T.]  feat: creación inicial de la vista.
-    - 2026-11-15  [Diego Tejerina]  refactor: se separan Enviar y Aceptar
-      invitación en dos páginas; "Recibir" pasa a "Aceptar invitación" y se
-      agrega el orden de las recibidas.
-    - 2026-11-22  [Valery D. Ortuno P]  feat: Enviar con examenes futuros
-      fechados, busqueda en vivo, resumen del envio e invitaciones enviadas con
-      Cancelar (HU 131); Aceptar pide los cursos del examen y permite asociar
-      las aceptadas sin curso (HU 132). Textos sin acentos y diseño responsive.
-    - 2026-11-23  [Valery D. Ortuno P]  fix: Enviar lista solo cursos activos con
-      examenes programados; sin ninguno, lo avisa.
-    - 2026-11-23  [Valery D. Ortuno P]  refactor: una sola lista en Aceptar
-      (pendientes y aceptadas sin curso); Aceptar pide el curso en el mismo
-      paso y se quitan las explicaciones largas.
-    - 2026-11-23  [Valery D. Ortuno P]  refactor: Rechazar y Cancelar piden
-      confirmacion en un modal ("Seguro que quieres...?") y muestran el aviso
-      "Invitacion rechazada." / "Invitacion cancelada." en otro, en vez del
-      confirm del navegador.
-    - 2026-11-28  [Valery D. Ortuno P]  refactor: se quita "Cancelar" de las
-      invitaciones enviadas y su modal: una invitacion enviada la acepta o la
-      rechaza el invitado. El estado "Cancelada" ya no existe en la base.
-    - 2026-11-28  [Valery D. Ortuno P]  refactor: la lista de recibidas muestra
-      solo pendientes; se quita "Asociar a un curso" aparte (aceptar ya pide
-      los cursos).
-
-    @see  app/Livewire/Invitaciones/Index.php
+    - [David E. Chavez T.] Vista inicial de invitaciones.
+    - [Diego Tejerina] Separación de las páginas de envío y aceptación.
+    - [Valery D. Ortuno P] Búsqueda, selección de cursos y confirmaciones.
 --}}
 
 @section('title', $tab === 'enviar' ? 'Enviar invitacion' : 'Aceptar invitacion')

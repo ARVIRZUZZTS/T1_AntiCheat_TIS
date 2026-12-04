@@ -1,20 +1,11 @@
 {{--
     @file    card.blade.php
     @author  Alex Candia <alex.leonar.candia@gmail.com>
-    @created 2026-09-23
-    @updated 2026-09-23
-
-    @description
-    Tarjeta clicable (si se pasa $href) o estática con título y slot
-    para el cuerpo. Usa superficie de tarjeta y borde de la paleta.
+    Tarjeta estática o enlazada; el efecto hover se aplica solo al enlace.
 
     @changelog
-    - 2026-09-23  [Alex Candia]  feat: creación inicial del componente.
-    - 2026-10-12  [Diego Tejerina]  fix: el hover de fondo quedaba puesto
-      siempre, también sin $href (una `<div>` estática, no clicable) — por
-      ejemplo la card de "Próximos exámenes" en /inicio, que no lleva a
-      ningún lado pero se pintaba como si fuera clicable al pasar el mouse.
-      Ahora el hover solo se aplica cuando la card es un link de verdad.
+    - [Alex Candia] Componente inicial.
+    - [Diego Tejerina] Efecto hover solo para tarjetas enlazadas.
 --}}
 
 @props(['href' => null, 'title' => null])

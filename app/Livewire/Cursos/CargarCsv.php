@@ -23,28 +23,14 @@ use Livewire\WithFileUploads;
  *
  * @author  Equipo T1
  *
- * @created 2026-11-21
- *
  * @updated 2026-11-24
  *
- * @description
- * Componente Livewire de la subopción «Cargar CSV» (HU 25). Reúne en una sola
- * pantalla el selector de curso (solo cursos activos y gestionables, al estilo
- * de «Habilitar estudiantes»), la zona de carga con arrastrar y soltar (visible
- * solo con un curso elegido) y el modal de confirmación de adición cuando el
- * curso ya tiene estudiantes: el archivo se previsualiza y el modal informa
- * cuántos estudiantes nuevos se añadirán y cuántos repetidos se ignorarán
- * (si no hay nuevos, avisa y no se realiza ningún cambio). Al terminar muestra
- * el resumen en la misma pantalla y descarta el archivo.
+ * Carga estudiantes por Excel/CSV en cursos activos gestionables (HU 25).
+ * La previsualización distingue nuevos y repetidos antes de añadirlos.
  *
  * @changelog
- * - 2026-11-21  [Equipo T1]  feat: carga de lista de estudiantes por Excel/CSV (HU 25).
- * - 2026-11-23  [Equipo T1]  feat: selector de curso integrado, drag & drop y
- *   modal de reemplazo; el curso puede llegar preseleccionado por ?curso (HU 25).
- * - 2026-11-24  [OchoaCesar]  feat: el modal de reemplazo pasa a ser de adición
- *   con previsualización (nuevos/repetidos) y la carga solo añade estudiantes (HU 25).
- *
- * @see  App\Services\Curso\CargarListaEstudiantesService
+ * - [Equipo T1] Carga de listas y selector de curso.
+ * - [OchoaCesar] Previsualización y adición sin reemplazo.
  */
 #[Title('Cargar lista de estudiantes — Anticheat TIS')]
 class CargarCsv extends Component

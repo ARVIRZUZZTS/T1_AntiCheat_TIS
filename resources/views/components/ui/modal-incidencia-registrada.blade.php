@@ -1,23 +1,10 @@
 {{--
     @file    modal-incidencia-registrada.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
-    @created 2026-10-25
-
-    @description
-    Modal de confirmación del registro de una incidencia en el monitor en vivo
-    (HU 5), con el mismo diseño que el aviso de "Examen creado con exito":
-    ícono, "Estudiante agregado a la central de riesgos" y un único botón
-    "Aceptar", que emite 'cerrar-resumen-incidencia' y deja a la persona en el
-    monitor, que es la pantalla desde la que registró.
-
-    Se pinta solo mientras el monitor tiene una incidencia recién registrada,
-    así que aparece abierto.
+    Confirmación de incidencia registrada; emite `cerrar-resumen-incidencia` (HU 5).
 
     @changelog
-    - 2026-10-25  [Valery D. Ortuno P]  feat: creación inicial del componente.
-
-    @see  App\Livewire\Monitoreo\MonitorEnVivo
-    @see  resources/views/components/ui/modal-aviso.blade.php
+    - [Valery D. Ortuno P] Modal de confirmación de incidencia.
 --}}
 
 <div

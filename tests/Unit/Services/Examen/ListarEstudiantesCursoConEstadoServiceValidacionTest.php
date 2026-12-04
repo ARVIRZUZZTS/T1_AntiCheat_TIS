@@ -5,25 +5,13 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-09-25
- *
  * @updated 2026-09-26
  *
- * @description
- * Pruebas unitarias de la validación de búsqueda del servicio de listado. Ya
- * no es lógica propia: desde el refactor del 2026-09-26 el criterio vive en
- * BusquedaEstudianteService y el servicio lo recibe por inyección, así que acá
- * se cubre ese contrato (que se pueda inyectar y que la regla no esté
- * duplicada).
- *
- * @see  App\Services\Examen\ListarEstudiantesCursoConEstadoService
- * @see  App\Services\Examen\BusquedaEstudianteService
+ * Pruebas de delegación de la búsqueda al servicio compartido.
  *
  * @changelog
- * - 2026-09-25  [T1]  test: creación inicial.
- * - 2026-09-26  [Alisson D. Alvarado]  test: la validación de la búsqueda se
- *   delega a BusquedaEstudianteService; se cubre la inyección del criterio y
- *   que el servicio ya no duplique la regla.
+ * - [T1] Pruebas iniciales de validación.
+ * - [Alisson D. Alvarado] Cobertura de la delegación de búsqueda.
  */
 
 namespace Tests\Unit\Services\Examen;

@@ -5,33 +5,12 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Alta de un auxiliar: valida los duplicados, crea la cuenta con rol auxiliar
- * en estado habilitada dentro de una transacción, genera su contraseña y envía
- * las credenciales por correo.
- *
- *  - Tipo UMSS: `cod_sis` es el código SIS ingresado (único).
- *  - Tipo externo: `cod_sis` es un código interno `EXT-<id>` (no sirve para
- *    iniciar sesión) y el carnet es opcional (único cuando está presente).
- *
- * El acceso del auxiliar es por correo, así que el correo es obligatorio. La
- * contraseña se guarda con hash y se envía solo al auxiliar; el creador (y, si
- * lo crea un coordinador, su docente responsable) recibe un aviso sin la
- * contraseña. El alta nunca otorga el permiso de coordinador: eso va después en
- * las asignaciones. Si el correo con las credenciales no se puede enviar, la
- * cuenta igual queda creada.
+ * Crea cuentas de auxiliares y envía sus credenciales por correo.
+ * El fallo de envío no revierte el alta; los permisos se otorgan al asignar.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (alta con tipo de auxiliar).
- * - 2026-11-28  [Valery D. Ortuno P]  fix: mensaje de SIS duplicado sin acento.
- * - 2026-11-29  [Diego Tejerina]  refactor: el alta nunca otorga el permiso de
- *   coordinador (`puede_crear_auxiliares` queda en false); se da al asignar.
- *
- * @see  App\Services\Auxiliar\GeneradorContrasenaAuxiliarService
- * @see  App\Mail\CredencialesAuxiliarMail
- * @see  App\Mail\AuxiliarCreadoMail
+ * - [Diego Tejerina] Alta, credenciales y permisos de coordinación.
+ * - [Valery D. Ortuno P] Mensaje de SIS duplicado.
  */
 
 namespace App\Services\Auxiliar;

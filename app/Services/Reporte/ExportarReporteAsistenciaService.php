@@ -5,26 +5,13 @@
  *
  * @author  Candy <camitkdos@gmail.com>
  *
- * @created 2026-10-25
- *
  * @updated 2026-10-26
  *
- * @description
- * Servicio que arma el Excel del reporte de asistencia de un examen a partir
- * de `GenerarReporteAsistenciaService`: hoja de resumen por aula y docente,
- * detalle de presentes y detalle de ausentes, empaquetado por
- * `GenerarXlsxService`.
+ * Exporta la asistencia a Excel con resumen y detalle de estudiantes.
  *
  * @changelog
- * - 2026-10-25  [Candy]  feat: creación inicial con exportación a Excel del
- *   reporte de asistencia (resumen, presentes y ausentes).
- * - 2026-10-26  [OchoaCesar]  fix: la columna "Docente a cargo" toma
- *   `docente_cargo` (el docente real de la configuración del estudiante) en
- *   vez del registrador: salía "Sin registro" para los ingresos aún no
- *   confirmados en el monitor.
- *
- * @see  App\Services\Monitoreo\GenerarReporteAsistenciaService
- * @see  App\Services\Reporte\GenerarXlsxService
+ * - [Candy] Exportación inicial del reporte de asistencia.
+ * - [OchoaCesar] Uso del docente a cargo en el resumen.
  */
 
 namespace App\Services\Reporte;

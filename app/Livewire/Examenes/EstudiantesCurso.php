@@ -5,36 +5,15 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-09-24
- *
- * @updated 2026-09-26
  * @updated 2026-10-24
  *
- * @description
- * Componente Livewire de la feature Examenes: lista los estudiantes de un curso
- * con su estado de habilitación en el examen actual (habilitado/deshabilitado)
- * y las observaciones de la central de riesgos (sospechoso/tramposo). Incluye
- * búsqueda por nombre o código SIS (el
- * criterio lo decide el primer caracter del término), filtros por estado con
- * contadores, paginación y manejo de los modales de habilitación e
- * inhabilitación.
- *
- * @see  App\Services\Examen\ListarEstudiantesCursoConEstadoService
- * @see  App\Services\Examen\BusquedaEstudianteService
- * @see  resources/views/partials/busqueda-estudiante.blade.php
- * @see  resources/views/components/ui/modal-deshabilitar.blade.php
+ * Lista estudiantes y permite gestionar su habilitación en el examen.
+ * Incluye búsqueda, filtros, paginación y observaciones de riesgo.
  *
  * @changelog
- * - 2026-09-24  [Diego Tejerina]  feat: creación inicial del componente.
- * - 2026-09-26  [Alisson D. Alvarado]        feat: integración de lógica de modales para deshabilitar.
- * - 2026-09-26  [Diego Tejerina]  feat: agregar mensaje de éxito al habilitar (#25).
- * - 2026-09-26  [Alisson D. Alvarado]        refactor: el criterio del buscador
- *   pasa a BusquedaEstudianteService y el componente guarda el modo resuelto.
- * - 2026-10-24  [Valery D. Ortuno P]  refactor: la página suelta usa el
- *   sidebar general en vez de un menú propio, la flecha de volver apunta a
- *   Cursos (antes Materias) y el componente exige que el
- *   curso sea del docente autenticado (CursoPolicy). Se quita el filtro
- *   Sospechosos y Tramposos pasa a llamarse "Central de Riesgo".
+ * - [Diego Tejerina] Componente y confirmación de habilitación.
+ * - [Alisson D. Alvarado] Modales y búsqueda de estudiantes.
+ * - [Valery D. Ortuno P] Autorización del curso y ajustes de navegación.
  */
 
 namespace App\Livewire\Examenes;

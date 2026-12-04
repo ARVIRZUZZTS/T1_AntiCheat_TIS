@@ -5,19 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Genera un nombre de usuario único a partir del nombre y el apellido, con el
- * mismo criterio que ya usa el registro de docentes: `primerNombre.primerApellido`
- * (sin tildes ni ñ); si ya existe, agrega los siguientes apellidos y, si aún
- * choca, un sufijo numérico. Admite un prefijo para distinguir el origen de la
- * cuenta (p. ej. `aux.` para auxiliares → `aux.pedro.quispe`, `aux.pedro.quispe2`).
+ * Genera nombres de usuario únicos con prefijo opcional y sufijo ante duplicados.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (usuario con prefijo).
- *
- * @see  App\Services\Auxiliar\CrearAuxiliarService
+ * - [Diego Tejerina] Generación de usuario con prefijo.
  */
 
 namespace App\Services\Usuario;

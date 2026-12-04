@@ -5,18 +5,10 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-10-11
- *
- * @description
- * Autoriza ocultar una notificación (HU 12 · T2) únicamente al docente dueño
- * del curso al que apunta (`curso.sis_doc`). El docente autenticado nunca se
- * toma del cuerpo HTTP: lo resuelve el controlador desde la sesión.
- *
- * @see  App\Models\NotificacionDocente
- * @see  App\Services\Notificacion\NotificacionService
+ * Autoriza al docente destinatario a ocultar sus notificaciones (HU 12).
  *
  * @changelog
- * - 2026-10-11  [T1]  feat: autorizar ocultado por dueño (#HU12).
+ * - [T1] Autorización de ocultado por dueño.
  */
 
 namespace App\Policies;

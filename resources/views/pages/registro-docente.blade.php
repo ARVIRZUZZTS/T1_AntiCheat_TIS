@@ -2,23 +2,11 @@
     @file    registro-docente.blade.php
     @author  T1 - Tech One SRL
     @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
-    @created 2026-10-17
-    @updated 2026-11-07
-    @updated 2026-11-08
     @updated 2026-11-09
     @description Formulario de registro de docente conectado al backend.
     @changelog
-    - 2026-11-07  [Alisson D. Alvarado]  feat: validar los siete campos en el navegador.
-    - 2026-11-07  [Alisson D. Alvarado]  feat: limitar el código SIS y compactar el formulario.
-    - 2026-11-07  [Alisson D. Alvarado]  feat: conectar el registro con el servicio de cuentas.
-    - 2026-11-07  [Alisson D. Alvarado]  feat: redirigir al inicio de sesión tras crear la cuenta.
-    - 2026-11-08  [Valery D. Ortuno P]  feat: la cuenta queda pendiente hasta que
-      dos docentes la validen (HU 26): en vez de ir al login se muestra el
-      mensaje del servidor y se limpia el formulario.
-    - 2026-11-08  [Alisson D. Alvarado]  feat: sugerir un usuario disponible y editable.
-    - 2026-11-08  [Alisson D. Alvarado]  fix: mostrar la sugerencia mientras se verifica su disponibilidad.
-    - 2026-11-08  [Alisson D. Alvarado]  fix: corregir el título de registro docente.
-    - 2026-11-09  [Alisson D. Alvarado]  fix: evitar que el correo se use como nombre de usuario.
+    - [Alisson D. Alvarado] Validación, registro y sugerencia de usuario.
+    - [Valery D. Ortuno P] Mensaje de cuenta pendiente de validación (HU 26).
 --}}
 @extends('layouts.guest')
 

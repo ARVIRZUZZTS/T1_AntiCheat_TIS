@@ -5,36 +5,14 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-10-24
- *
- * @updated 2026-11-04
- * @updated 2026-11-28
  * @updated 2026-11-30
  *
- * @description
- * Da de alta un curso: la fila de `curso` (activo, con la fecha de hoy y a
- * nombre del docente) y su gestión con su año en `curso_tipo_gestion`, en una
- * sola transacción. El id se calcula con max(id)+1 con la tabla bloqueada.
- *
- * El curso ahora apunta a una `materia` (FK) y lleva `numero_grupo` (1-10); se
- * conserva `nombre_curso` autollenado "Materia - Grupo N" para las pantallas
- * que lo usan. No se crea dos veces el mismo curso (misma materia, grupo,
- * gestión y año, de cualquier docente); se revisa con la tabla bloqueada.
- *
- * Al crear, la materia se agrega a la relación del docente (sin tope).
- *
- * @see  App\Http\Controllers\CursoController
- * @see  App\Http\Requests\StoreCursoRequest
- * @see  App\Services\Docente\DocenteMateriaService
- * @see  resources/views/pages/curso-crear.blade.php
+ * Registra un curso y su gestión en una transacción.
+ * El bloqueo protege la asignación del identificador y la comprobación de duplicados.
  *
  * @changelog
- * - 2026-10-24  [Valery D. Ortuno P]  feat: creación inicial del servicio.
- * - 2026-11-04  [Valery D. Ortuno P]  fix: no se crea un curso que ya existe.
- * - 2026-11-28  [Diego Tejerina]  feat: materia (FK) y numero_grupo; el nombre
- *   se arma del catálogo; el duplicado se mide por materia+grupo+gestión+año; la
- *   materia se suma a la relación del docente (máx. 5).
- * - 2026-11-30  [Valery D. Ortuno P]  fix: el grupo es texto (1, 1A, JJ).
+ * - [Valery D. Ortuno P] Registro, control de duplicados y grupo alfanumérico.
+ * - [Diego Tejerina] Materia de catálogo y relación con el docente.
  */
 
 namespace App\Services\Curso;

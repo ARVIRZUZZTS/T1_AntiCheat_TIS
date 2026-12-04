@@ -1,15 +1,10 @@
 {{--
     @file    marca-invitado.blade.php
     @author  T1 - Tech One SRL
-    @created 2026-10-17
-    @updated 2026-10-17
     @updated 2026-11-29
     @description Panel de marca reutilizado por las pantallas invitadas.
     @changelog
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`) solo
-      se ven el logo grande y centrado, el titulo debajo y la linea roja; la
-      descripcion, las cifras y el pie quedan desde `lg`, donde el panel ocupa
-      media pantalla.
+    - [Valery D. Ortuno P] Adaptación del panel de marca a móviles.
 --}}
 @props([
     'titulo1' => 'Control de Ingreso',

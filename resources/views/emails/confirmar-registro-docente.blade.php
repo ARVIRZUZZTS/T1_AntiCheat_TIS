@@ -1,13 +1,9 @@
 {{--
     @file    confirmar-registro-docente.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
-    @created 2026-11-23
-    @description
-    Cuerpo del correo de confirmación de registro de docente (HU 27). Estilos
-    en línea porque los clientes de correo no cargan hojas externas. El botón
-    «Confirmar» apunta al enlace firmado que habilita la cuenta.
+    Correo de confirmación docente con enlace firmado y estilos en línea (HU 27).
     @changelog
-    - 2026-11-23  [Diego Tejerina]  feat: creación inicial (HU 27).
+    - [Diego Tejerina] Plantilla de confirmación de registro.
 --}}
 <!DOCTYPE html>
 <html lang="es">

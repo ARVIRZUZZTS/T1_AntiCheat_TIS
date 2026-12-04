@@ -1,21 +1,10 @@
 {{--
     @file    modal-no-habilitado.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-10-10
-    @updated 2026-10-10
-
-    @description
-    Componente UI Blade reutilizable para el modal de estudiante no
-    habilitado (M3). Avisa que el docente no habilitó al estudiante y ofrece
-    permitir el ingreso o rechazarlo. Se abre con el evento
-    'abrir-modal-no-habilitado' y emite 'permitir-ingreso' o
-    'rechazar-ingreso'.
+    Modal de estudiante no habilitado; emite los eventos de ingreso o rechazo.
 
     @changelog
-    - 2026-10-10  [David E. Chavez T.]  feat: creación inicial del componente.
-
-    @see  resources/views/pages/monitoreo.blade.php
-    @see  plan_modales.md (sección 6)
+    - [David E. Chavez T.] Modal inicial de ingreso no habilitado.
 --}}
 
 @props([])

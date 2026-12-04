@@ -1,123 +1,18 @@
 {{--
     @file    examenes-curso.blade.php
     @author  Valery D. Ortuno P. <valerydariana98@gmail.com>
-    @created 2026-10-05
-    @updated 2026-10-10
-    @updated 2026-10-24
-    @updated 2026-10-25
-    @updated 2026-10-26
-    @updated 2026-11-04
-    @updated 2026-11-05
-    @updated 2026-11-14
-    @updated 2026-11-16
-    @updated 2026-11-19
-    @updated 2026-11-20
-    @updated 2026-11-22
     @updated 2026-11-24
 
-    @description
-    Parcial de la sección Exámenes. En la página única lista todos los exámenes
-    del docente (propios o con invitación aceptada), pasados y futuros, con el
-    curso como parte del nombre; en la página de compatibilidad por curso
-    conserva el listado acotado a ese curso. Los selectores de Editar, Invitar y
-    Dividir siguen mostrando solo los exámenes futuros.
-
-    El parcial muestra cuatro pestañas: "Ver Lista de Examenes", "Crear Examen",
-    "Editar Examen" y "Dividir Examen". Al cambiar de pestaña solo cambia el
-    contenido de abajo; no se navega a otra página.
-
-    La pestaña de lista se consulta con fetch al endpoint global GET
-    /api/examenes (ExamenDocenteController) o al endpoint por curso GET
-    /api/cursos/{idCurso}/examenes (CursoExamenController). En la página única
-    un selector de curso (por defecto "Todos los cursos") acota el listado.
-    Desde la lista también se abre el modal para invitar a otro docente.
-
-    Crear Examen incrusta el mismo formulario de pages/examen-crear. En la
-    página única el curso se elige en un selector obligatorio del formulario; en
-    la página por curso queda fijo. Si la validación falla, StoreExamenRequest
-    redirige con errores y la página vuelve a abrir esa pestaña con el curso
-    elegido.
-
-    Editar Examen lista solo los exámenes propios con fecha futura y precarga el
-    mismo formulario con GET /api/examenes/{examen}/edicion. "Guardar cambios"
-    envía el formulario con PUT /api/examenes/{examen}/edicion (Task #261); al
-    guardar, el parcial refresca el listado para que el selector muestre los
-    datos nuevos.
-
-    La división usa los ambientes que ya devuelve el endpoint. Si el examen
-    tiene una sola aula, en lugar de los controles se muestra un texto simple
-    avisando que no se puede dividir.
-
-    El listado no llega con la página: el parcial declara un x-data de Alpine
-    que consulta el endpoint cuando se abre. Los estados de carga, error y
-    lista vacía se mantienen.
+    Parcial reutilizable para listar, crear, editar y dividir exámenes.
+    El listado se carga mediante la API y puede limitarse a un curso.
 
     @changelog
-    - 2026-10-05  [Alex Candia]  feat: creación inicial del parcial de exámenes
-      de una materia.
-    - 2026-10-09  [Diego Tejerina]  feat: lista de exámenes desde su API,
-      tarjetas horizontales y estados de carga, error y vacío.
-    - 2026-10-10  [OchoaCesar]  feat: se muestran tipo, estado, fecha, horario,
-      ambientes e ingresados; sin "Ver Detalles" ni inscritos.
-    - 2026-10-24  [Valery D. Ortuno P]  refactor: el parcial pasa de
-      materia-examenes.blade.php a examenes-curso.blade.php y lo incrusta la
-      página de exámenes del curso. El botón "Crear examen" y el modal de alta
-      salen (el alta es una página propia desde la sección Exámenes); se suman
-      "Invitar docente" y "Dividir examen", que se activan al seleccionar una
-      tarjeta; un clic fuera de las tarjetas suelta la selección. Los textos
-      visibles van sin acentos.
-    - 2026-10-25  [Alex Candia]  feat: las acciones pasan a cuatro pestañas en
-      la misma página: Ver Lista de Examenes (solo lectura), Crear Examen
-      (formulario incrustado), Invitar Docente a Examen y Dividir Examen. El
-      examen de invitación/división se elige en un selector. La división con una
-      sola aula muestra solo un texto simple y el botón "Dividir" todavía no
-      ejecuta la división.
-    - 2026-10-25  [Alex Candia]  refactor: el parcial recibe la lista de materias
-      y el curso inicial; agrega el selector arriba y oculta las cuatro pestañas
-      mientras no haya materia. El fetch, el formulario y las pestañas se
-      actualizan sin salir de la página.
-    - 2026-10-26  [Alisson D. Alvarado]  feat: conecta el botón "Dividir" con la
-      vista previa y los modales de división de examen.
-    - 2026-11-04  [Alex Candia]  fix: los selectores de Invitar y Dividir ya no
-      ofrecen exámenes con fecha u hora anteriores al momento actual. El listado
-      completo se conserva en "Ver Lista de Examenes".
-    - 2026-11-04  [Alex Candia]  feat: nueva pestaña "Editar Examen" a la derecha
-      de "Crear Examen", por ahora solo con el selector de exámenes disponibles.
-    - 2026-11-05  [Alex Candia]  feat: Editar Examen carga el detalle del examen
-      propio elegido y precarga el formulario de alta. No guarda cambios: el
-      submit está anulado y el botón queda inerte hasta implementar el guardado.
-    - 2026-11-07  [Diego Tejerina]  feat: "Guardar cambios" guarda la edición con
-      PUT /api/examenes/{examen}/edicion y, al terminar, refresca el listado
-      (refrescarExamenes) sin perder la selección ni el aviso de éxito (#261).
-    - 2026-11-14  [Alex Candia]  feat: se quita el selector de materia. La
-      página única lista todos los exámenes de todos los cursos del docente, pasados y
-      futuros, con el curso como parte del nombre, y usa selectores
-      independientes para Editar y Dividir; Crear Examen recibe los cursos para
-      elegir el curso en el formulario.
-    - 2026-11-16  [OchoaCesar]  feat: la pestaña de lista gana un selector de
-      curso (por defecto "Todos los cursos"), el botón "Eliminar" por tarjeta
-      cuando hay curso concreto, el modal de confirmación "Eliminar examen" y
-      los mensajes de bloqueo (al presionar) y de exito. Con un curso elegido
-      el estado vacío dice "No hay exámenes programados".
-    - 2026-11-19  [Valery D. Ortuno P]  style: las tarjetas de la lista (página
-      Eliminar examen) pierden el icono; nombre y etiquetas quedan solos.
-    - 2026-11-22  [Valery D. Ortuno P]  fix: el selector de curso muestra solo el
-      nombre; se quita "(Anfitrion)", que es de un examen compartido y no de un
-      curso.
-    - 2026-11-20  [OchoaCesar]  refactor: la eliminación de examen pasa a la
-      página propia /examenes/eliminar (subopción del sidebar); se retiran de
-      aquí el botón "Eliminar" de la tarjeta, el aviso de bloqueo y sus
-      modales. El selector de curso, "Invitar docente" y "Dividir" se
-      conservan.
-    - 2026-11-24  [Equipo T1]  fix: todas las etiquetas de examen llevan
-      gestión; se busca en cualquier curso del examen y hay texto de respaldo.
-
-    @see  App\Http\Controllers\Api\CursoExamenController
-    @see  App\Http\Controllers\Api\ExamenDocenteController
-    @see  App\Http\Controllers\Api\ExamenEdicionController
-    @see  App\Http\Controllers\ExamenController
-    @see  resources/views/pages/examenes-curso.blade.php
-    @see  resources/views/components/ui/form-crear-examen.blade.php
+    - [Alex Candia] Parcial, pestañas y formularios de examen.
+    - [Diego Tejerina] Listado desde la API y guardado de edición.
+    - [OchoaCesar] Tarjetas, filtro por curso y separación de eliminación.
+    - [Valery D. Ortuno P] Adaptación del parcial y presentación de cursos.
+    - [Alisson D. Alvarado] Vista previa y modales de división.
+    - [Equipo T1] Etiquetas de gestión para exámenes.
 --}}
 
 @php

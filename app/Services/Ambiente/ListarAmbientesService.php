@@ -5,38 +5,13 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-05
- *
- * @updated 2026-10-05
- * @updated 2026-10-12
- * @updated 2026-10-25
  * @updated 2026-11-19
  *
- * @description
- * Servicio que publica el índice de ambientes que el modal de alta de examen usa
- * para el buscador. Es de solo lectura.
- *
- * Devuelve, además del id y el nombre, el campo `termino`: el nombre ya en
- * minúsculas, normalizado una sola vez al construir el índice. Así el navegador
- * no tiene que componer cadenas ni aplicar toLowerCase en cada tecla.
- *
- * El filtrado NO se hace en PHP a propósito: con el catálogo ya resuelto en la
- * página, filtrar en el cliente responde al instante, mientras que un viaje al
- * servidor por tecla es lo que volvió lento aquel buscador.
- *
- * @see  resources/views/components/ui/form-crear-examen.blade.php
+ * Publica el catálogo con términos normalizados para la búsqueda en el navegador.
  *
  * @changelog
- * - 2026-10-05  [Alex Candia]  feat: creación inicial del servicio.
- * - 2026-10-12  [T1]  docs: el @see apunta a RegistrarIncidencia, que ahora es
- *   quien publica el índice de estudiantes (antes lo hacía BuscadorRegistro).
- * - 2026-10-25  [Valery D. Ortuno P]  docs: se quitan las referencias a
- *   RegistrarIncidencia, página retirada en la HU 5.
- * - 2026-11-19  [Valery D. Ortuno P]  feat: cada ambiente trae `en_uso` (ya se
- *   usó en un examen), en la misma consulta, para que el selector solo ofrezca
- *   eliminar los que no se usaron.
- * - 2026-11-19  [Valery D. Ortuno P]  refactor: se quita `en_uso` (ya no se
- *   eliminan ambientes); la consulta vuelve a ser la de antes.
+ * - [Alex Candia] Catálogo de ambientes para el buscador.
+ * - [T1, Valery D. Ortuno P] Actualización de referencias y del catálogo.
  */
 
 namespace App\Services\Ambiente;

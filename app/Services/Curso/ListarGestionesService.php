@@ -5,23 +5,12 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-10-24
- *
  * @updated 2026-10-26
  *
- * @description
- * Catálogo de gestiones (tabla `tipo_gestion`: primer semestre, invierno,
- * segundo semestre, verano) para el selector "Gestion" del formulario de
- * crear curso, en el formato que espera x-ui.select (id => etiqueta).
- * Se cachea unos minutos (CACHE_MINUTOS): la aplicación no modifica el
- * catálogo y lo usan el formulario y la validación del alta.
+ * Catálogo cacheado de gestiones para formularios y validación de cursos.
  *
  * @changelog
- * - 2026-10-24  [Valery D. Ortuno P]  feat: creación inicial del servicio.
- * - 2026-10-26  [Valery D. Ortuno P]  perf: el catálogo se cachea.
- *
- * @see  App\Http\Controllers\CursoController
- * @see  resources/views/pages/curso-crear.blade.php
+ * - [Valery D. Ortuno P] Catálogo de gestiones y caché.
  */
 
 namespace App\Services\Curso;

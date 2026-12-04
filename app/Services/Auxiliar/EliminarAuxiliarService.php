@@ -5,43 +5,14 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @updated 2026-11-28
  * @updated 2026-11-30
  *
- * @description
- * Elimina **definitivamente** a un auxiliar (subsección "Eliminar auxiliar"):
- * borra su fila de `usuario`, así su correo, SIS y carnet quedan libres para
- * crear otra cuenta.
- *
- * Guardas (igual que las de Eliminar examen, que bloquean lo que tiene
- * historia): solo se elimina al auxiliar que no tiene nada asociado. Con
- * cursos activos asignados, si estuvo asignado a algun curso (pasado) o a
- * algun examen, o si ya registro ingresos, incidencias o cambios de
- * estudiantes en un examen, no se puede eliminar. Tampoco con un examen
- * **en curso**.
- *
- * Al eliminar, en una sola transacción con `lockForUpdate`: borra sus roles,
- * cierra sus sesiones activas (`sessions`) y borra la cuenta. Si la base
- * todavía tiene algo que apunta al usuario (llave foránea), no se borra nada
- * y se avisa como historial.
- *
- * Permisos: ver `UsuarioPolicy::eliminar` (docente responsable; coordinador solo
- * a los que creó; nadie a sí mismo).
+ * Elimina definitivamente auxiliares sin asignaciones ni historial asociado.
+ * La eliminación de roles, sesiones y cuenta ocurre en una transacción.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial (eliminación lógica).
- * - 2026-11-28  [Valery D. Ortuno P]  fix: no se elimina a un auxiliar con
- *   cursos activos ni a uno que estuvo asignado a cursos o exámenes; solo al
- *   que no tiene nada asociado.
- * - 2026-11-30  [Valery D. Ortuno P]  feat: la eliminación pasa a ser
- *   definitiva (borra la cuenta) para poder reusar el correo; también se
- *   bloquea a quien ya registro ingresos o incidencias en un examen.
- *
- * @see  App\Policies\UsuarioPolicy
- * @see  App\Services\Auxiliar\AccesoAuxiliarService
- * @see  App\Services\Examen\ListarExamenesCursoService
+ * - [Diego Tejerina] Servicio inicial de eliminación.
+ * - [Valery D. Ortuno P] Protección del historial y eliminación definitiva.
  */
 
 namespace App\Services\Auxiliar;

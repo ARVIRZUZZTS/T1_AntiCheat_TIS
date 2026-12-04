@@ -5,21 +5,7 @@
  *
  * @author  Equipo T1
  *
- * @created 2026-11-24
- *
- * @updated 2026-11-24
- *
- * @description
- * Prueba unitaria del controlador de edicion de examen: cuando el servicio
- * detecta un conflicto de ambientes lanza una ValidationException y el
- * controlador debe responder 422 con los errores por campo, para que el modal
- * muestre el mensaje al lado del ambiente elegido.
- *
- * No levanta la aplicacion ni toca la base: el request y los servicios se
- * reemplazan por subclases de prueba, que es justo lo que se quiere verificar.
- *
- * @see  App\Http\Controllers\Api\ExamenEdicionController
- * @see  App\Services\Examen\ActualizarExamenService
+ * Verifica la respuesta 422 ante conflictos de ambientes en la edición de examen.
  */
 
 namespace Tests\Unit\Http\Controllers\Api;

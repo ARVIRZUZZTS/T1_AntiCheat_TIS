@@ -5,54 +5,13 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-22
- *
- * @updated 2026-11-24
  * @updated 2026-11-30
  *
- * @description
- * Datos de la pagina "Asignar auxiliar" (HU 24):
- *
- *  - `auxiliares`: todos los auxiliares del sistema, cada uno con sus
- *    asignaciones dentro de los cursos del docente (cursos y examenes
- *    sueltos, con las paginas que ve en cada examen) y su proximo examen
- *    (el mas cercano entre sus examenes asignados y los de sus cursos).
- *    Orden: primero el del examen mas proximo, luego los que tienen
- *    asignaciones sin examenes por venir y al final los que no tienen nada.
- *  - `cursos`: los cursos en curso del docente, para asignar a un curso.
- *  - `examenes`: los examenes futuros de esos cursos en curso (no de cursos
- *    archivados), para asignar a uno.
- *
- * Solo se muestran las asignaciones vigentes: cursos activos (no archivados)
- * y examenes que aun no empezaron, de cursos activos. Es solo visual: en la
- * base siguen las asignaciones de cursos archivados y examenes pasados (quien
- * controlo cada examen).
- *
- * Todo sale en dos consultas (la base remota pesa ~380 ms por viaje): los
- * auxiliares y, en un solo UNION, sus asignaciones y las opciones del modal.
- * Las etiquetas de los examenes se arman en PHP para no depender de funciones
- * de agregacion distintas en Postgres y SQLite.
+ * Prepara auxiliares, asignaciones vigentes y opciones para asignar (HU 24).
+ * Ocultar asignaciones antiguas no las elimina; las consultas se agrupan para reducir latencia.
  *
  * @changelog
- * - 2026-11-22  [Valery D. Ortuno P]  feat: creacion inicial (HU 24).
- * - 2026-11-24  [Valery D. Ortuno P]  feat: proximo examen de cada auxiliar y
- *   orden por ese examen (sin asignaciones al final), en las mismas consultas.
- * - 2026-11-24  [Valery D. Ortuno P]  fix/perf: no se muestran asignaciones a
- *   cursos archivados ni a examenes que ya empezaron (siguen en la base); las
- *   asignaciones y las opciones salen en una sola consulta (antes dos).
- * - 2026-11-28  [Valery D. Ortuno P]  feat: cada auxiliar trae sus permisos de
- *   coordinador (`puedeCrear`, `puedeAsignar`); el coordinador solo ve a los
- *   auxiliares que creo y, ademas de los examenes de sus cursos, los que tiene
- *   asignados.
- * - 2026-11-28  [Valery D. Ortuno P]  fix: las filas de cursos traen
- *   `nombre_examen` (null) para que el UNION tenga las mismas columnas que
- *   las de examenes; sin eso la pagina Asignar auxiliar daba error.
- * - 2026-11-30  [Valery D. Ortuno P]  fix: el filtro de auxiliares creados o
- *   que participan en los cursos o examenes del docente es solo para el
- *   coordinador; el docente vuelve a ver a todos (los sin asignaciones
- *   vigentes, como los de cursos archivados, salen sin asignaciones).
- *
- * @see  App\Livewire\Auxiliares\AsignarAuxiliar
+ * - [Valery D. Ortuno P] Listado, permisos de coordinador y optimización de consultas.
  */
 
 namespace App\Services\Auxiliar;

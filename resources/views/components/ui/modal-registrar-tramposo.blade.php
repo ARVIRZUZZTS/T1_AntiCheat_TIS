@@ -1,37 +1,14 @@
 {{--
     @file    modal-registrar-tramposo.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-10-10
-    @updated 2026-10-10
-    @updated 2026-10-25
     @updated 2026-11-07
 
-    @description
-    Componente UI Blade reutilizable para el registro rápido de incidencia
-    (M5) de un estudiante de la lista del monitor: muestra su ficha (nombre y
-    SIS precargados) y los campos comunes de la incidencia (fecha y hora,
-    estado según el rol, motivo de la vista y descripción). Se abre con
-    'abrir-modal-tramposo' o 'registrar-incidencia' y emite 'registrar-tramposo'
-    con el motivo y el detalle.
-
-    El botón queda deshabilitado mientras falte el motivo, o la descripción
-    cuando el motivo es "Otro"; el servidor vuelve a validar todo.
+    Registro rápido de incidencias desde el monitor, con varios motivos.
+    El motivo «Otro» requiere una descripción.
 
     @changelog
-    - 2026-10-10  [David E. Chavez T.]  feat: creación inicial del componente.
-    - 2026-10-25  [Valery D. Ortuno P]  feat: los campos de la incidencia pasan
-      al parcial compartido con el registro del no inscrito (motivos de
-      Motivo::paraIngreso() / paraMonitor(), fecha y hora, estado según el rol,
-      descripción obligatoria con "Otro" y tope de 300), y el botón se
-      deshabilita mientras falte un dato obligatorio; el encabezado ya no repite
-      nombre y SIS, que se ven en la ficha (HU 5).
-    - 2026-11-07  [Valery D. Ortuno P]  feat: varios motivos por incidencia:
-      `motivo` pasa a `motivos` (arreglo), el botón pide al menos uno (y la
-      descripción si "Otro" está marcado) y el evento manda la lista.
-
-    @see  resources/views/partials/modales/campos-incidencia.blade.php
-    @see  resources/views/components/ui/modal-registrar-no-inscrito.blade.php
-    @see  app/Enums/Motivo.php
+    - [David E. Chavez T.] Modal inicial de registro rápido.
+    - [Valery D. Ortuno P] Campos compartidos y motivos múltiples.
 --}}
 
 @props([

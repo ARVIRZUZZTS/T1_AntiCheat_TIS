@@ -5,27 +5,11 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-08
- *
- * @description
- * Un docente habilitado aprueba o desaprueba el registro de un nuevo docente
- * (HU 26).
- *
- *  - aprobar(): suma una verificación. Con la segunda la cuenta queda
- *    habilitada: recién ahí puede ingresar. El rol docente lo recibe al
- *    registrarse, porque el registro solo crea docentes.
- *  - desaprobar(): exige un motivo y deja la cuenta rechazada (no puede
- *    ingresar y sale de la lista).
- *
- * Cada docente decide una sola vez por solicitud. Todo corre en una
- * transacción con la fila del solicitante bloqueada, así dos docentes que
- * aprueban a la vez no se pisan el conteo.
+ * Valida solicitudes de registro docente (HU 26).
+ * La fila bloqueada evita conflictos entre aprobaciones simultáneas.
  *
  * @changelog
- * - 2026-11-08  [Valery D. Ortuno P]  feat: creación inicial (HU 26).
- *
- * @see  App\Enums\EstadoCuenta
- * @see  App\Services\Docente\ListarSolicitudesRegistroService
+ * - [Valery D. Ortuno P] Aprobación y rechazo de solicitudes.
  */
 
 namespace App\Services\Docente;

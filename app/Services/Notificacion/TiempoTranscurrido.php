@@ -5,20 +5,10 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-10-11
- *
- * @description
- * Formatea cuánto tiempo pasó desde una fecha en español legible ("Hace 20
- * minutos", "Hace 2 horas"). Es lógica pura —sin base de datos—, compartida por
- * el listado de notificaciones (HU 12 · T1).
- *
- * Se usa Carbon con locale `es` y sintaxis relativa a "ahora" para que el
- * resultado sea "hace X"; la primera letra se sube a mayúscula para el texto
- * que ve la persona. El "ahora" es inyectable para poder probar sin depender
- * del reloj.
+ * Formatea tiempo transcurrido en español con una referencia de tiempo opcional.
  *
  * @changelog
- * - 2026-10-11  [T1]  feat: helper de tiempo transcurrido (#HU12).
+ * - [T1] Formato de tiempo para notificaciones (HU 12).
  */
 
 namespace App\Services\Notificacion;

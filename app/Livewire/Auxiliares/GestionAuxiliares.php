@@ -5,45 +5,16 @@
  *
  * @author  David E. Chavez T. <virzuzz12345@gmail.com>
  *
- * @created 2026-10-19
- *
- * @updated 2026-11-08
- * @updated 2026-11-09
- * @updated 2026-11-15
- * @updated 2026-11-24
  * @updated 2026-11-30
  *
- * @description
- * Componente Livewire del listado de auxiliares del docente: tabla de todas
- * las cuentas de auxiliar con filtro por estado (Todos/Activo/Inactivo) y
- * búsqueda por nombre o código SIS. El alta dejó de ser un modal: ahora es su
- * propia página (CrearAuxiliar), y el botón "Crear Auxiliar" enlaza a ella. El
- * aviso de éxito del alta llega por la sesión al volver a la lista. La acción
- * «Ver detalle» abre un modal con todos los cursos activos del auxiliar.
+ * Listado de auxiliares con búsqueda, filtros y detalle de asignaciones.
  *
  * @changelog
- * - 2026-10-19  [ARVIRZUZZTS]  feat: agregar autenticación y gestión de
- *   docentes/auxiliares.
- * - 2026-11-08  [David E. Chavez T.]  refactor: mover la creación de auxiliar
- *   a un modal con inputs verticales.
- * - 2026-11-09  [OchoaCesar]  feat: filtros de estado (Todos/Activo/Baja) y
- *   curso (Todos + cursos del docente) sobre el listado.
- * - 2026-11-15  [Diego Tejerina]  refactor: el alta pasa de modal a página
- *   propia (CrearAuxiliar); este componente queda solo con el listado y sus
- *   filtros.
- * - 2026-11-24  [Equipo T1]  refactor: se quita el estado Baja; un auxiliar es
- *   Activo si tiene asignación activa a algún curso e Inactivo si solo existe
- *   su cuenta.
- * - 2026-11-24  [OchoaCesar]  refactor: se retira el filtro por curso (y su
- *   código asociado); quedan el filtro de estado y la búsqueda.
- * - 2026-11-24  [OchoaCesar]  feat: «Ver detalle» abre un modal con todos los
- *   cursos activos del auxiliar elegido.
- * - 2026-11-30  [Valery D. Ortuno P]  feat: «Ver detalle» tambien muestra
- *   carnet, correo y examenes asignados (salieron de la lista).
- *
- * @see  App\Livewire\Auxiliares\CrearAuxiliar
- * @see  resources\views\components\ui\modal-detalle-auxiliar.blade.php
- * @see  App\Models\Curso
+ * - [ARVIRZUZZTS, David E. Chavez T.] Gestión inicial y creación de auxiliares.
+ * - [OchoaCesar] Filtros y modal de detalle.
+ * - [Diego Tejerina] Separación de la página de creación.
+ * - [Equipo T1] Estado según asignaciones activas.
+ * - [Valery D. Ortuno P] Datos y exámenes en el detalle.
  */
 
 namespace App\Livewire\Auxiliares;

@@ -5,26 +5,11 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-22
- *
- * @description
- * Que examenes ve un auxiliar en cada pagina de Monitor en vivo (HU 24):
- *
- *  - Asignado a un curso (`auxiliar_curso` en estado Activo): ve todos los
- *    examenes del curso en Ingreso y en Monitor.
- *  - Asignado a un examen (`auxiliar_examen`): ve ese examen solo en las
- *    paginas que el docente marco (`ver_ingreso`, `ver_monitor`).
- *
- * Lo usan Ingreso (AccesoMonitor), Monitor (MonitorEnVivo), la policy del
- * monitor y el sidebar del auxiliar, asi la regla vive en un solo lugar. Cada
- * metodo es una sola consulta (la base remota pesa ~380 ms por viaje).
+ * Centraliza el acceso de auxiliares a Ingreso y Monitor (HU 24).
+ * El acceso depende de sus asignaciones activas al curso o al examen.
  *
  * @changelog
- * - 2026-11-22  [Valery D. Ortuno P]  feat: creacion inicial (HU 24).
- *
- * @see  App\Livewire\Monitoreo\AccesoMonitor
- * @see  App\Livewire\Monitoreo\MonitorEnVivo
- * @see  App\Policies\ExamenPolicy::monitorear()
+ * - [Valery D. Ortuno P] Reglas de acceso por asignación.
  */
 
 namespace App\Services\Auxiliar;

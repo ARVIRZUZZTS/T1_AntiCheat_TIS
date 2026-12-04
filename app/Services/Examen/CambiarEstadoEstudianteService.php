@@ -5,28 +5,11 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-09-26
- *
- * @updated 2026-09-26
- *
- * @description
- * Servicio de la feature Examen que persiste el cambio de estado de un
- * estudiante (habilitado/deshabilitado) para el examen actual de un curso
- * (issue #27). No conoce modales ni vistas: los componentes de las issues
- * #25 (modal "Habilitar") y #26 (modal "Inhabilitar") solo llaman a
- * habilitar()/inhabilitar() y capturan InvalidArgumentException para
- * mostrar el mensaje al usuario.
- *
- * Autorización pendiente: todavía no hay forma de verificar que quien llama
- * es un docente (el sistema de auth no está conectado a la tabla `usuario`,
- * ver notas de la revisión de #29). Por eso este servicio NO valida quién
- * puede cambiar el estado — queda documentado como pendiente en el PR.
- *
- * @see  App\Livewire\Examenes\EstudiantesCurso
- * @see  App\Models\EstudianteExamen
+ * Gestiona la habilitación de estudiantes en el examen actual de un curso.
+ * La autorización del usuario debe comprobarse antes de llamar al servicio.
  *
  * @changelog
- * - 2026-09-26  [T1]  feat: creación inicial del servicio (#27).
+ * - [T1] Cambio de estado de estudiantes (#27).
  */
 
 namespace App\Services\Examen;

@@ -1,23 +1,13 @@
 {{--
     @file    lista-examenes.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
-    @created 2026-11-15
     @updated 2026-11-29
 
-    @description
-    Vista de "Ver lista de exámenes": buscador dinámico + filtros rápidos
-    (Propios / Invitados y Próximos / Finalizados) y la lista de exámenes del
-    docente. Sin selector de materia: muestra todos juntos. Cada examen enlaza a
-    Editar (si es propio y futuro) reutilizando la subopción Editar examen.
+    Lista de exámenes con búsqueda y filtros por propiedad y fecha.
 
     @changelog
-    - 2026-11-15  [Diego Tejerina]  feat: creación de la lista plana con filtros.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
-      el buscador con los filtros se queda fijo debajo del header al bajar
-      (`barra-fija`). Los botones del filtro no se encogen en la fila con
-      scroll.
-
-    @see  app/Livewire/Examenes/ListaExamenes.php
+    - [Diego Tejerina] Lista y filtros de exámenes.
+    - [Valery D. Ortuno P] Barra de búsqueda adaptable a móviles.
 --}}
 
 @section('title', 'Exámenes')

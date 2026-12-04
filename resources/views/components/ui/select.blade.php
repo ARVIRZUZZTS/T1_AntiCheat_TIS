@@ -1,31 +1,14 @@
 {{--
     @file    select.blade.php
     @author  Valery D. Ortuno P. <valerydariana98@gmail.com>
-    @created 2026-09-24
-    @updated 2026-09-28
     @updated 2026-11-14
 
-    @description
-    Select desplegable con etiqueta. $options es un arreglo de
-    ['value' => ..., 'label' => ...]; $selected marca la opción activa.
-    $error activa el borde de danger y muestra el mensaje bajo el campo.
-
-    El valor de cada opción sale de la clave cuando el arreglo es asociativo
-    (`[id => etiqueta]`, como los catálogos) y de la etiqueta cuando es una lista
-    simple sin claves propias (`['A', 'B']`). Así sirve tanto para mapas
-    id ⇒ nombre como para listas de texto.
+    Selector con etiqueta, estado de error y opciones como mapa o lista.
 
     @changelog
-    - 2026-09-24  [Valery D. Ortuno P]  feat: creación inicial del componente.
-    - 2026-09-25  [Valery D. Ortuno P]  feat: agregar estado de error.
-    - 2026-09-28  [Valery D. Ortuno P]  fix: la opción de placeholder lleva
-      value="" para que el selector arranque en ella y no en la primera opción.
-    - 2026-10-10  [Valery D. Ortuno P]  feat: marca de obligatorio (*) opcional.
-    - 2026-10-10  [T1]  fix: la clave se usa como valor en cualquier arreglo
-      asociativo, no solo cuando es texto; con claves numéricas (id de curso) el
-      selector mandaba la etiqueta en vez del id.
-    - 2026-11-14  [Alex Candia]  fix: la prop `required` ahora también pone el
-      atributo HTML `required`, no solo el asterisco de la etiqueta.
+    - [Valery D. Ortuno P] Selector, errores y marcador de obligatorio.
+    - [T1] Soporte de claves numéricas en opciones.
+    - [Alex Candia] Atributo HTML `required`.
 --}}
 
 @props([

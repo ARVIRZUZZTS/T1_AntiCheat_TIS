@@ -5,26 +5,10 @@
  *
  * @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
  *
- * @created 2026-09-26
- *
- * @updated 2026-09-26
- *
- * @description
- * Servicio de dominio que define COMO se busca a un estudiante. El modo de la
- * búsqueda no lo elige quien escribe, lo decide el primer caracter del término:
- *
- *   - empieza con un dígito: solo se admiten dígitos y el código
- *     SIS tiene 9, asi que el término se recorta a ese largo.
- *   - empieza con una letra: solo letras del castellano
- *     y espacios, para poder buscar "Nombre Apellido".
- *
- *
- * @see  App\Services\Examen\ListarEstudiantesCursoConEstadoService
- * @see  App\Livewire\Examenes\EstudiantesCurso
- * @see  resources/views/partials/busqueda-estudiante.blade.php
+ * Reglas de búsqueda: el primer carácter determina si se busca por SIS o nombre.
  *
  * @changelog
- * - 2026-09-26  [Alisson D. Alvarado]  feat: creación inicial del servicio.
+ * - [Alisson D. Alvarado] Reglas compartidas de búsqueda de estudiantes.
  */
 
 namespace App\Services\Examen;

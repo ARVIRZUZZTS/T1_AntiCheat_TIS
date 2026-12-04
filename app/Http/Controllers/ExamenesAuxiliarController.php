@@ -5,27 +5,12 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-28
  * @updated 2026-11-30
  *
- * @description
- * "Examenes > Ver examenes" del auxiliar con la misma vista que el docente
- * (pages.examenes + partials/examenes-lista): el selector trae solo sus
- * cursos activos con examenes y la lista sale de sus examenes asignados (los
- * de sus cursos y los sueltos). Es de solo consulta y solo para auxiliares.
- *
- *  - `index()`: la pagina, con las URLs del listado y del detalle del auxiliar.
- *  - `listar()`: JSON con el formato del listado del docente (?curso=ID acota).
- *  - `detalle()`: el detalle de solo lectura del examen, si esta asignado.
+ * Presenta el listado y detalle de exámenes asignados al auxiliar.
  *
  * @changelog
- * - 2026-11-28  [Valery D. Ortuno P]  feat: creacion inicial.
- * - 2026-11-30  [Valery D. Ortuno P]  feat: sin examenes asignados la lista
- *   muestra "No hay examenes disponibles.".
- *
- * @see  App\Services\Auxiliar\ListarExamenesAuxiliarService
- * @see  App\Services\Examen\ObtenerDetalleExamenService
- * @see  resources/views/partials/examenes-lista.blade.php
+ * - [Valery D. Ortuno P] Vista compartida y consulta de exámenes asignados.
  */
 
 namespace App\Http\Controllers;

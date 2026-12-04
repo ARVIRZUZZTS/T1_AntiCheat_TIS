@@ -5,42 +5,14 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-09-24
- *
  * @updated 2026-10-05
  *
- * @description
- * Modelo Eloquent de la tabla `examen`: representa un examen masivo con su
- * ventana horaria (fecha, hora_inicio, duracion) y sus relaciones de
- * persistencia: cursos asociados, inscripciones (estudiante_examen) y
- * registros de asistencia.
- *
- * La hora de fin NO es una columna: es un dato derivado (hora_inicio + duracion)
- * que se calcula en `getHoraFinAttribute()`, para que no pueda quedar
- * desincronizado con la duración y para que un examen que cruza la medianoche
- * sume el día en vez de quedarse en la misma fecha.
+ * Modelo de examen y sus relaciones. La hora final se deriva del inicio y la duración.
  *
  * @changelog
- * - 2026-09-24  [T1]         feat: creación inicial del modelo.
- * - 2026-09-25  [OchoaCesar] feat: creación inicial del modelo.
- * - 2026-09-25  [OchoaCesar] feat: agregar relación registrosAsistencia().
- * - 2026-09-26  [Diego Tejerina] feat: anotaciones @property y relación cursos().
- * - 2026-09-26  [T1]         fix: resolver conflicto de merge sin resolver
- *   dejado en dev por el commit e4ea2fd (marcadores <<<<<<< sin quitar).
- * - 2026-09-28  [T1]         fix: resolver conflictos de merge al integrar
- *   dev en feature/28 (#28).
- * - 2026-10-05  [Alex Candia] feat: relación tipoExamen() con el catálogo, en
- *   vez del join a mano que usaba el listado de exámenes de la materia.
- * - 2026-10-05  [Alex Candia] feat: relaciones ambientes(), normas(),
- *   materialesPermitidos(), materialesPersonalizados() y normasPersonalizadas(),
- *   que son las que escribe RegistrarExamenService al crear un examen.
- * - 2026-10-10  [Alex Candia] refactor: `hora_fin` deja de ser columna y pasa a
- *   ser un accesor derivado de la hora de inicio y la duración.
- *
- * @see  EstudianteExamen
- * @see  RegistroAsistencia
- * @see  TipoExamen
- * @see  App\Services\Examen\RegistrarExamenService
+ * - [T1, OchoaCesar] Modelo inicial y relación de asistencia.
+ * - [Diego Tejerina] Propiedades y relación con cursos.
+ * - [Alex Candia] Relaciones de examen y hora final derivada.
  */
 
 namespace App\Models;

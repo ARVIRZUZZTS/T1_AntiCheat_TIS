@@ -5,121 +5,17 @@
  *
  * @author  David E. Chavez T. <virzuzz12345@gmail.com>
  *
- * @created 2026-09-29
+ * @updated 2026-11-28
  *
- * @updated 2026-10-10
- * @updated 2026-10-11
- * @updated 2026-10-12
- * @updated 2026-10-21
- * @updated 2026-10-24
- * @updated 2026-10-25
- * @updated 2026-11-08
- * @updated 2026-11-14
- * @updated 2026-11-15
- * @updated 2026-11-16
- * @updated 2026-11-19
- * @updated 2026-11-21
- * @updated 2026-11-20
- * @updated 2026-11-22
- *
- * @description
- * Definición de rutas web del panel. Incluye vistas estáticas y componentes Livewire.
+ * Rutas web del panel para vistas, controladores y componentes Livewire.
  *
  * @changelog
- * - 2026-09-29  [David E. Chavez T.]  feat: rutas web del panel.
- * - 2026-10-01  [Alex Candia]  feat: añadida la pantalla de registro de ingreso.
- * - 2026-10-01  [Alex Candia]  refactor: la pantalla de registro de ingreso se
- *   enruta directo a su componente Livewire (`BuscadorRegistro`) en vez de pasar
- *   por `MonitoreoController`, con lo que el controlador deja de renderizar
- *   vistas de componentes y la ruta queda sin lógica.
- * - 2026-10-05  [Alex Candia]  feat: el detalle de la materia también entrega los
- *   exámenes del curso, para la pestaña Exámenes.
- * - 2026-10-05  [Alex Candia]  feat: el detalle entrega además el catálogo de
- *   ambientes, el de materiales y el de normas, que alimentan el modal de alta.
- * - 2026-10-05  [Alex Candia]  feat: endpoint POST de alta de examen, que es a
- *   donde envía el modal de la pestaña Exámenes.
- * - 2026-10-09  [Alisson D. Alvarado]  feat: ruta de la pantalla de
- *   notificaciones del docente. Por ahora renderiza una vista con datos
- *   mockeados; el endpoint real se conecta en una iteración posterior.
- * - 2026-10-09  [OchoaCesar]  refactor: la pestaña Exámenes deja de recibir los
- *   exámenes por la ruta; el parcial los consulta con fetch al endpoint
- *   GET /api/cursos/{idCurso}/examenes cuando se abre.
- * - 2026-10-09  [Alisson D. Alvarado]  refactor: la ruta de la central de
- *   riesgos pasa a ser una vista simple, ya que la pantalla es solo interfaz
- *   (datos mockeados) y llamaba a ListarAlertasService, que fallaba al leer
- *   `estado_incidencia`, columna aún no disponible en la base.
- * - 2026-10-10  [David E. Chavez T.]  refactor: el monitor en vivo se enruta
- *   directo a su componente Livewire (`MonitorEnVivo`) en vez de pasar por
- *   `MonitoreoController`; la pantalla ahora persiste el flujo de ingreso desde
- *   los modales y el controlador se elimina.
- * - 2026-10-10  [Valery D. Ortuno P]  docs: la central de riesgos ya no es un
- *   mock; su vista incrusta el componente Livewire ListaEstudiantes (HU 10).
- * - 2026-10-10  [Alisson D. Alvarado]  fix: la central de riesgos se enruta a
- *   su componente Livewire (`CentralRiesgo\Index`), que consume
- *   `ListarIncidenciasTramposoService` (el mismo listado del endpoint
- *   `/api/central-riesgo`) en vez de pintar datos mockeados.
- * - 2026-10-11  [OchoaCesar]  feat: ruta temporal /dev/login, registrada solo
- *   en APP_ENV=local, que inicia sesión con el usuario 1 para poder probar el
- *   modal de detalle de incidencia (la API exige sesión y aún no existe
- *   pantalla de login).
- * - 2026-10-12  [T1]  refactor: se elimina la pantalla intermedia de registro
- *   de ingreso (rutas /monitoreo/registro-ingreso y /buscador-incidencia): el
- *   monitor abre directo el formulario de incidencia, que ahora trae su propio
- *   buscador. Queda solo /registrar-incidencia.
- * - 2026-10-21  [Alex Candia]  feat: /reportes deja de ser vista mock. La ruta
- *   delega en ListarFiltrosReporteService, que entrega las materias y los
- *   exámenes agrupados por curso para los selectores dinámicos.
- * - 2026-10-24  [Valery D. Ortuno P]  refactor: "Materias" pasa a ser la
- *   sección Cursos (/cursos, /cursos/crear, /cursos/{curso}) y Exámenes deja
- *   de ser un mock (/examenes, /examenes/curso/{curso} y su /crear). Las
- *   closures de /materias se reemplazan por CursoController y ExamenController,
- *   y estas rutas quedan solo para docentes. El auxiliar tiene /mis-cursos.
- * - 2026-10-24  [Valery D. Ortuno P]  feat: POST /cursos (`cursos.store`), alta
- *   de curso desde el formulario "Crear curso".
- * - 2026-10-24  [Valery D. Ortuno P]  feat: /central-riesgo queda solo para
- *   docentes (HU 10); antes un auxiliar podía abrirla por URL.
- * - 2026-10-25  [Valery D. Ortuno P]  refactor: se retira /registrar-incidencia;
- *   las incidencias se registran desde los modales del monitor en vivo (HU 5).
- * - 2026-10-25  [Alex Candia]  feat: /examenes pasa a ser una sola página con
- *   selector de materia; las rutas /examenes/curso/{curso} quedan por
- *   compatibilidad.
- * - 2026-11-08  [OchoaCesar]  refactor: se retira la ruta /docente/auxiliares
- *   (pestaña "Ver auxiliares"); los auxiliares se consultan desde /auxiliares.
- * - 2026-11-14  [Alex Candia]  feat: /examenes deja de filtrar por materia y
- *   usa el endpoint global /api/examenes; el curso del alta se elige en el
- *   formulario y las rutas por curso siguen por compatibilidad.
- * - 2026-11-15  [Alex Candia]  feat: "Ver curso" se divide en "Ver estudiantes" y
- *   "Habilitar estudiantes"; Reportes pasa a submenus (asistencia, horario de
- *   ingreso y intentos no autorizados) y /reportes redirige a asistencia.
- * - 2026-11-16  [Alex Candia]  feat: endpoints para eliminar un curso propio y
- *   consultar los auxiliares y estudiantes afectados antes de borrarlo; página
- *   "Eliminar curso" con la lista de cursos (sin modal todavía).
- * - 2026-11-19  [Valery D. Ortuno P]  feat: marcadores "Editar auxiliar" y
- *   "Eliminar auxiliar" (pagina en desarrollo) para el menu de Auxiliares, y
- *   pagina "Eliminar examen" (/examenes/eliminar).
- * - 2026-11-21  [Alisson D. Alvarado]  feat: conectar la página de edición de cursos.
- * - 2026-11-20  [OchoaCesar]  feat: /examenes/eliminar, la página propia de la
- *   subopción "Eliminar examen" del sidebar: lista de todos los exámenes del
- *   docente con el botón de eliminación por curso.
- * - 2026-11-22  [Valery D. Ortuno P]  fix: se quitan los `use` repetidos
- *   (EstudiantesCurso, MonitorEnVivo, AccesoMonitor) que dejaron los merges
- *   del 21/11; PHP no arrancaba por "name is already in use".
- * - 2026-11-22  [Valery D. Ortuno P]  feat: "Asignar auxiliar" deja de ser un
- *   marcador: pagina AsignarAuxiliar, solo para docentes (HU 24); y
- *   /mis-examenes, "Ver examenes" del auxiliar.
- * - 2026-11-22  [OchoaCesar]  refactor: las rutas GET /cursos/archivar y
- *   /cursos/restaurar pasan a una sola /cursos/archivar-restaurar (pagina con
- *   dos pestanas); se conservan los POST *.store de cada accion.
- * - 2026-11-23  [OchoaCesar]  refactor: la pagina unica deja las pestanas y
- *   muestra una sola lista con los archivados al final.
- * - 2026-11-24  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  fix:
- *   conectar los cursos asignados al auxiliar con el listado compartido.
- * - 2026-11-27  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  refactor: retirar la ruta de edición de cursos.
- * - 2026-11-27  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  feat: agregar desvinculación de auxiliares.
- * - 2026-11-28  [Valery D. Ortuno P]  feat: Crear y Eliminar auxiliar exigen el
- *   permiso de crear; Asignar auxiliar, el de asignar.
- * - 2026-11-28  [Valery D. Ortuno P]  feat: /cursos/eliminar-estudiantes para
- *   quitar la lista de estudiantes de un curso (HU 34).
+ * - [David E. Chavez T.] Rutas iniciales y monitor en vivo.
+ * - [Alex Candia] Rutas de exámenes, cursos y reportes.
+ * - [Alisson D. Alvarado] Central de riesgos, notificaciones y auxiliares.
+ * - [OchoaCesar] Exámenes, auxiliares y archivo de cursos.
+ * - [Valery D. Ortuno P] Cursos, permisos y asignación de auxiliares.
+ * - [T1] Integración del registro de incidencias con el monitor.
  */
 
 use App\Enums\CursoEstado;

@@ -5,21 +5,8 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-28
- *
- * @description
- * Datos de la página "Eliminar estudiantes" (HU 34): los cursos activos del
- * docente que tienen una lista de estudiantes cargada, con su gestión, la
- * cantidad de estudiantes y si la lista se puede eliminar.
- *
- * La lista no se puede eliminar cuando el curso ya tomó algún examen (su
- * fecha y hora de inicio ya pasaron) o cuando hay ingresos o incidencias de
- * sus estudiantes en los exámenes del curso. `estadoCursos()` lo resuelve en
- * una sola consulta y también la usa EliminarEstudiantesCursoService como
- * guarda del servidor.
- *
- * @see  App\Services\Curso\EliminarEstudiantesCursoService
- * @see  App\Livewire\Cursos\EliminarEstudiantes
+ * Lista cursos con estudiantes y comprueba si sus listas pueden eliminarse (HU 34).
+ * La misma comprobación se reutiliza como guarda en el servidor.
  */
 
 namespace App\Services\Curso;

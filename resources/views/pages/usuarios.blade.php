@@ -1,17 +1,11 @@
 {{--
     @file    usuarios.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-09-29
-    @updated 2026-09-29
-
-    @description
-    Vista de gestión de usuarios y roles. Muestra la lista de usuarios del sistema.
+    Vista de usuarios y roles con datos de ejemplo.
 
     @changelog
-    - 2026-09-29  [David E. Chavez T.]  feat: vista de usuarios y roles.
-    - 2026-10-12  [Diego Tejerina]  fix: la tabla fija un ancho mínimo
-      (min-w-[640px]) para que en mobile las columnas no se aplasten; el
-      scroll horizontal queda dentro de la tabla, no en la página.
+    - [David E. Chavez T.] Vista inicial de usuarios y roles.
+    - [Diego Tejerina] Desplazamiento horizontal de la tabla en móviles.
 --}}
 
 @extends('layouts.app')

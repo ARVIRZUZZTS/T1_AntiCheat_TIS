@@ -5,23 +5,10 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-05
- *
- * @updated 2026-10-05
- *
- * @description
- * Modelo Eloquent de la tabla `norma`: el catálogo de reglas del examen (no usar
- * celulares, prohibido hablar...). Es la lectura de la tabla nomás; el vínculo
- * con el examen vive en la tabla puente `examen_norma`.
- *
- * Las reglas que se escriben a mano en el formulario no son de este catálogo:
- * no tienen tabla donde guardarse todavía.
+ * Modelo del catálogo de normas de examen.
  *
  * @changelog
- * - 2026-10-05  [Alex Candia]  feat: creación inicial del modelo.
- *
- * @see  App\Services\Norma\ListarNormasService
- * @see  App\Models\Examen
+ * - [Alex Candia] Modelo inicial del catálogo.
  */
 
 namespace App\Models;

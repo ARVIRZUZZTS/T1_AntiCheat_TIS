@@ -1,18 +1,10 @@
 {{--
     @file    tarjeta-vacia.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
-    @created 2026-11-29
-
-    @description
-    Mensaje de lista vacia dentro de x-ui.lista-tarjetas: el mismo texto que la
-    fila vacia de la tabla, ocupando todo el ancho de la lista. Los atributos
-    (x-show, x-cloak) pasan al <li>.
+    Mensaje de lista vacía que ocupa todo el ancho de las tarjetas.
 
     @changelog
-    - 2026-11-29  [Valery D. Ortuno P]  feat: creacion inicial (vista mobile de
-      las listas de eliminar, archivar y auxiliares).
-
-    @see  resources/views/components/ui/lista-tarjetas.blade.php
+    - [Valery D. Ortuno P] Estado vacío para listas móviles.
 --}}
 
 <li {{ $attributes->merge(['class' => 'col-span-full rounded-base border border-default bg-neutral-primary-soft p-8 text-center text-sm text-body shadow-xs']) }}>

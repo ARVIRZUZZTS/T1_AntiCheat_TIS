@@ -5,22 +5,11 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-11-30
- *
- * @description
- * Sección "Usuarios" del administrador: lista de docentes y auxiliares con su
- * rol y estado, buscador y acciones por fila: habilitar/deshabilitar, eliminar
- * (lógico) y restablecer contraseña. Las reglas (actor administrador; nunca
- * sobre el usuario protegido ni sobre sí mismo) y la bitácora las resuelven
- * `UsuarioPolicy` y `GestionarUsuarioService`. El usuario protegido aparece en
- * la lista marcado y sin acciones.
+ * Gestión administrativa de docentes y auxiliares con búsqueda y acciones por usuario.
+ * Los permisos y la bitácora se delegan a la policy y al servicio.
  *
  * @changelog
- * - 2026-11-30  [T1]  feat: creación inicial (listar, habilitar/deshabilitar,
- *   eliminar lógico, restablecer contraseña).
- *
- * @see  App\Services\Usuario\ListarUsuariosService
- * @see  App\Services\Usuario\GestionarUsuarioService
+ * - [T1] Listado y acciones administrativas de usuarios.
  */
 
 namespace App\Livewire\Admin;
