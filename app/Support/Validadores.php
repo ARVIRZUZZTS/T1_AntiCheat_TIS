@@ -3,26 +3,13 @@
 /**
  * @file    Validadores.php
  * @author  David E. Chavez T. <virzuzz12345@gmail.com>
- * @created 2026-11-08
- * @updated 2026-11-08
- * @updated 2026-11-28
  * @updated 2026-11-30
  *
- * @description
- * Validadores reutilizables del sistema para formularios y componentes
- * Livewire. Centraliza reglas y mensajes de validación para evitar
- * duplicación y mantener consistencia.
+ * Reglas y mensajes de validación reutilizables para formularios.
  *
  * @changelog
- * - 2026-11-08  [David E. Chavez T.]  feat: creación inicial con reglas
- *   para el alta de auxiliares.
- * - 2026-11-28  [Valery D. Ortuno P]  refactor: `reglasAuxiliar()` ya no valida
- *   `puedeCrearAuxiliares`: el permiso de coordinador no se da al crear. El
- *   carnet pasa a ser obligatorio y los mensajes van sin acentos.
- * - 2026-11-30  [Valery D. Ortuno P]  fix: el grupo del curso acepta letras y
- *   numeros (1, 10, 1A, JJ), hasta 4 caracteres, en mayusculas.
- *
- * @see  App\Livewire\Auxiliares\GestionAuxiliares
+ * - [David E. Chavez T.] Validaciones para auxiliares.
+ * - [Valery D. Ortuno P] Ajustes de permisos, mensajes y grupo de curso.
  */
 
 namespace App\Support;

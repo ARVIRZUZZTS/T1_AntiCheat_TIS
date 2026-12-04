@@ -1,25 +1,12 @@
 {{--
     @file    ingresos-ilegales.blade.php
     @author  Alex Candia <alex.leonar.candia@gmail.com>
-    @created 2026-10-23
-    @updated 2026-10-23
-    @updated 2026-10-26
     @updated 2026-11-27
 
-    @description
-    Pestaña "Reporte de intentos no autorizados". Parcial con su propio x-data
-    que escucha el evento global de selección de materia/examen. Se unifica
-    con el reporte de horario usando el mismo componente de tabla y scroll
-    horizontal. Se mantienen los resúmenes.
+    Reporte de intentos no autorizados; escucha la selección de curso y examen.
 
     @changelog
-    - 2026-10-26  [Alex Candia]  feat: el título y el subtítulo usan la materia,
-      el tipo y la fecha enviados por la selección, igual que horarios de
-      ingreso.
-    - 2026-11-27  [Alex Candia]  fix: se eliminan los intentos de prueba; el
-      reporte solo consume el endpoint real.
-
-    @see  resources/views/pages/reportes.blade.php
+    - [Alex Candia] Encabezado compartido y conexión al endpoint real.
 --}}
 <div
     x-data="{

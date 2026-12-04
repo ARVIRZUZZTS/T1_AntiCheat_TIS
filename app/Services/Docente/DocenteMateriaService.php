@@ -5,19 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-28
- *
- * @description
- * Relación docente ↔ materia. Lo usa Crear curso: muestra primero las materias
- * del docente y, al crear un curso, agrega la materia a su relación. No hay tope
- * de materias por docente.
+ * Gestiona la relación entre docentes y materias, sin límite por docente.
  *
  * @changelog
- * - 2026-11-28  [Diego Tejerina]  feat: creación inicial.
- * - 2026-11-28  [Diego Tejerina]  feat: se quita el tope de 5 materias por
- *   docente (un docente puede dictar más).
- *
- * @see  database/migrations/2026_11_28_000003_crear_docente_materia.php
+ * - [Diego Tejerina] Asociación de materias y eliminación del límite.
  */
 
 namespace App\Services\Docente;

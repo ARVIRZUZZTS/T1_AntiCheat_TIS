@@ -5,18 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-10-09
- *
- * @updated 2026-10-09
- *
- * @description
- * Endpoint de lectura de exámenes por curso. Reutiliza el servicio del listado
- * de la materia y presenta los dos estados del contrato de la task #138.
+ * API de lectura de exámenes por curso.
  *
  * @changelog
- * - 2026-10-09  [Diego Tejerina]  feat: agregar endpoint de exámenes por curso.
- *
- * @see App\Services\Examen\ListarExamenesCursoService
+ * - [Diego Tejerina] Listado de exámenes por curso (#138).
  */
 
 namespace App\Http\Controllers\Api;

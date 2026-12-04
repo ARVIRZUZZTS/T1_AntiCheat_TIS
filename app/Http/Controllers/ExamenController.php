@@ -5,71 +5,16 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-05
- *
- * @updated 2026-10-10
- * @updated 2026-10-24
- * @updated 2026-10-25
- * @updated 2026-10-26
- * @updated 2026-11-05
- * @updated 2026-11-14
- * @updated 2026-11-19
- * @updated 2026-11-20
  * @updated 2026-11-24
  *
- * @description
- * Controlador HTTP de la sección Exámenes del docente. Solo orquesta:
- *
- * - `index`: listado global de exámenes futuros y las cuatro pestañas en una
- *   sola página; el curso del alta se elige dentro del formulario.
- * - `curso`: página anterior de un curso (se mantiene por compatibilidad).
- * - `crear`: el formulario de alta de un examen, como página propia.
- * - `eliminarVista`: la subopción "Eliminar examen" del sidebar, con la lista
- *   de todos los exámenes del docente ordenada (programados primero).
- * - `editarVista`/`dividirVista`: el parcial de exámenes con el mapa completo
- *   de gestiones del docente, para que todas las etiquetas lleven gestión.
- * - `store`: valida (StoreExamenRequest), delega el alta en
- *   RegistrarExamenService y vuelve a la página única con el curso elegido y
- *   un mensaje de éxito.
- *
- * Si la validación falla no hace falta manejar nada: el request redirige de
- * vuelta al formulario con los errores y el input viejo.
+ * Orquesta las vistas y el alta de exámenes del docente.
  *
  * @changelog
- * - 2026-10-05  [Alex Candia]  feat: creación inicial del controlador.
- * - 2026-10-24  [Valery D. Ortuno P]  feat: acciones index, curso y crear de la
- *   sección Exámenes; el alta ya no vuelve al detalle de la materia sino a los
- *   exámenes del curso, y las vistas de un curso exigen que sea del docente.
- * - 2026-10-24  [Valery D. Ortuno P]  feat: el formulario de alta exige que el
- *   curso siga en curso (CursoPolicy::crearExamen) y el aviso de éxito va sin
- *   acentos.
- * - 2026-10-25  [Alex Candia]  feat: la página del curso entrega la policy y
- *   los catálogos para incrustar el formulario de alta en la pestaña Crear
- *   Examen.
- * - 2026-10-25  [Alex Candia]  feat: Exámenes pasa a una sola página con
- *   selector de materia; el alta vuelve a esa página con la materia elegida.
- * - 2026-10-26  [Valery D. Ortuno P]  perf: los catálogos del formulario salen
- *   de CatalogosExamenService (cacheados); antes eran tres consultas cada vez
- *   que se abría el alta.
- * - 2026-11-05  [Alex Candia]  feat: la página del curso entrega los catálogos
- *   también cuando ya no se pueden crear exámenes, porque Editar Examen los
- *   necesita para precargar el formulario.
- * - 2026-11-15  [Diego Tejerina]  feat: `crearFormulario` sirve la subopción
- *   "Crear examen" del sidebar: selector de curso + el formulario de alta que
- *   ya existe, sin depender del SPA de la página Exámenes.
- * - 2026-11-20  [OchoaCesar]  feat: `eliminarVista` sirve la subopción
- *   "Eliminar examen" del sidebar: lista de todos los exámenes del docente,
- *   programados primero y finalizados al final, con los cursos que el docente
- *   gestiona por examen para el botón de eliminación.
- * - 2026-11-24  [Equipo T1]  fix: el mapa de gestiones del parcial cubre todos
- *   los cursos del docente, no solo los activos.
- *
- * @see  StoreExamenRequest
- * @see  App\Services\Examen\CatalogosExamenService
- * @see  App\Services\Examen\RegistrarExamenService
- * @see  App\Services\Examen\ListarExamenesDocenteService
- * @see  App\Services\Curso\ListarCursosDocenteService
- * @see  App\Policies\CursoPolicy
+ * - [Alex Candia] Controlador y formularios de exámenes.
+ * - [Valery D. Ortuno P] Acceso por curso y catálogos cacheados.
+ * - [Diego Tejerina] Página independiente de creación.
+ * - [OchoaCesar] Vista de eliminación de exámenes.
+ * - [Equipo T1] Gestiones para todos los cursos del docente.
  */
 
 namespace App\Http\Controllers;

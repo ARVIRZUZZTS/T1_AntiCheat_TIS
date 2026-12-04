@@ -5,46 +5,12 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-07
- *
- * @description
- * Servicio de la feature Examen que guarda los cambios de un examen que ya
- * existe (Task #261, HU-22 "Editar informacion de un examen"). Es la contraparte
- * de RegistrarExamenService: comparte con el alta la normalizacion de datos
- * (trait NormalizaDatosExamen) y el modelo de las relaciones, pero actualiza en
- * vez de crear.
- *
- * Que SI toca, todo dentro de una transaccion para que un error no deje el
- * examen a medias:
- *
- *  - Los datos base del examen: tipo, fecha, hora de inicio y duracion.
- *  - Las relaciones de catalogo (ambientes, normas, materiales permitidos) con
- *    sync(): agrega las nuevas, saca las que se quitaron y deja las que siguen,
- *    sin duplicar filas en las tablas puente ni borrar los catalogos.
- *  - El material y las normas escritas a mano: se reemplazan por lo que llega
- *    (una fila por renglon), que es lo que el formulario reenvia entero.
- *  - Los avisos a los auxiliares asignados (y a los docentes de un examen
- *    compartido) cuando cambian los ambientes, la fecha o la hora.
- *
- * Que NO toca, a proposito:
- *
- *  - El curso asociado (examen_curso): es de solo lectura en la edicion.
- *  - El creador del examen.
- *  - La inscripcion de estudiantes (estudiante_examen) ni su division por
- *    ambientes (estudiante_examen_ambiente): esa es la operacion aparte "Dividir
- *    examen" y reasignarla aqui alteraria datos ligados a la asistencia. Cambiar
- *    los ambientes del examen no redistribuye estudiantes por si solo.
- *
- * @see  App\Http\Requests\UpdateExamenRequest
- * @see  App\Http\Controllers\Api\ExamenEdicionController::actualizar()
- * @see  App\Services\Examen\RegistrarExamenService
- * @see  App\Services\Examen\NormalizaDatosExamen
- * @see  App\Services\Examen\NotificarCambiosExamenService
+ * Actualiza datos y relaciones del examen en una transacción (HU 22).
+ * Cambiar ambientes no redistribuye estudiantes ni modifica sus inscripciones.
  *
  * @changelog
- * - 2026-11-07  [Diego Tejerina]  feat: creacion inicial del servicio.
- * - 2026-11-24  [Equipo T1]  feat: avisar cambios de ambientes, fecha u hora a
- *   los auxiliares asignados y a los docentes de exámenes compartidos.
+ * - [Diego Tejerina] Actualización de examen y relaciones.
+ * - [Equipo T1] Avisos de cambios a auxiliares y docentes.
  */
 
 namespace App\Services\Examen;

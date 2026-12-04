@@ -5,18 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-28
- *
- * @description
- * Catálogo de materias. `nombre_normalizado` (sin tildes ni mayúsculas) lleva un
- * índice único para no duplicar la misma materia escrita distinto; `origen`
- * distingue las del catálogo oficial de las que agrega un docente al vuelo.
+ * Catálogo de materias con nombre normalizado para evitar duplicados.
  *
  * @changelog
- * - 2026-11-28  [Diego Tejerina]  feat: creación inicial del modelo.
- *
- * @see  database/migrations/2026_11_28_000001_crear_materia.php
- * @see  App\Models\Curso
+ * - [Diego Tejerina] Modelo del catálogo de materias.
  */
 
 namespace App\Models;

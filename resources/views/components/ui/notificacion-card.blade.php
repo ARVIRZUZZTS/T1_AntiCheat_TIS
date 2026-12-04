@@ -1,26 +1,13 @@
 {{--
     @file    notificacion-card.blade.php
     @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
-    @created 2026-10-09
     @updated 2026-10-11
 
-    @description
-    Tarjeta presentacional de una notificación del docente, responsive
-    mobile-first. Muestra la descripción y la orientación correspondiente al
-    tipo de aviso sin ofrecer acciones sobre la notificación.
+    Tarjeta informativa de notificación con presentación según el tipo.
 
     @changelog
-    - 2026-10-09  [Alisson D. Alvarado]  feat: creación inicial del componente.
-    - 2026-10-10  feat: integración de la tarjeta de la HU 12 (T3/T4) sobre la
-      base de dev (descripción, layout responsive y acciones).
-    - 2026-10-11  [OchoaCesar]  feat: "Ver detalle" despacha el evento window
-      'abrir-detalle-incidencia' para abrir el modal del detalle en vez de
-      navegar (se conserva el href como respaldo sin JS).
-    - 2026-10-11  [OchoaCesar]  fix: el id de la incidencia se lee de
-      `data-incidencia` y no del onclick incrustado, para que el script de la
-      página (que clona tarjetas desde un template estático) pueda
-      reemplazarlo con el `referencia` de cada aviso.
-    - 2026-11-08  [Alisson D. Alvarado]  fix: dejar las tarjetas informativas.
+    - [Alisson D. Alvarado] Tarjetas informativas de notificación.
+    - [OchoaCesar] Integración inicial del detalle de incidencias.
 --}}
 
 @props([

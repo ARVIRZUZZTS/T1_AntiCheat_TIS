@@ -5,29 +5,11 @@
  *
  * @author  OchoaCesar <cesareduardonick@gmail.com>
  *
- * @created 2026-11-08
- *
- * @updated 2026-11-08
- *
- * @description
- * Repositorio de la capa de persistencia de auxiliares: expone las consultas
- * que unen `auxiliar_curso`, `usuario` y `curso` sin pasar por la capa de
- * servicio. Es la primera pieza de la capa repositorio del proyecto.
- *
- * Las consultas separan las cuentas de auxiliar de sus asignaciones activas
- * del docente (estado 'Activo'); el servicio proyecta ambas en dos viajes, sin
- * N+1. El estado de la lista ya no sale de `auxiliar_curso.estado`: una cuenta
- * sin asignaciones activas es INACTIVO, con una o más es ACTIVO.
+ * Consultas de auxiliares y sus asignaciones, agrupadas para evitar N+1.
  *
  * @changelog
- * - 2026-11-08  [OchoaCesar]  feat: creación inicial con `delDocente()`.
- * - 2026-11-24  [Equipo T1]  refactor: el estado deja de tomarse de la fila
- *   de asignación y pasa a derivarse de la existencia de asignaciones activas.
- * - 2026-11-08  [OchoaCesar]  fix: la docblock ya no referencia
- *   FuenteAuxiliares (la pestaña "Ver auxiliares" se retiró).
- *
- * @see  App\Services\Auxiliar\ListarAuxiliaresDocenteService
- * @see  App\Http\Controllers\Api\AuxiliaresDocenteController
+ * - [OchoaCesar] Consultas iniciales de auxiliares.
+ * - [Equipo T1] Estado derivado de asignaciones activas.
  */
 
 namespace App\Repositories;

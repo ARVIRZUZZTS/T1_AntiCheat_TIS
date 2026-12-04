@@ -1,40 +1,13 @@
 {{--
     @file    modal-registrar-no-inscrito.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
-    @created 2026-10-25
     @updated 2026-11-07
 
-    @description
-    Componente UI Blade para registrar la incidencia de un estudiante que no
-    está en la lista del examen (HU 5), con la misma estética que el registro
-    rápido (modal-registrar-tramposo) y los mismos campos de incidencia.
-
-    Se escribe el SIS (solo dígitos, 9 sí o sí) y, al completarlo, se pregunta
-    con el evento 'consultar-no-inscrito' si el estudiante existe; la respuesta
-    llega por 'estudiante-no-inscrito-consultado':
-     - si existe, se precargan sus datos en la ficha, como en el registro
-       rápido;
-     - si no existe, se piden nombres y apellidos (obligatorios) y se avisa
-       que quedará como estudiante no verificado.
-
-    Si en el buscador se escribió un nombre, llega en `sugerido` ya repartido
-    entre nombres y apellidos y se precarga en esos campos, que se ven desde
-    el inicio (mismo formulario que al registrar con SIS).
-
-    Se abre con 'abrir-modal-no-inscrito' (con el SIS buscado precargado) y
-    emite 'registrar-no-inscrito'. El botón queda deshabilitado mientras falte
-    un dato obligatorio; el servidor vuelve a validar todo.
+    Registro de incidencias de estudiantes no inscritos (HU 5).
+    Consulta el SIS mediante eventos y admite varios motivos.
 
     @changelog
-    - 2026-10-25  [Valery D. Ortuno P]  feat: creación inicial del componente.
-    - 2026-11-07  [Valery D. Ortuno P]  feat: varios motivos por incidencia:
-      `motivo` pasa a `motivos` (arreglo) y el evento manda la lista.
-    - 2026-11-07  [Valery D. Ortuno P]  fix: el SIS tiene 9 dígitos (antes 8 o
-      9); con 8 no se consulta ni se puede registrar.
-
-    @see  resources/views/partials/modales/campos-incidencia.blade.php
-    @see  App\Livewire\Monitoreo\MonitorEnVivo::registrarNoInscrito()
-    @see  App\Services\CentralRiesgo\RegistrarIncidenciaService
+    - [Valery D. Ortuno P] Registro de no inscritos y motivos múltiples.
 --}}
 
 @props([

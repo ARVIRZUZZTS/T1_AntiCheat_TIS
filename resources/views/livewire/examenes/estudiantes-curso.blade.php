@@ -1,50 +1,15 @@
 {{--
     @file    estudiantes-curso.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
-    @created 2026-09-24
-    @updated 2026-09-26
-    @updated 2026-11-19
     @updated 2026-11-29
 
-    @description
-    Vista del componente Livewire EstudiantesCurso: encabezado del curso,
-    buscador por nombre/código SIS, botones de filtro por estado con
-    contadores y tabla de estudiantes con su estado de habilitación y
-    observaciones de la central de riesgos. Incluye la integración del
-    modal de deshabilitación de estudiantes.
+    Lista de estudiantes con búsqueda, filtros y acciones de habilitación.
+
     @changelog
-    - 2026-09-24  [Diego Tejerina]  feat: creación inicial del componente.
-    - 2026-09-25  [Diego Tejerina]  refactor: ajustes en la paginación y diseño responsivo.
-    - 2026-09-26  [Alisson D. Alvarado]  feat: conexión del modal de deshabilitar estudiantes.
-    - 2026-09-26  [Diego Tejerina]  feat: conexión del modal de habilitar estudiantes (#25).
-    - 2026-10-08  [OchoaCesar]  chore: comentar encabezado original (movido a layout personalizado) por compatibilidad.
-    @see  App\Livewire\Examenes\EstudiantesCurso
-    @see  resources/views/components/ui/modal-deshabilitar.blade.php
-    @see  resources/views/components/ui/modal-habilitar.blade.php
-    - 2026-09-26  [Alisson D. Alvarado]  feat: el buscador adopta el parcial
-      resources/views/partials/busqueda-estudiante.blade.php para sanear la entrada
-      según el modo, compartido con la vista mock.
-
-    @see  App\Livewire\Examenes\EstudiantesCurso
-    @see  resources/views/components/ui/modal-deshabilitar.blade.php
-    @see  resources/views/partials/busqueda-estudiante.blade.php
-
-    @changelog (continúa arriba)
-    - 2026-10-12  [Diego Tejerina]  feat: en mobile (`lg:hidden`) la tabla se
-      reemplaza por una tarjeta por estudiante (avatar + nombre + código SIS,
-      badges de estado/observación, motivo y la acción Habilitar/Deshabilitar
-      abajo); desde `lg:` sigue siendo la tabla de siempre, sin cambios. Los
-      datos de la tarjeta salen de los mismos closures $badge/$avatar/
-      $acciones que ya arma $filas, no hay lógica nueva.
-    - 2026-11-19  [Valery D. Ortuno P]  style: el nombre del estudiante va sin
-      el avatar de iniciales ("Ver estudiantes" y "Habilitar estudiantes"), en
-      la tabla y en las tarjetas de mobile; se quita el closure $avatar.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
-      el buscador con los filtros se queda fijo debajo del header al bajar
-      (`barra-fija`); en "Ver/Habilitar estudiantes" queda debajo del
-      selector de curso, que tambien es fijo. Los filtros van en una fila con
-      scroll de lado (como en Ver examenes) en vez de bajar a otra linea; el
-      buscador y los filtros se ponen lado a lado desde `lg`.
+    - [Diego Tejerina] Vista, paginación y habilitación de estudiantes.
+    - [Alisson D. Alvarado] Modal de deshabilitación y buscador compartido.
+    - [OchoaCesar] Adaptación del encabezado al layout.
+    - [Valery D. Ortuno P] Diseño adaptable y filtros móviles.
 --}}
 
 @php

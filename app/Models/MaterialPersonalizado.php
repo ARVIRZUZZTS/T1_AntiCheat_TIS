@@ -5,21 +5,10 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-05
- *
- * @updated 2026-10-05
- *
- * @description
- * Modelo Eloquent de la tabla `material_personalizado`: el material que se
- * escribe a mano al crear un examen y no viene del catálogo. No tiene FK al
- * catálogo de materiales: `numero_material` es el orden de la línea dentro del
- * examen (1, 2, 3...), como en `norma_personalizada`.
+ * Material escrito para un examen; su número indica el orden dentro del examen.
  *
  * @changelog
- * - 2026-10-05  [Alex Candia]  feat: creación inicial del modelo.
- *
- * @see  App\Models\NormaPersonalizada
- * @see  App\Services\Examen\RegistrarExamenService
+ * - [Alex Candia] Modelo de materiales personalizados.
  */
 
 namespace App\Models;

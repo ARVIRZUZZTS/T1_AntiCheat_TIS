@@ -5,19 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-28
- *
- * @description
- * Endpoint del buscador de materias de "Crear curso": agrega una materia que no
- * está en el catálogo (origen "agregada por usuario") y la devuelve para que el
- * buscador la deje seleccionada. Valida nombre (obligatorio), código (opcional,
- * 7 dígitos) y semestre (opcional, 1-12), y rechaza duplicados por código y por
- * nombre normalizado (CrearMateriaService).
+ * API para agregar materias desde el buscador de creación de cursos.
  *
  * @changelog
- * - 2026-11-28  [Diego Tejerina]  feat: creación inicial.
- *
- * @see  App\Services\Curso\CrearMateriaService
+ * - [Diego Tejerina] Alta y validación de materias.
  */
 
 namespace App\Http\Controllers\Api;

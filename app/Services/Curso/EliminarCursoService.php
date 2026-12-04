@@ -5,46 +5,12 @@
  *
  * @author  Alex Candia
  *
- * @created 2026-11-16
- *
- * @description
- * Elimina definitivamente un curso y sus vínculos, en una sola transacción.
- *
- * Las llaves foráneas del esquema no tienen borrado en cascada, así que el
- * servicio limpia primero las tablas que apuntan al curso:
- *
- *   - desvincula sus exámenes con EliminarExamenCursoService, que también
- *     borra las inscripciones de este curso y sus ambientes;
- *   - elimina las asignaciones de auxiliares y estudiantes;
- *   - elimina la gestión con su año y el resto de vínculos con exámenes;
- *   - elimina las notificaciones que referencian el curso;
- *   - deja sin curso (NULL) las incidencias y las inscripciones huérfanas;
- *   - por último, borra la fila de `curso`.
- *
- * Los exámenes compartidos siguen existiendo para los demás cursos: solo se
- * eliminan del curso que se borra.
- *
- * Un curso con ingresos (registro_asistencia de sus inscripciones) o
- * incidencias (central_riesgo) no se elimina: se lanza una
- * ValidationException con MENSAJE_CON_HISTORIAL, como en Eliminar examen,
- * para no perder ese historial. Puede archivarse.
- *
- * Se bloquea la fila del curso dentro de la transacción para que dos
- * eliminaciones simultáneas no compitan por los mismos vínculos.
+ * Elimina un curso y sus vínculos en una transacción con bloqueo.
+ * Los exámenes compartidos se conservan; el historial impide la eliminación.
  *
  * @changelog
- * - 2026-11-16  [Alex Candia]  feat: eliminación transaccional de curso y
- *   limpieza de sus llaves foráneas.
- * - 2026-11-16  [Alex Candia]  feat: los exámenes del curso se eliminan con
- *   EliminarExamenCursoService.
- * - 2026-11-30  [Valery D. Ortuno P]  fix: un curso con ingresos o
- *   incidencias ya no se elimina (antes fallaba con "Server Error" por la
- *   llave de registro_asistencia): se bloquea con un mensaje y
- *   conHistorial() marca esos cursos en la lista.
- *
- * @see  App\Services\Curso\ContarAfectadosCursoService
- * @see  App\Services\Examen\EliminarExamenCursoService
- * @see  App\Http\Controllers\CursoController
+ * - [Alex Candia] Eliminación transaccional de cursos y vínculos.
+ * - [Valery D. Ortuno P] Protección de cursos con historial.
  */
 
 namespace App\Services\Curso;

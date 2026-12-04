@@ -5,31 +5,11 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-19
- *
- * @description
- * Alta de ambientes desde el selector de Crear / Editar examen: `crear` arma
- * el nombre con el tipo y el identificador ("Aula 625", "Laboratorio 3",
- * "Auditorio Central"), igual que los ambientes que ya estan en la tabla, y
- * rechaza uno que ya exista aunque este escrito distinto: se comparan por
- * `clave` (minusculas, sin acentos, sin espacios ni guiones y sin ceros a la
- * izquierda), asi "Aula 692 A", "aula 692-a" y "Aula 692A" son el mismo. El
- * formulario usa la misma regla para avisar antes de enviar.
- *
- * El tipo va dentro del nombre, como en los datos existentes, asi que no hace
- * falta columna nueva. Tras el alta se olvida el catalogo cacheado de
- * CatalogosExamenService para que el formulario y su validacion lo vean.
+ * Crea ambientes y detecta duplicados por nombre normalizado.
+ * Al crear uno, invalida el catálogo usado por el formulario y su validación.
  *
  * @changelog
- * - 2026-11-19  [Valery D. Ortuno P]  feat: creacion inicial.
- * - 2026-11-19  [Valery D. Ortuno P]  refactor: se quita `eliminar`; los
- *   ambientes solo se agregan.
- * - 2026-11-20  [Valery D. Ortuno P]  fix: el duplicado se detecta aunque cambien
- *   espacios, guiones, acentos o ceros a la izquierda, y el aviso dice cual es
- *   el ambiente que ya existe.
- *
- * @see  App\Http\Controllers\Api\AmbienteController
- * @see  App\Services\Ambiente\ListarAmbientesService
+ * - [Valery D. Ortuno P] Alta y detección de ambientes duplicados.
  */
 
 namespace App\Services\Ambiente;

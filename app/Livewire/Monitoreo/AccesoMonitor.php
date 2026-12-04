@@ -13,10 +13,7 @@ use Livewire\Component;
 class AccesoMonitor extends Component
 {
     /**
-     * Próximos exámenes (hasta 5) con los mismos datos que las tarjetas del
-     * monitor, para que "Ingreso" mantenga la misma línea de diseño. Cada uno
-     * trae su estado (proximo / registro_abierto / en_curso / finalizado),
-     * si es hoy y el tiempo que falta, calculados con la hora real.
+     * Próximos cinco exámenes accesibles con estado y tiempo restante.
      *
      * @return Collection<int, array<string, mixed>>
      */

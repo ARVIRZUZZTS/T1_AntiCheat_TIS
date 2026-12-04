@@ -1,23 +1,14 @@
 {{--
     @file    pagination.blade.php
     @author  OchoaCesar <cesareduardonick@gmail.com>
-    @created 2026-09-23
     @updated 2026-10-10
 
-    @description
-    Paginación de números con anterior/siguiente. Variantes de tamaño
-    sm (36px en mobile, 28px desde sm: — pensado para uso táctil), default
-    (w-9) y large (w-10). Página activa resaltada con marca. Por defecto
-    los controles son enlaces; con $interactive se vuelven botones que
-    disparan Livewire (método irPagina(número)).
+    Paginación con enlaces o botones Livewire y tamaños adaptables.
 
     @changelog
-    - 2026-09-23  [OchoaCesar]  feat: creación inicial del componente UI.
-    - 2026-09-29  [David E. Chavez T.]  fix: agregar @changelog y email del autor.
-    - 2026-10-10  [Valery D. Ortuno P]  fix: la página activa no se leía. Sus
-      colores se sumaban a los del botón inactivo y, al chocar dos utilidades de
-      Tailwind, ganaba el fondo gris con el texto blanco. Ahora cada botón lleva
-      solo los colores de su estado.
+    - [OchoaCesar] Componente inicial de paginación.
+    - [David E. Chavez T.] Documentación del componente.
+    - [Valery D. Ortuno P] Contraste de la página activa.
 --}}
 
 @props([

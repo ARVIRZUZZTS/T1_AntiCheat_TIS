@@ -1,27 +1,12 @@
 {{--
     @file    eliminar-estudiantes.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
-    @created 2026-11-28
     @updated 2026-11-29
 
-    @description
-    Vista de "Cursos > Eliminar estudiantes" (HU 34), con el formato de
-    "Eliminar curso": buscador y tabla CURSO | GESTION | ESTUDIANTES | ACCIONES
-    (8 por pagina) de los cursos activos con estudiantes cargados. Si la lista
-    no se puede eliminar, el aviso sale dentro de la fila; si se puede, el
-    modal de confirmacion y, al eliminar, el modal de exito.
+    Búsqueda de cursos y confirmación para eliminar sus estudiantes (HU 34).
 
     @changelog
-    - 2026-11-28  [Valery D. Ortuno P]  feat: creacion inicial (HU 34).
-    - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
-      `lg`) cada curso se ve como tarjeta con todos sus datos y el aviso dentro;
-      la tabla queda desde `lg`. La paginacion se apila en celular.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
-      el buscador se queda fijo debajo del header al bajar
-      (`barra-fija`).
-
-    @see  app/Livewire/Cursos/EliminarEstudiantes.php
-    @see  resources/views/pages/curso-eliminar.blade.php
+    - [Valery D. Ortuno P] Vista de eliminación y adaptación móvil.
 --}}
 
 @section('title', 'Eliminar estudiantes')

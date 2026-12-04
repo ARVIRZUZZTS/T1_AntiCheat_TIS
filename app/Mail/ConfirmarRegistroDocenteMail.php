@@ -5,22 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-23
- *
- * @description
- * Correo de confirmación de registro para docentes con correo institucional
- * (HU 27). Lleva un enlace firmado y temporal (24 horas) a la ruta
- * `registro.confirmar`, que al abrirse habilita la cuenta sin pasar por la
- * validación manual de dos docentes.
- *
- * El enlace se arma con `URL::temporarySignedRoute`, así funciona igual en
- * local (`APP_URL`) que en producción, y expira a las 24 horas.
+ * Confirmación de registro institucional mediante enlace firmado temporal (HU 27).
  *
  * @changelog
- * - 2026-11-23  [Diego Tejerina]  feat: creación inicial (HU 27).
- *
- * @see  App\Services\Auth\RegistrarCuentaService
- * @see  resources/views/emails/confirmar-registro-docente.blade.php
+ * - [Diego Tejerina] Correo de confirmación para docentes.
  */
 
 namespace App\Mail;

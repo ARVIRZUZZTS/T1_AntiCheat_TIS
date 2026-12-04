@@ -1,20 +1,10 @@
 {{--
     @file    modal-central-riesgos.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-10-10
-    @updated 2026-10-10
-
-    @description
-    Componente UI Blade reutilizable para el modal de central de riesgos
-    (M4). Avisa que el estudiante tiene un bloqueo institucional vigente,
-    muestra los datos del registro original y el motivo, y ofrece permitir
-    el ingreso o rechazarlo. Se abre con 'abrir-modal-central-riesgos'.
+    Modal de central de riesgos con opciones de ingreso o rechazo.
 
     @changelog
-    - 2026-10-10  [David E. Chavez T.]  feat: creación inicial del componente.
-
-    @see  resources/views/pages/monitoreo.blade.php
-    @see  plan_modales.md (sección 7)
+    - [David E. Chavez T.] Modal inicial de central de riesgos.
 --}}
 
 @props([])

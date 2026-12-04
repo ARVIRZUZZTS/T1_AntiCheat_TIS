@@ -5,38 +5,13 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-10-24
- *
- * @updated 2026-10-24
- * @updated 2026-10-26
- * @updated 2026-11-04
  * @updated 2026-11-30
  *
- * @description
- * Validación del alta de un curso desde el formulario "Crear curso". Se piden
- * la materia, el grupo, la gestión y el año; la materia y el grupo se guardan
- * juntos como "{materia} - Grupo {grupo}" (separados por " - " para poder
- * dividirlos después si hace falta) y la gestión con su año va a
- * `curso_tipo_gestion`. El año es el actual o uno posterior (hora de Bolivia,
- * la zona de la aplicación), de cuatro cifras; el formulario propone el
- * actual. Que el curso no exista ya lo revisa RegistrarCursoService.
- *
- * El grupo es alfanumérico de hasta 3 caracteres (2, 10, 21A) y se guarda en
- * mayúsculas. Con 80 caracteres de materia, el nombre completo no pasa de los
- * 100 que admite `curso.nombre_curso`.
- *
- * @see  App\Http\Controllers\CursoController
- * @see  App\Services\Curso\RegistrarCursoService
- * @see  resources/views/pages/curso-crear.blade.php
+ * Valida materia, grupo y gestión para crear cursos.
+ * El año no puede ser anterior al actual y el grupo admite letras y números.
  *
  * @changelog
- * - 2026-10-24  [Valery D. Ortuno P]  feat: creación inicial del request.
- * - 2026-10-26  [Valery D. Ortuno P]  perf: la gestión se valida con `in`
- *   contra el catálogo cacheado (ListarGestionesService) en vez de `exists`.
- * - 2026-11-04  [Valery D. Ortuno P]  fix: no se aceptan años pasados: el año
- *   va desde el actual, sin tope (antes 2000 a 2099).
- * - 2026-11-30  [Valery D. Ortuno P]  fix: el grupo acepta letras y numeros
- *   (1A, JJ) y se devuelve como texto.
+ * - [Valery D. Ortuno P] Validación de gestión, año y grupo.
  */
 
 namespace App\Http\Requests;

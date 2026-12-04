@@ -68,8 +68,7 @@ class Estudiante extends Model
     /**
      * Incidencias de la central de riesgos del estudiante.
      *
-     * Se relación a través de `registro_asistencia` porque una incidencia
-     * se puede registrar sin que el estudiante tenga fila de asistencia (#70).
+     * La relación es directa: una incidencia puede existir sin registro de asistencia (#70).
      *
      * @return HasManyThrough<CentralRiesgo, RegistroAsistencia, $this>
      */

@@ -5,23 +5,13 @@
  *
  * @author  David E. Chavez T. <virzuzz12345@gmail.com>
  *
- * @created 2026-09-29
- *
  * @updated 2026-10-09
  *
- * @description
- * Servicio de dominio que lista las alertas de la central de riesgo.
- * Obtiene las infracciones registradas con el estudiante asociado,
- * el motivo, el tipo de infracción y la fecha de registro.
+ * Lista alertas de riesgo con estudiante, motivo, tipo y fecha.
  *
  * @changelog
- * - 2026-09-29  [David E. Chavez T.]  feat: creación inicial del servicio.
- * - 2026-10-09  [T1]  fix: adaptar al esquema #70 de `central_riesgo`: el
- *   estudiante se resuelve por la relación directa `estudiante` y desaparece
- *   `estado_incidencia`, que ya no existe en la base.
- *
- * @see  CentralRiesgo
- * @see  Estudiante
+ * - [David E. Chavez T.] Listado inicial de alertas.
+ * - [T1] Adaptación de relaciones al esquema de incidencias.
  */
 
 namespace App\Services\CentralRiesgo;

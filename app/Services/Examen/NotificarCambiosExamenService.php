@@ -5,27 +5,11 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-11-24
- *
- * @description
- * Servicio de la feature Examen que avisa a los usuarios involucrados cuando se
- * editan los ambientes, la fecha o la hora de un examen ya programado.
- *
- * - Un examen no compartido avisa solo a los auxiliares asignados (por curso o
- *   directamente al examen).
- * - Un examen compartido también avisa a los docentes que participan: el
- *   creador, los invitados que aceptaron y los dueños de los cursos vinculados.
- *   Quien edita se excluye para no avisarse a sí mismo.
- * - Se guarda una copia del texto de cada cambio en `detalles`, porque el aviso
- *   es histórico: si el examen se vuelve a editar, la notificación antigua debe
- *   seguir diciendo lo que pasó en su momento.
- *
- * @see  App\Services\Notificacion\NotificacionService
- * @see  App\Services\Examen\ActualizarExamenService
+ * Notifica cambios de ambientes, fecha u hora a los participantes del examen.
+ * Los detalles conservan el estado histórico del aviso.
  *
  * @changelog
- * - 2026-11-24  [Equipo T1]  feat: avisos de cambios de ambientes, fecha y hora
- *   para auxiliares asignados y docentes de exámenes compartidos.
+ * - [Equipo T1] Avisos de cambios de examen.
  */
 
 namespace App\Services\Examen;

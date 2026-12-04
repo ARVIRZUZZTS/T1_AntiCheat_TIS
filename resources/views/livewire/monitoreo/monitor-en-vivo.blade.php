@@ -1,87 +1,16 @@
 {{--
     @file    monitor-en-vivo.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-09-29
-    @updated 2026-10-12
-    @updated 2026-11-07
     @updated 2026-11-29
 
-    @description
-    Vista del monitor en vivo: tarjetas de conteo, tabla de estudiantes del
-    examen en curso y los cinco modales del control de ingreso. Cada fila pinta
-    el estado real (Ingresó / Rechazado / Sospechoso / C. de Riesgos / Pendiente)
-    y su botón abre el modal que corresponde al estado, con los datos reales del
-    examen (materia, aula, material permitido) y del registro o de la incidencia.
-
-    El botón despacha el evento del modal por el payload; los modales emiten los
-    eventos de acción (`confirmar-ingreso`, `rechazar-ingreso`, `permitir-ingreso`,
-    `registrar-tramposo`) que escucha `MonitorEnVivo`.
-
-    Es la versión componente de la antigua `pages/monitoreo.blade.php`. El título
-    se declara como sección porque el componente delega el layout con
-    `->extends('layouts.app')`; el `<div>` raíz va solo, sin `@section('content')`,
-    porque Livewire envuelve el cuerpo del componente en esa sección.
-
-    @see  \App\Livewire\Monitoreo\MonitorEnVivo
-    @see  resources/views/components/ui/modal-registro-ingreso.blade.php
+    Vista del monitor y registro de ingresos con modales para sus acciones.
+    Los eventos de los modales son atendidos por el componente MonitorEnVivo.
 
     @changelog
-    - 2026-09-24  [David E. Chavez T.]  feat: creación inicial de la vista mock.
-    - 2026-10-10  [David E. Chavez T.]  feat: la vista pasa al componente Livewire
-      del monitor; los estados, la materia, el aula y el material salen del
-      examen real, y el botón de cada fila arma el payload del modal con esos
-      datos en vez de valores fijos.
-    - 2026-10-10  [T1]  feat: subtítulo en el header con la materia y el tipo de
-      examen, y el título de la tabla ("Registro de ingresos"), el buscador y los
-      filtros pasan a una sola fila. Antes eran dos filas separadas dentro del
-      card y la materia estaba al lado del título, sin el tipo de examen.
-    - 2026-10-11  [Valery D. Ortuno P]  feat: el botón antes llamado
-      "Registrar ingreso" pasa a ser "Registrar incidencia". Solo cambia el
-      nombre y se quita el ícono "+"; el enlace y el resto del monitor no se
-      tocan.
-    - 2026-10-12  [Diego Tejerina]  fix: la tabla fija un ancho mínimo
-      (min-w-[640px]) para que en mobile las columnas no se aplasten; el
-      scroll horizontal queda dentro de la tabla, no en la página.
-    - 2026-10-12  [Diego Tejerina]  fix: la barra de "Registro de ingresos"
-      (título + buscador + filtros) pasa de `flex flex-wrap` suelto a un
-      apilado explícito en mobile (`flex-col`, `sm:flex-row` desde ahí). Con
-      flex-wrap solo, el min-w-[220px] del buscador no contaba para la
-      decisión de ajustar a una línea (esa usa el tamaño natural del
-      contenido) y el botón "Tramposos" terminaba empujado fuera de la
-      pantalla en vez de bajar de línea.
-    - 2026-10-12  [Diego Tejerina]  feat: en mobile (`lg:hidden`) las 6 cards
-      apiladas (estado + 5 métricas) se reemplazan por una sola card
-      compacta: el estado arriba (punto + "En curso" + horario) y una grilla
-      de 3 columnas con las mismas 5 métricas debajo. Desde `lg:` sigue
-      siendo la fila de 6 cards de siempre, sin cambios.
-    - 2026-10-12  [Diego Tejerina]  fix: las 6 cards pasan a x-ui.stat-card
-      (mismo componente y mismo grid de 2/6 columnas que /materias/{curso}):
-      el recuadro del ícono no tenía `shrink-0`, así que con texto largo
-      ("Deshabilitados", o el horario de "En curso") se aplastaba en vez de
-      quedarse cuadrado. Se quita la card compacta de mobile, ya no hace
-      falta. El `@section('header')` hecho a mano se reemplaza por
-      @section('subtitle') + @section('header-actions') (con "Registrar
-      incidencia" ahí, azul relleno): esta vista se había quedado con el
-      header viejo cuando se armó x-ui.page-header, y por eso no tenía
-      hamburguesa en mobile. La tabla pasa a `compact` (misma altura de fila
-      que la de /materias/{curso}) y la búsqueda deja el botón "Buscar" por
-      `wire:model.live.debounce.350ms` con reseteo de página en cada tecla.
-    - 2026-10-12  [T1]  refactor: el botón "Registrar incidencia" abre directo
-      el formulario (antes pasaba por la pantalla intermedia "Registro ingreso")
-      y le manda el examen en curso, el rol de docente y el usuario por la URL.
-    - 2026-10-25  [Valery D. Ortuno P]  feat: se quita el botón oculto que
-      llevaba a la página de registro (retirada); "Reportar SIS" pasa a
-      "Registrar incidencia" y abre el modal del estudiante no inscrito, y se
-      suman el modal de confirmación del registro y el estado (Confirmado o En
-      revision) según el rol en los modales (HU 5).
-    - 2026-11-07  [Valery D. Ortuno P]  fix: una incidencia puede tener varios
-      motivos; el badge «Incidencia» sale si alguno de ellos es de ingreso.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
-      el titulo con el buscador y los filtros se queda fijo debajo del
-      header al bajar (`barra-fija`). Los filtros van en una fila con scroll
-      de lado (como en Ver examenes) en vez de bajar a otra linea.
-    - 2026-11-29  [Valery D. Ortuno P]  fix: Ingreso ya no muestra el boton
-      "Atras" a "Proximos Examenes", que sale del sistema.
+    - [David E. Chavez T.] Vista inicial e integración con Livewire.
+    - [T1] Encabezado y acceso al registro de incidencias.
+    - [Diego Tejerina] Búsqueda y diseño adaptable.
+    - [Valery D. Ortuno P] Modales de incidencia y ajustes móviles.
 --}}
 
 @section('title', $modoVista === 'monitor' ? 'Monitor en vivo' : 'Registro de ingresos')

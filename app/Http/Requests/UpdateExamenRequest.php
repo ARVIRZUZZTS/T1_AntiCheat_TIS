@@ -7,28 +7,11 @@
  *
  * @created 2026-11-07
  *
- * @description
- * Validacion del guardado de un examen editado (Task #261, HU-22). Reutiliza
- * tal cual las reglas, mensajes y atributos del alta (StoreExamenRequest): los
- * campos que se editan y sus limites son los mismos, asi que la fuente de
- * verdad de la validacion no se duplica. Solo cambian tres cosas propias de una
- * edicion:
- *
- *  1. La autorizacion: no es "crear examen en el curso" sino "editar este
- *     examen", que ExamenPolicy::editar() concede solo a su creador.
- *  2. La regla de "un solo examen final / una sola segunda instancia por curso"
- *     se evalua sobre los cursos del examen y excluye al propio examen, para
- *     que guardar un final sin cambiarle el tipo no choque consigo mismo.
- *  3. El curso no viaja en la URL (la ruta es /api/examenes/{examen}); se toma
- *     del examen, que conserva su curso original (es de solo lectura).
- *
- * @see  App\Http\Requests\StoreExamenRequest
- * @see  App\Http\Controllers\Api\ExamenEdicionController::actualizar()
- * @see  App\Services\Examen\ActualizarExamenService
- * @see  App\Policies\ExamenPolicy::editar()
+ * Reutiliza la validación de alta para editar un examen (HU-22).
+ * La autorización y la regla de unicidad se adaptan al examen existente.
  *
  * @changelog
- * - 2026-11-07  [Diego Tejerina]  feat: creacion inicial del request de edicion.
+ * - [Diego Tejerina] Validación de edición de exámenes.
  */
 
 namespace App\Http\Requests;

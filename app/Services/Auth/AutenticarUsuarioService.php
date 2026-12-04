@@ -5,28 +5,11 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Resuelve las credenciales de inicio de sesión en un solo lugar, para que la
- * ruta web (`AuthController`) y la de la interfaz (`Api\LoginController`) usen
- * la misma regla y no se dupliquen.
- *
- * El acceso es por **nombre de usuario** y contraseña (docentes y auxiliares).
- * El mismo campo admite el `cod_sis` como alternativa, para no dejar afuera a
- * ninguna cuenta: primero se busca por nombre de usuario y, si no coincide con
- * ninguno, por `cod_sis`.
- *
- * No toca la sesión ni el estado de la cuenta: solo decide qué usuario
- * corresponde a un identificador y una contraseña. El bloqueo por
- * `estado_cuenta` y el inicio de sesión los resuelve quien llama.
+ * Comprueba credenciales por nombre de usuario o código SIS.
+ * La sesión y el estado de la cuenta se gestionan fuera de este servicio.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: login por nombre de usuario con
- *   alternativa por cod_sis.
- *
- * @see  App\Http\Controllers\AuthController
- * @see  App\Http\Controllers\Api\LoginController
+ * - [Diego Tejerina] Autenticación compartida por usuario o SIS.
  */
 
 namespace App\Services\Auth;

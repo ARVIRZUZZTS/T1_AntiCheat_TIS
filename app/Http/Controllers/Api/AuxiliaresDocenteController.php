@@ -5,27 +5,13 @@
  *
  * @author  OchoaCesar <cesareduardonick@gmail.com>
  *
- * @created 2026-11-08
- *
  * @updated 2026-11-24
  *
- * @description
- * Endpoint de solo lectura que devuelve todas las cuentas de auxiliar, cada
- * una con los cursos que tiene asignados en los cursos del docente autenticado
- * y un estado derivado: ACTIVO si tiene asignaciones activas, INACTIVO si solo
- * existe su cuenta.
- *
- * El docente sale de la sesión (`$request->user()`), nunca de un parámetro:
- * así nadie puede ver asignaciones de otro docente. Solo existe la ruta GET,
- * por lo que el endpoint no permite modificar datos.
+ * API de auxiliares y asignaciones del docente autenticado.
  *
  * @changelog
- * - 2026-11-08  [OchoaCesar]  feat: GET /api/docentes/me/auxiliares.
- * - 2026-11-08  [OchoaCesar]  fix: la docblock ya no referencia
- *   FuenteAuxiliares (la pestaña "Ver auxiliares" se retiró).
- * - 2026-11-24  [Equipo T1]  docs: el estado sale de las asignaciones activas.
- *
- * @see  App\Services\Auxiliar\ListarAuxiliaresDocenteService
+ * - [OchoaCesar] Consulta de auxiliares del docente.
+ * - [Equipo T1] Estado derivado de asignaciones activas.
  */
 
 namespace App\Http\Controllers\Api;

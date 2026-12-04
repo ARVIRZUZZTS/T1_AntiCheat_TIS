@@ -5,24 +5,11 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-23
- *
- * @description
- * Confirmación del correo de un docente con cuenta pendiente de verificación
- * (HU 27). Abre el enlace firmado que se envió por correo: si la firma es
- * válida y la cuenta estaba pendiente de confirmación, la habilita de
- * inmediato (sin la validación manual de dos docentes) y manda al login con
- * un aviso de éxito.
- *
- * La firma se valida a mano (y no con el middleware `signed`) para que un
- * enlace vencido o alterado muestre un mensaje amable en el login en vez de
- * un 403 crudo.
+ * Confirma el registro docente mediante enlace firmado (HU 27).
+ * La firma se valida aquí para mostrar errores de enlace en el login.
  *
  * @changelog
- * - 2026-11-23  [Diego Tejerina]  feat: creación inicial (HU 27).
- *
- * @see  App\Mail\ConfirmarRegistroDocenteMail
- * @see  App\Enums\EstadoCuenta
+ * - [Diego Tejerina] Confirmación de correo institucional.
  */
 
 namespace App\Http\Controllers;

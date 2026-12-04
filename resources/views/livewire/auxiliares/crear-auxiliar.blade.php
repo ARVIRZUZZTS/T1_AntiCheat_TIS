@@ -1,31 +1,14 @@
 {{--
     @file    crear-auxiliar.blade.php
     @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
-    @created 2026-11-15
-    @updated 2026-11-27
     @updated 2026-11-28
 
-    @description
-    Vista del alta de auxiliar como página (Auxiliares › Crear auxiliar). Pide
-    nombre, apellido, tipo de auxiliar (UMSS con código SIS / externo con carnet
-    opcional) y correo, y muestra en vivo el usuario de acceso que se generará.
-    "Crear auxiliar" abre el modal "Confirmar creación"; "Cancelar" vuelve a la
-    lista (el auxiliar coordinador vuelve a sus cursos). El permiso de coordinador ya no se da aquí (irá en las asignaciones).
+    Formulario de alta de auxiliar con vista previa del usuario y confirmación.
 
     @changelog
-    - 2026-11-08  [David E. Chavez T.]  feat: formulario de alta (modal original).
-    - 2026-11-15  [Diego Tejerina]  refactor: el formulario pasa a página propia.
-    - 2026-11-27  [Diego Tejerina]  feat: tipo de auxiliar, carnet, correo,
-      permiso de coordinador, vista previa del usuario y modal de confirmación.
-    - 2026-11-28  [Valery D. Ortuno P]  refactor: sin los parentesis de "Auxiliar
-      externo" y "Carnet de identidad"; sale el permiso "Puede crear y asignar
-      auxiliares"; el usuario de acceso se ve en vivo al escribir nombre y
-      apellido, sin el texto "Se genera automaticamente...". El carnet de
-      identidad es obligatorio. Textos sin acentos.
-    - 2026-11-28  [Valery D. Ortuno P]  fix: "Cancelar" lleva al auxiliar a
-      "Ver cursos" (la lista de auxiliares es solo del docente).
-
-    @see  app/Livewire/Auxiliares/CrearAuxiliar.php
+    - [David E. Chavez T.] Formulario inicial de alta.
+    - [Diego Tejerina] Página independiente y confirmación.
+    - [Valery D. Ortuno P] Vista previa de usuario y navegación.
 --}}
 
 @section('title', 'Crear auxiliar')

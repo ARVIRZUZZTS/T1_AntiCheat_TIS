@@ -5,26 +5,11 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-08
- *
- * @description
- * Solicitudes de registro de docentes pendientes de validación (HU 26): una
- * por cada cuenta `pendiente`, de la más antigua a la más reciente, con sus
- * datos, los docentes que ya la aprobaron y si el docente que mira ya la
- * aprobó.
- *
- * Es una sola consulta (las aprobaciones entran por join y se agrupan acá):
- * cada viaje a la base remota pesa. Una solicitud pendiente no tiene
- * desaprobaciones, porque con una sola queda rechazada.
- *
- * contarPendientes() es el número del sidebar: se cachea porque el sidebar se
- * dibuja en cada página, y se olvida cuando se registra o se valida una cuenta.
+ * Lista solicitudes docentes pendientes con sus aprobaciones (HU 26).
+ * El conteo del sidebar se cachea e invalida al registrar o validar cuentas.
  *
  * @changelog
- * - 2026-11-08  [Valery D. Ortuno P]  feat: creación inicial (HU 26).
- *
- * @see  App\Livewire\Docentes\ValidarRegistros
- * @see  App\Services\Docente\ValidarRegistroDocenteService
+ * - [Valery D. Ortuno P] Listado de solicitudes y conteo cacheado.
  */
 
 namespace App\Services\Docente;

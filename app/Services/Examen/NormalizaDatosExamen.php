@@ -5,26 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-07
- *
- * @description
- * Comportamiento compartido por el alta y la edicion de un examen: convierte
- * los datos crudos del formulario (fecha dd/mm/aaaa, hora hh:mm, el nombre del
- * tipo y los textos de material/normas a mano) al formato que guarda la base.
- *
- * Vive en un trait, y no duplicado en cada servicio, porque las dos operaciones
- * tienen que normalizar igual: si cambia la regla (por ejemplo el rechazo de
- * fechas imposibles como 31/02) debe cambiar en un solo lugar. Son metodos
- * puros, sin estado, extraidos tal cual de RegistrarExamenService.
- *
- * @see  App\Services\Examen\RegistrarExamenService
- * @see  App\Services\Examen\ActualizarExamenService
- * @see  App\Services\Examen\CatalogosExamenService
+ * Normalización compartida de datos de examen para alta y edición.
  *
  * @changelog
- * - 2026-11-07  [Diego Tejerina]  refactor: se extrae de RegistrarExamenService
- *   la normalizacion de fecha, hora, tipo y lineas personalizadas, para que la
- *   edicion de examen (Task #261) la reutilice sin copiarla.
+ * - [Diego Tejerina] Extracción de reglas de normalización compartidas.
  */
 
 namespace App\Services\Examen;

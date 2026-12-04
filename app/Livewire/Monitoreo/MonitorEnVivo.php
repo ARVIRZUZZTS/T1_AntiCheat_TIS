@@ -5,84 +5,17 @@
  *
  * @author  David E. Chavez T. <virzuzz12345@gmail.com>
  *
- * @created 2026-10-10
- *
- * @updated 2026-10-10
- * @updated 2026-10-25
- * @updated 2026-11-07
- * @updated 2026-11-22
  * @updated 2026-11-23
  *
- * @description
- * Componente Livewire de página completa del monitor en vivo: resuelve el
- * examen más reciente y sus estudiantes con `GenerarReporteAsistenciaService`,
- * los muestra paginados y persiste las acciones que disparan los modales
- * (confirmar o rechazar un ingreso, permitirlo cuando el docente no habilitó o
- * cuando el estudiante está en la central de riesgos, y registrar una
- * incidencia de tramposo).
- *
- * Antes esto era `MonitoreoController` + `pages/monitoreo.blade.php`: la tabla
- * pintaba los estados con placeholders y el botón solo abría el modal, sin
- * guardar nada. Al pasar la pantalla a un componente Livewire, los modales
- * emiten sus eventos y el propio componente los escucha (`#[On]`) y escribe en
- * la base con `RegistroIngresoService`.
- *
- * Los modales despachan con Alpine `$dispatch`; Livewire escucha esos eventos
- * en `window` y los traduce a una llamada al método cuyos parámetros llevan el
- * mismo nombre que las claves del payload (`$sis`, `$hora`, `$motivo`,
- * `$detalle`), así que las firmas de abajo no se pueden renombrar sin tocar los
- * modales.
- *
- * @see  \App\Services\Monitoreo\GenerarReporteAsistenciaService
- * @see  \App\Services\Asistencia\RegistroIngresoService
- * @see  \App\Services\CentralRiesgo\RegistrarIncidenciaService
+ * Monitor de ingresos e incidencias, con búsqueda, paginación y exámenes compartidos.
+ * Los parámetros de los eventos deben coincidir con los enviados por los modales.
+ * El informe se cachea por examen y se invalida al registrar acciones o incidencias.
  *
  * @changelog
- * - 2026-10-10  [David E. Chavez T.]  feat: creación inicial. La pantalla deja
- *   de ser controlador + vista y pasa a ser componente Livewire de página
- *   completa, con la persistencia del flujo de ingreso conectada a los cinco
- *   modales.
- * - 2026-10-10  [T1]  fix: `#[Computed]` solo cachea con acceso de propiedad.
- *   `examen()`, `estudiantes()` y `conteos()` llamaban `informe()`, y al
- *   llamarlo como método Livewire ejecuta el método real y no el atributo, así
- *   que el reporte se calculaba **tres veces** por página: 28 consultas y 11s.
- *   Ahora leen `$this->informe`, el reporte se calcula una sola vez y la
- *   página baja a 10 consultas y ~5s.
- * - 2026-10-12  [Diego Tejerina]  fix: filtro ('todos'/'pendientes'/
- *   'tramposos') y búsqueda pasan de un script en el navegador (que ocultaba
- *   filas ya pintadas, por eso la página traía los 50 inscritos de una sola
- *   vez) a propiedades Livewire que filtran `$this->informe['estudiantes']`
- *   antes de paginar. `config('monitoreo.por_pagina')` baja de 50 a un
- *   número chico de verdad: la tabla ya no depende de traer el curso
- *   completo para que el filtro/búsqueda funcionen. No toca
- *   confirmarIngreso/rechazarIngreso/permitirIngreso/registrarTramposo.
- * - 2026-10-12  [Diego Tejerina]  perf: `informe()` se cachea un minuto por
- *   examen. Cada tecla del buscador es un request de Livewire nuevo y, sin
- *   caché, recalculaba las ~10 consultas del informe completo en cada una,
- *   sintiéndose muy lento. Se invalida en `ejecutarAccion()` y también desde
- *   `RegistrarIncidencia::registrar()`, que puede escribir en el mismo
- *   examen desde el buscador de registro de ingreso.
- * - 2026-10-25  [Valery D. Ortuno P]  feat: el registro de incidencias pasa a
- *   RegistrarIncidenciaService (HU 5): motivos según la vista, tipo según el
- *   rol (auxiliar = sospechoso), modal de confirmación y registro
- *   de estudiantes no inscritos o no registrados (abrirRegistroNoInscrito(),
- *   consultarEstudiante(), registrarNoInscrito()), que reemplaza al botón
- *   "Reportar SIS" que llevaba a la página de registro, ya retirada; si se
- *   buscó un nombre, llega repartido entre nombres y apellidos.
- * - 2026-11-07  [Valery D. Ortuno P]  feat: registrarTramposo() y
- *   registrarNoInscrito() reciben `motivos` (una lista): una incidencia puede
- *   tener varios.
- * - 2026-11-22  [Valery D. Ortuno P]  feat: un auxiliar ve en el monitor los
- *   examenes de sus cursos activos y los asignados con Monitor, y sigue la
- *   configuracion del docente de su curso o de quien lo asigno (HU 24).
- * - 2026-11-22  [Valery D. Ortuno P]  feat: examen compartido como control de
- *   aula (HU 132): la lista trae a los estudiantes de todos los cursos del
- *   examen (con su docente a cargo) y las acciones valen para cualquiera de
- *   ellos; las reglas y materiales siguen siendo los del docente que mira.
- *   Una accion limpia la cache del monitor de todos los docentes del examen.
- * - 2026-11-23  refactor: el modo de vista (ingreso/monitor) se fija por la
- *   ruta (?modo=) en mount(); se eliminan los conteos y ajustarExamenPrueba();
- *   en modo ingreso la tabla queda vacía hasta buscar.
+ * - [David E. Chavez T.] Creación del monitor Livewire.
+ * - [T1] Optimización del informe calculado.
+ * - [Diego Tejerina] Filtros, búsqueda y caché del informe.
+ * - [Valery D. Ortuno P] Incidencias, acceso de auxiliares y exámenes compartidos.
  */
 
 namespace App\Livewire\Monitoreo;

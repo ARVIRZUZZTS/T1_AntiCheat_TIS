@@ -1,52 +1,14 @@
 {{--
     @file    notificaciones.blade.php
     @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
-    @created 2026-10-09
-    @updated 2026-10-11
     @updated 2026-11-24
 
-    @description
-    Pantalla de notificaciones del usuario. Lista las notificaciones que devuelve
-    el endpoint real `/api/notificaciones`, ordenadas de la más reciente a la más
-    antigua (el backend ya las ordena y les pone el tiempo transcurrido en
-    español). Cada una se pinta con la plantilla que corresponde a su `tipo`:
-
-      - `posible_tramposo`: icono ámbar y orientación a la central de riesgos.
-      - `central_riesgo`: icono rojo y orientación a la central de riesgos.
-      - `examen_modificado`: icono ámbar con el detalle de lo que se cambió en
-        un examen (ambientes, fecha u hora).
-      - `examen_eliminado`: icono rojo con el examen eliminado, el curso del
-        que se quitó y quién lo eliminó.
-
-    Si no queda ninguna, aparece el mensaje "No tienes notificaciones".
-
-    Docentes y auxiliares consultan la misma bandeja: cada uno ve solo los avisos
-    dirigidos a su `id_usuario`.
+    Bandeja de notificaciones para docentes y auxiliares, con tarjetas por tipo.
 
     @changelog
-    - 2026-10-09  [Alisson D. Alvarado]  feat: creación inicial de la pantalla.
-    - 2026-10-10  feat: "Ver detalle" apunta a la ruta del detalle del registro
-      (HU 12 · T4).
-    - 2026-10-11  [OchoaCesar]  feat: "Ver detalle" abre el modal de detalle de
-      incidencia con sus submodales de confirmación y rechazo (HU 12 · T4).
-    - 2026-10-11  [OchoaCesar]  fix: al clonar la tarjeta, el script escribe
-      `data-incidencia` con el `referencia` del aviso (id de la incidencia);
-      el onclick incrustado del template quedaba siempre en 0 y el modal lo
-      ignoraba, por lo que "Ver detalle" no abría nada.
-    - 2026-11-08  [Alisson D. Alvarado]  fix: mostrar notificaciones sin acciones.
-    - 2026-11-24  [Equipo T1]  fix: al cargar la bandeja se marcan como leídas
-      todas las notificaciones nuevas y el badge del sidebar baja a 0.
-    - 2026-11-24  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  fix:
-      identificar la bandeja del auxiliar con sus avisos de cambios de aula.
-    - 2026-11-24  [Equipo T1]  feat: los auxiliares consultan su bandeja y se
-      muestra el aviso de cambios de ambientes, fecha y hora de exámenes.
-    - 2026-11-24  [OchoaCesar]  feat: tarjeta del aviso «Examen eliminado»
-      (`examen_eliminado`) con icono rojo de papelera.
-    - 2026-11-27  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  feat:
-      mostrar el plazo de dos dias de los avisos leidos.
-
-
-    @see  \resources\views\components\ui\notificacion-card.blade.php
+    - [Alisson D. Alvarado] Bandeja, avisos de auxiliares y plazo de lectura.
+    - [OchoaCesar] Detalle de incidencias y aviso de examen eliminado.
+    - [Equipo T1] Lectura de avisos y notificaciones de cambios de examen.
 --}}
 
 @extends('layouts.app')

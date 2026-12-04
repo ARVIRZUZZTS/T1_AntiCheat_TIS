@@ -5,20 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-09-24
- *
- * @updated 2026-09-24
- *
- * @description
- * Controlador API de la feature Examenes: devuelve la lista de estudiantes de
- * un curso con su estado de habilitación en el examen actual, con filtro por
- * estado y búsqueda por nombre/código SIS. Es delgado: solo delega en el
- * servicio. De solo lectura (el estado solo se edita desde la vista de examen).
- *
- * @see  App\Services\Examen\ListarEstudiantesCursoConEstadoService
+ * API de estudiantes del curso con búsqueda y estado de habilitación.
  *
  * @changelog
- * - 2026-09-24  [T1]  feat: creación inicial del controlador.
+ * - [T1] Controlador inicial de estudiantes del examen.
  */
 
 namespace App\Http\Controllers\Api;

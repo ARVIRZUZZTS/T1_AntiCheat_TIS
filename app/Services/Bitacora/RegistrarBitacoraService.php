@@ -5,29 +5,11 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-11-30
- *
- * @description
- * Registra una acción en la bitácora (tabla `bitacora`). Es el único lugar que
- * escribe la bitácora; los demás Services lo invocan. Toma el actor (usuario
- * autenticado) y guarda una copia de su nombre para que el registro siga siendo
- * legible aunque el usuario cambie o se elimine. La IP se toma de la petición
- * actual cuando hay una.
- *
- * Nunca registra datos sensibles (contraseñas, hashes): solo el hecho, la
- * entidad afectada y una descripción breve.
+ * Registra acciones en la bitácora sin guardar contraseñas ni hashes.
+ * Conserva el nombre del actor y guarda la fecha en UTC.
  *
  * @changelog
- * - 2026-11-30  [T1]  feat: creación inicial del registro de bitácora.
- * - 2026-11-29  [T1]  feat: acciones "estudiante a central de riesgo" e
- *   "incidencia confirmada" y lista ACCIONES de acciones conocidas.
- * - 2026-11-30  [T1]  fix: la fecha se guarda siempre en UTC (now()->utc()),
- *   para que el instante quede consistente aunque la zona horaria de la app
- *   cambie entre despliegues; la pantalla la convierte a hora local.
- * - 2026-11-30  [T1]  chore: se quita rol_cambiado de ACCIONES (no hay ninguna
- *   accion del sistema que lo registre todavia).
- *
- * @see  App\Models\Bitacora
+ * - [T1] Registro de acciones y normalización de fechas.
  */
 
 namespace App\Services\Bitacora;

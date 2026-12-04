@@ -1,23 +1,13 @@
 {{--
     @file    modal-detalle-auxiliar.blade.php
     @author  OchoaCesar
-    @created 2026-11-24
-    @updated 2026-11-24
     @updated 2026-11-30
 
-    @description
-    Modal de detalle de un auxiliar de la lista «Auxiliares»: muestra todos
-    los cursos a los que el auxiliar pertenece (asignaciones activas en los
-    cursos del docente). Cierra con la X, Esc o un clic fuera. El componente
-    se usa dentro de `livewire.auxiliares.gestion-auxiliares`, que aporta los
-    cursos y la acción `cerrarDetalle()`.
+    Detalle de auxiliar con sus datos y asignaciones.
 
     @changelog
-    - 2026-11-24  [OchoaCesar]  feat: creación inicial del componente.
-    - 2026-11-24  [OchoaCesar]  style: el modal muestra solo la lista de
-      cursos (el nombre y el código SIS ya están en la tabla).
-    - 2026-11-30  [Valery D. Ortuno P]  feat: el modal suma carnet, correo y
-      examenes asignados (salieron de la tabla y de las tarjetas).
+    - [OchoaCesar] Modal inicial de cursos asignados.
+    - [Valery D. Ortuno P] Datos de contacto y exámenes asignados.
 --}}
 
 @props([

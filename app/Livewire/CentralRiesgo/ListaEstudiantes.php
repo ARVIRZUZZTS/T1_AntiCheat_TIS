@@ -6,41 +6,14 @@
  * @author  Valery D. Ortuno P. <valerydariana98@gmail.com>
  * @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
  *
- * @created 2026-10-10
- *
- * @updated 2026-10-11
- * @updated 2026-10-24
  * @updated 2026-11-09
  *
- * @description
- * Componente Livewire de la central de riesgos (HU 10): lista a los estudiantes
- * sancionados con su código SIS, materia y motivo, y muestra el detalle de la
- * incidencia del que se seleccione. Por defecto la lista va de la incidencia
- * más reciente a la más antigua y cubre toda la institución; se puede ordenar
- * A-Z o acotar a las materias del usuario, y buscar por nombre o código SIS
- * mientras se escribe. Muestra 8 registros por página.
- *
- * El orden, el alcance, la búsqueda y la página son estado del componente, así
- * que abrir y cerrar el detalle no los pierde.
- *
- * @see  App\Services\CentralRiesgo\ListarIncidenciasTramposoService
- * @see  App\Services\CentralRiesgo\ConsultarDetalleIncidenciaService
- * @see  App\Services\Examen\BusquedaEstudianteService
- * @see  resources/views/livewire/central-riesgo/lista-estudiantes.blade.php
+ * Lista y permite revisar incidencias de la central de riesgos (HU 10).
+ * Conserva los filtros al abrir el detalle y usa caché con invalidación por versión.
  *
  * @changelog
- * - 2026-10-10  [Valery D. Ortuno P]  feat: creación inicial del componente.
- * - 2026-10-11  [Valery D. Ortuno P]  feat: el alcance por defecto pasa a ser
- *   "Toda la institución"; "Mis materias" se muestra a la derecha de ese tab.
- * - 2026-10-11  [Valery D. Ortuno P]  perf: la lista y el detalle se cachean por
- *   filtro/orden e id con invalidación por versión (cada escritura de una
- *   incidencia sube la versión), así abrir el detalle o repetir una búsqueda no
- *   vuelve a consultar Supabase. Las dos consultas de dominio bajan a una sola
- *   sentencia cada una.
- * - 2026-10-24  [Valery D. Ortuno P]  refactor: se quita el usuario que llegaba
- *   por la URL (`?usuario=`) y el usuario por defecto de antes del login:
- *   "Mis materias" usa siempre el usuario de la sesión.
- * - 2026-11-09  [Alisson D. Alvarado]  feat: revisar incidencias sospechosas del docente.
+ * - [Valery D. Ortuno P] Listado, filtros y caché de incidencias.
+ * - [Alisson D. Alvarado] Revisión de incidencias sospechosas del docente.
  */
 
 namespace App\Livewire\CentralRiesgo;

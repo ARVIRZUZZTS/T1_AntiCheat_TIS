@@ -5,17 +5,10 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-27
- *
- * @description
- * Resultado del alta de un auxiliar: la cuenta creada y si el correo con las
- * credenciales llegó a enviarse. Si no se pudo enviar, la cuenta igual quedó
- * creada y hay que avisar que se reenvíe desde la lista.
+ * Cuenta creada y resultado del envío de credenciales.
  *
  * @changelog
- * - 2026-11-27  [Diego Tejerina]  feat: creación inicial.
- *
- * @see  App\Services\Auxiliar\CrearAuxiliarService
+ * - [Diego Tejerina] Resultado del alta de auxiliar.
  */
 
 namespace App\Support\DTO;

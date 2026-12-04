@@ -5,33 +5,14 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-11-15
- *
- * @updated 2026-11-27
- *
  * @updated 2026-11-28
  *
- * @description
- * Página "Crear auxiliar" (Auxiliares › Crear auxiliar). Pide nombre, apellido,
- * tipo de auxiliar (UMSS con código SIS o externo con carnet opcional) y
- * correo, y muestra en vivo el usuario de acceso que se generará. Ya no se
- * elige curso ni el permiso de coordinador: van después, en las asignaciones.
- *
- * Orquesta: valida en el servidor, muestra el modal de confirmación y, al
- * confirmar, delega el alta y el envío de credenciales a CrearAuxiliarService.
- * Al terminar vuelve a la lista con el aviso de éxito.
+ * Valida y confirma la creación de auxiliares y el envío de sus credenciales.
+ * Los permisos de coordinación se asignan después del alta.
  *
  * @changelog
- * - 2026-11-15  [Diego Tejerina]  refactor: el alta pasa de modal a página propia.
- * - 2026-11-27  [Diego Tejerina]  feat: tipo de auxiliar (UMSS/externo), carnet
- *   opcional, correo obligatorio, permiso de coordinador, modal de confirmación
- *   y envío de credenciales por correo. Se quita la elección de curso.
- * - 2026-11-28  [Valery D. Ortuno P]  refactor: sale el permiso de coordinador
- *   del alta (irá en las asignaciones); `usuarioVista` muestra en vivo el
- *   usuario de acceso que se generará.
- *
- * @see  App\Services\Auxiliar\CrearAuxiliarService
- * @see  App\Support\Validadores
+ * - [Diego Tejerina] Página de alta, confirmación y credenciales.
+ * - [Valery D. Ortuno P] Vista previa de usuario y permisos en asignaciones.
  */
 
 namespace App\Livewire\Auxiliares;

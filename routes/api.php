@@ -5,45 +5,17 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-09-24
- *
- * @updated 2026-10-09
- * @updated 2026-10-25
- * @updated 2026-11-05
- * @updated 2026-11-08
- * @updated 2026-11-16
- * @updated 2026-11-19
- * @updated 2026-11-24
  * @updated 2026-11-28
  *
  * @description Rutas JSON del backend.
  *
  * @changelog
- * - 2026-10-09  [Diego Tejerina]  feat: agregar listado de exámenes por curso (#138).
- * - 2026-10-09  [Diego Tejerina]  feat: confirmar y rechazar incidencias (#142).
- * - 2026-10-09  [Alisson D. Alvarado]  feat: detalle de incidencia de la central
- *   de riesgos, con error controlado 404 si no existe.
- * - 2026-10-25  [Alisson D. Alvarado]  feat: rutas para previsualizar y confirmar división de examen por ambientes.
- * - 2026-11-05  [Alex Candia]  feat: detalle de examen para precargar la pestaña Editar Examen.
- * - 2026-11-07  [Diego Tejerina]  feat: PUT de guardado del examen editado (#261).
- * - 2026-11-08  [OchoaCesar]  feat: GET de auxiliares del docente autenticado.
- * - 2026-11-08  [Alisson D. Alvarado]  feat: ruta para sugerir nombres de usuario.
- * - 2026-11-16  [OchoaCesar]  feat: DELETE de examen por curso (desvinculación
- *   lógica con guardas de inicio y de ingresos/incidencias).
- * - 2026-11-19  [Valery D. Ortuno P]  feat: detalle de solo lectura de un
- *   examen para Ver examenes (GET /examenes/{examen}/detalle).
- * - 2026-11-19  [Valery D. Ortuno P]  feat: agregar y eliminar ambientes desde
- *   el selector de Crear / Editar examen (POST y DELETE /ambientes).
- * - 2026-11-19  [Valery D. Ortuno P]  refactor: se quita DELETE /ambientes;
- *   los ambientes solo se agregan.
- * - 2026-11-24  [Equipo T1]  fix: conteo y marcado de leídas de notificaciones.
- * - 2026-11-27  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  refactor: retirar la actualización de cursos.
- * - 2026-11-28  [Valery D. Ortuno P]  refactor: se quita POST
- *   /invitaciones/{invitacion}/cancelar: una invitación enviada ya no se
- *   cancela, la responde el invitado (HU 131).
- * - 2026-11-28  [Valery D. Ortuno P]  feat: GET /mis-examenes y
- *   /mis-examenes/{examen}/detalle, el listado y el detalle de Ver examenes
- *   del auxiliar (mismo formato que los del docente).
+ * - [Diego Tejerina] Exámenes por curso, resolución de incidencias y edición.
+ * - [Alisson D. Alvarado] Detalle de incidencias, división y sugerencia de usuario.
+ * - [Alex Candia] Detalle de examen para edición.
+ * - [OchoaCesar] Listado de auxiliares y desvinculación de exámenes.
+ * - [Valery D. Ortuno P] Detalle de exámenes, ambientes e invitaciones.
+ * - [Equipo T1] Conteo y lectura de notificaciones.
  */
 
 use App\Http\Controllers\Api\AmbienteController;

@@ -5,22 +5,10 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-10-24
- *
- * @description
- * Separa el nombre de un curso en materia y grupo. Crear curso guarda el
- * nombre como "{materia} - Grupo {grupo}" (ver StoreCursoRequest), así que
- * se puede volver a partir donde una pantalla necesita solo la materia. Un
- * nombre que no sigue ese formato (cursos cargados antes de Crear curso) se
- * toma entero como materia y sin grupo.
- *
- * Es una utilidad pura de formato, sin lógica de negocio (ver arquitectura.md,
- * sección Helpers).
+ * Formatea y separa materia y grupo; conserva los nombres heredados sin grupo.
  *
  * @changelog
- * - 2026-10-24  [Valery D. Ortuno P]  feat: creación inicial.
- *
- * @see  App\Http\Requests\StoreCursoRequest
+ * - [Valery D. Ortuno P] Utilidad de nombres de curso.
  */
 
 namespace App\Support;

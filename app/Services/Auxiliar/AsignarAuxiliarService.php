@@ -5,35 +5,13 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-22
- *
  * @updated 2026-11-30
  *
- * @description
- * Asigna un auxiliar ya creado a un curso o a un examen del docente, y quita
- * esas asignaciones (HU 24).
- *
- *  - Curso: fila en `auxiliar_curso` en estado Activo. El auxiliar ve todos
- *    los examenes del curso en Ingreso y en Monitor. Quitarla la pasa a Baja.
- *  - Examen: fila en `auxiliar_examen` con las paginas elegidas (Ingreso,
- *    Monitor o las dos). Solo examenes futuros de los cursos en curso del
- *    docente (no de cursos archivados).
- *    Volver a asignar el mismo examen actualiza las paginas. Quitarla borra
- *    la fila.
- *
- * Se puede asignar cualquier auxiliar del sistema; el docente solo elige
- * entre sus cursos en curso y los examenes futuros de esos cursos.
+ * Gestiona asignaciones de auxiliares a cursos y exámenes (HU 24).
+ * Las asignaciones por curso se dan de baja; las de examen se eliminan.
  *
  * @changelog
- * - 2026-11-22  [Valery D. Ortuno P]  feat: creacion inicial (HU 24).
- * - 2026-11-28  [Valery D. Ortuno P]  feat: `actualizarPermisos()` (crear y/o
- *   asignar auxiliares, lo da el docente al asignar a un curso); el coordinador
- *   tambien puede asignar en los examenes que tiene asignados.
- * - 2026-11-30  [Valery D. Ortuno P]  fix: la validacion de pertenencia del
- *   auxiliar es solo para el coordinador; el docente asigna a todos.
- *
- * @see  App\Livewire\Auxiliares\AsignarAuxiliar
- * @see  App\Services\Auxiliar\AccesoAuxiliarService
+ * - [Valery D. Ortuno P] Asignaciones y permisos de coordinación.
  */
 
 namespace App\Services\Auxiliar;

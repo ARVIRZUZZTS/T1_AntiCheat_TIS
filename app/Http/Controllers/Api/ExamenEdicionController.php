@@ -5,35 +5,12 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-11-05
- *
  * @updated 2026-11-24
  *
- * @description
- * Endpoints de la pestana Editar Examen:
- *
- *  - `mostrar`: lectura que entrega los datos base de un examen ya formateados
- *    para el formulario.
- *  - `actualizar`: guarda los cambios del examen (Task #261). Valida con
- *    UpdateExamenRequest (que reutiliza las reglas del alta) y delega el
- *    guardado en ActualizarExamenService, que también avisa a los usuarios
- *    involucrados si cambiaron ambientes, fecha u hora; devuelve los datos ya
- *    actualizados para que el formulario quede en sincronia sin recargar.
- *
- * Solo el creador del examen puede usarlos: la lectura lo comprueba con el Gate
- * y la escritura con UpdateExamenRequest::authorize(); el listado de la pestana
- * ya oculta los examenes ajenos.
- *
- * @see  App\Services\Examen\ObtenerExamenEdicionService
- * @see  App\Services\Examen\ActualizarExamenService
- * @see  App\Http\Requests\UpdateExamenRequest
- * @see  App\Policies\ExamenPolicy::editar()
+ * API de consulta y edición de exámenes, restringida a su creador.
  *
  * @changelog
- * - 2026-11-24  [Equipo T1]  feat: pasar el editor al servicio para notificar
- *   cambios de ambientes, fecha y hora.
- * - 2026-11-24  [Equipo T1]  fix: una ValidationException del servicio (aula
- *   ocupada, por ejemplo) vuelve como 422 con `errors` para el formulario.
+ * - [Equipo T1] Avisos de cambios y respuesta de errores de validación.
  */
 
 namespace App\Http\Controllers\Api;

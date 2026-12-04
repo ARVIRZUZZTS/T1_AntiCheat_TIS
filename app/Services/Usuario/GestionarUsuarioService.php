@@ -5,26 +5,11 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-11-30
- *
- * @description
- * Acciones del administrador sobre una cuenta de docente o auxiliar: habilitar,
- * deshabilitar, eliminar (lógico) y restablecer la contraseña. La autorización
- * la decide `UsuarioPolicy` (actor administrador; nunca sobre el usuario
- * protegido ni sobre sí mismo), y cada acción queda en la bitácora.
- *
- * La eliminación y la deshabilitación son lógicas (cambian `estado_cuenta`, no
- * borran la fila) y cierran las sesiones del usuario, igual que la eliminación
- * lógica de auxiliares que ya existía. Como el administrador protegido no se
- * puede deshabilitar ni eliminar (Policy + triggers de BD), siempre queda al
- * menos un administrador activo.
+ * Gestiona el estado y las credenciales de usuarios desde administración.
+ * La deshabilitación y eliminación son lógicas y cierran las sesiones.
  *
  * @changelog
- * - 2026-11-30  [T1]  feat: habilitar/deshabilitar, eliminar lógico y
- *   restablecer contraseña de usuarios desde el administrador.
- *
- * @see  App\Policies\UsuarioPolicy
- * @see  App\Services\Bitacora\RegistrarBitacoraService
+ * - [T1] Acciones administrativas y registro en bitácora.
  */
 
 namespace App\Services\Usuario;

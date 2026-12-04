@@ -1,37 +1,16 @@
 {{--
     @file    curso-contenido.blade.php
     @author  OchoaCesar <cesareduardonick@gmail.com>
-    @created 2026-11-15
     @updated 2026-11-19
 
-    @description
-    Contenido de un curso (tarjetas de conteo + pestañas Estudiantes /
-    Habilitaciones). Es el contenido original de pages/curso-detalle (OchoaCesar),
-    extraído a un parcial para reutilizarlo también en las páginas "Ver
-    estudiantes" y "Habilitar estudiantes" (select de curso + este contenido
-    debajo). Espera $curso y, en el detalle, $conteos. Si llega $soloTab ('estudiantes' o
-    'habilitacion'), oculta las pestañas y renderiza solo esa sección. El botón
-    "Cargar CSV" enlaza a su página propia (subopción del sidebar), conservando
-    el curso en el query.
+    Contenido reutilizable del curso: conteos, estudiantes y habilitaciones.
+    `$soloTab` permite mostrar una sección sin cargar las demás.
 
     @changelog
-    - 2026-09-25  [OchoaCesar]  feat: contenido del detalle de curso (tarjetas
-      y pestañas Estudiantes / Habilitaciones).
-    - 2026-11-15  [Diego Tejerina]  refactor: se extrae ese contenido a un
-      parcial reutilizable (detalle + "Ver curso"); "Cargar CSV" apunta a su
-      página.
-    - 2026-11-15  [Alex Candia]  refactor: $soloTab acota el parcial a una sola
-      sección y evita cargar el componente Livewire que no se muestra.
-    - 2026-11-16  [Alex Candia]  fix: el x-show del botón "Cargar CSV" va como
-      atributo fijo (un @if dentro del tag x-ui.button rompía la vista).
-    - 2026-11-19  [Valery D. Ortuno P]  refactor: "Ver estudiantes" y
-      "Habilitar estudiantes" son solo la lista: sin tarjetas de conteo ni
-      "Cargar CSV" (que ya es su propia subopcion del sidebar). El detalle
-      sigue igual.
-
-    @see  resources/views/pages/curso-detalle.blade.php
-    @see  resources/views/pages/curso-ver.blade.php
-    @see  App\Livewire\Examenes\EstudiantesCurso
+    - [OchoaCesar] Contenido inicial del detalle de curso.
+    - [Diego Tejerina] Extracción a un parcial reutilizable.
+    - [Alex Candia] Selección de sección y ajuste del botón CSV.
+    - [Valery D. Ortuno P] Listados independientes de estudiantes.
 --}}
 
 @php

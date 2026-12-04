@@ -5,36 +5,13 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-22
  * @updated 2026-11-30
  *
- * @description
- * Examenes del auxiliar para su seccion "Examenes > Ver examenes" (HU 24):
- * todos los examenes de sus cursos activos y los examenes a los que lo
- * asignaron sueltos. Devuelve cada examen con el mismo formato que el listado
- * del docente (GET /api/examenes), porque la pagina del auxiliar usa la misma
- * vista (partials/examenes-lista). Se puede acotar a uno de sus cursos.
- *
- * Sale en dos consultas (la base remota pesa ~380 ms por viaje): una con los
- * examenes, sus cursos y sus ingresos, y otra con los ambientes.
+ * Lista exámenes accesibles al auxiliar con el formato de la vista compartida (HU 24).
  *
  * @changelog
- * - 2026-11-22  [Valery D. Ortuno P]  feat: creacion inicial (HU 24).
- * - 2026-11-24  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  fix:
- *   excluir asignaciones a examenes sin permisos habilitados.
- * - 2026-11-24  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  feat:
- *   entregar los nombres por separado para filtrar examenes compartidos.
- * - 2026-11-28  [Valery D. Ortuno P]  refactor: mismo formato que el listado
- *   del docente (Ver examenes del auxiliar usa su misma vista) y filtro por
- *   curso; salen acceso y origen, que eran de la vista anterior.
- * - 2026-11-30  [Valery D. Ortuno P]  fix: "Ver examenes" del auxiliar daba
- *   "Server Error" (missing FROM-clause entry for table "ae"): un merge volvio
- *   a pedir ae.ver_ingreso/ae.ver_monitor sin el join y dejo un bloque que
- *   usaba una variable inexistente. Se quitan; los permisos los resuelve
- *   AccesoAuxiliarService.
- *
- * @see  App\Http\Controllers\Api\ExamenAuxiliarController
- * @see  App\Services\Auxiliar\AccesoAuxiliarService
+ * - [Valery D. Ortuno P] Listado compartido y filtro por curso.
+ * - [Alisson D. Alvarado] Permisos y filtrado de exámenes compartidos.
  */
 
 namespace App\Services\Auxiliar;

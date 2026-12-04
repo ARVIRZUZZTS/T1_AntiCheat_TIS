@@ -5,23 +5,10 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-05
- *
- * @updated 2026-10-05
- *
- * @description
- * Servicio que publica el catálogo de materiales que el modal de alta de examen
- * muestra como casillas de verificación. Es de solo lectura.
- *
- * A diferencia del índice de ambientes, acá no hace falta un campo `termino`
- * normalizado: el catálogo se muestra completo y sin buscador, así que el
- * navegador nunca tiene que comparar contra un texto.
- *
- * @see  App\Services\Ambiente\ListarAmbientesService
- * @see  resources/views/components/ui/form-crear-examen.blade.php
+ * Lista el catálogo de materiales para el formulario de examen.
  *
  * @changelog
- * - 2026-10-05  [Alex Candia]  feat: creación inicial del servicio.
+ * - [Alex Candia] Listado inicial de materiales.
  */
 
 namespace App\Services\Material;

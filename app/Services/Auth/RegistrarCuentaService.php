@@ -3,17 +3,11 @@
 /**
  * @file RegistrarCuentaService.php
  * @author Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
- * @updated 2026-11-08
- * @updated 2026-11-09
  * @updated 2026-11-23
  * @description Validación y registro de cuentas docentes.
  * @changelog
- * - 2026-11-08  [Alisson D. Alvarado]  feat: sugerir nombres de usuario disponibles.
- * - 2026-11-09  [Alisson D. Alvarado]  fix: distinguir conflictos y evitar correos como usuario.
- * - 2026-11-23  [Diego Tejerina]  feat: bifurcar el registro por correo (HU 27): un correo
- *   institucional queda pendiente de confirmación por correo y recibe el
- *   enlace; uno externo queda pendiente de validación manual (HU 26). El
- *   correo admite cualquier dominio válido, no solo @umss.edu.
+ * - [Alisson D. Alvarado] Sugerencia de usuario y validación de duplicados.
+ * - [Diego Tejerina] Confirmación por correo o validación manual según el dominio.
  */
 
 namespace App\Services\Auth;

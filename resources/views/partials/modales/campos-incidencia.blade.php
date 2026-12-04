@@ -1,35 +1,13 @@
 {{--
     @file    campos-incidencia.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
-    @created 2026-10-25
     @updated 2026-11-07
 
-    @description
-    Campos comunes de los modales de registro de incidencia del monitor en
-    vivo (registro rápido y estudiante no inscrito), para que todos se vean
-    igual (HU 5):
-
-     - "Fecha y hora del registro" y "Estado de la incidencia", de solo
-       lectura: el estado sale del rol (docente "Confirmado", auxiliar "En
-       revision"); la hora la fija el servidor al guardar.
-     - "Motivo de la incidencia" (obligatorio): casillas con los motivos de la
-       vista, ingreso o monitor (Motivo::paraIngreso() / paraMonitor()); se
-       pueden marcar varios, también "Otro" junto con otros.
-     - "Descripcion del hecho": hasta 300 caracteres, obligatoria si "Otro"
-       está marcado.
-
-    Lo incluye un x-data que declara `ahora`, `motivos` (arreglo) y `detalle`. Recibe
-    `$contexto` ('ingreso' o 'monitor'), `$comoAuxiliar` y `$prefijo` (para
-    que los id no se repitan entre modales).
+    Campos compartidos de incidencias para ingreso y monitor (HU 5).
+    Requiere `ahora`, `motivos` y `detalle` en el estado Alpine contenedor.
 
     @changelog
-    - 2026-10-25  [Valery D. Ortuno P]  feat: creación inicial del parcial.
-    - 2026-11-07  [Valery D. Ortuno P]  feat: los motivos pasan de radio a
-      casillas: una incidencia puede tener varios (`motivos`).
-
-    @see  resources/views/components/ui/modal-registrar-tramposo.blade.php
-    @see  resources/views/components/ui/modal-registrar-no-inscrito.blade.php
-    @see  App\Services\CentralRiesgo\RegistrarIncidenciaService
+    - [Valery D. Ortuno P] Campos compartidos y selección de varios motivos.
 --}}
 
 @php

@@ -24,38 +24,14 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  *
  * @author  Equipo T1
  *
- * @created 2026-11-21
- *
  * @updated 2026-11-24
  *
- * @description
- * Carga una lista de estudiantes a un curso a partir de un archivo Excel o CSV.
- * Detecta la columna del código SIS por su encabezado (o, como respaldo, por los
- * datos), crea o actualiza los estudiantes, los inscribe en el curso y crea su
- * fila de habilitación en `estudiante_examen` para los exámenes del curso. Los
- * estudiantes reportados como tramposos en la central de riesgos se inscriben
- * como «deshabilitado»; el resto, como «habilitado». La carga solo añade:
- * los códigos SIS ya inscritos en el curso se ignoran (nunca se borra la
- * lista previa); `previsualizar()` permite contar nuevos y repetidos antes
- * de confirmar.
- *
- * El formato oficial del archivo es:
- * `#,Estudiante,Apellidos,Nombres,Carrera,1er PARCIAL,...,Resul. Final`, donde
- * «Estudiante» es el código SIS. Las columnas de notas se ignoran.
+ * Carga estudiantes desde Excel o CSV y permite previsualizar nuevos y repetidos.
+ * La carga añade inscripciones sin reemplazar la lista previa (HU 25).
  *
  * @changelog
- * - 2026-11-21  [Equipo T1]  feat: carga de lista de estudiantes por Excel/CSV (HU 25).
- * - 2026-11-21  [Equipo T1]  perf: carga por lotes para reducir round-trips a la base.
- * - 2026-11-23  [Equipo T1]  fix: lectura nativa de CSV (fgetcsv + limpieza de BOM
- *   UTF-8), detección de la columna SIS por encabezado normalizado
- *   (estudiante/codigo_sis/cod_sis/sis) y escritura envuelta en transacción.
- * - 2026-11-23  [Equipo T1]  feat: tramposos de la central de riesgos quedan
- *   «deshabilitado» y modo reemplazo que vacía la lista previa del curso (HU 25).
- * - 2026-11-24  [OchoaCesar]  feat: `previsualizar()` para contar nuevos y
- *   repetidos antes de confirmar; se elimina el modo reemplazo: la carga solo
- *   añade estudiantes e ignora los repetidos del curso (HU 25).
- *
- * @see  App\Livewire\Cursos\CargarCsv
+ * - [Equipo T1] Carga por lotes, lectura CSV y habilitación según riesgo.
+ * - [OchoaCesar] Previsualización y carga sin reemplazo.
  */
 class CargarListaEstudiantesService
 {

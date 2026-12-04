@@ -5,32 +5,12 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-08
- *
- * @description
- * Estado de la cuenta de un usuario (`usuario.estado_cuenta`). Una cuenta
- * creada desde el registro con correo externo nace pendiente y no puede
- * ingresar hasta que dos docentes la aprueben (queda habilitada); con una
- * desaprobación queda rechazada. Si el correo es institucional nace
- * pendiente de confirmación por correo y se habilita sola cuando el docente
- * confirma el enlace que se le envió (HU 27), sin pasar por la validación
- * manual. Las cuentas que crea el sistema (docentes iniciales, auxiliares)
- * nacen habilitadas.
+ * Estados de cuenta y mensajes de acceso para usuarios.
  *
  * @changelog
- * - 2026-11-08  [Valery D. Ortuno P]  feat: creación inicial (HU 26).
- * - 2026-11-23  [Diego Tejerina]  feat: estado `pendiente_correo` para las cuentas que se
- *   verifican por correo electrónico (HU 27); no entran a la bandeja de
- *   validación manual de HU 26.
- * - 2026-11-27  [Diego Tejerina]  feat: estado `eliminada` para la eliminación
- *   lógica de auxiliares; no puede iniciar sesión y sale de todas las listas.
- * - 2026-11-30  [T1]  feat: estado `deshabilitada` (el administrador puede
- *   deshabilitar y volver a habilitar una cuenta; no inicia sesión mientras tanto).
- *
- * @see  App\Services\Docente\ValidarRegistroDocenteService
- * @see  App\Services\Auth\VerificarCorreoInstitucionalService
- * @see  App\Services\Auxiliar\EliminarAuxiliarService
- * @see  database/migrations/2026_11_08_000001_validacion_registro_docente.php
+ * - [Valery D. Ortuno P] Estados de validación de cuenta.
+ * - [Diego Tejerina] Confirmación por correo y eliminación lógica.
+ * - [T1] Deshabilitación administrativa.
  */
 
 namespace App\Enums;

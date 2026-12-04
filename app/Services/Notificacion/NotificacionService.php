@@ -5,60 +5,15 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-10-11
- *
- * @description
- * Servicio de dominio de las notificaciones del docente.
- *
- * - `notificarPosibleTramposo()` crea el aviso "Posible Tramposo" (HU 12)
- *   cuando un auxiliar registra a un estudiante como sospechoso. El aviso
- *   referencia el caso (`central_riesgo`) y el curso del docente; el resto de
- *   los datos (auxiliar, estudiante, examen, materia, fecha/hora) se derivan
- *   de esas relaciones al listar, así que no se duplican ni se desincronizan.
- * - `notificarCentralRiesgo()` crea el aviso "Estudiante ingresado a central de
- *   riesgo" (HU 6) cuando un estudiante queda registrado o confirmado como
- *   tramposo: un aviso por cada materia activa del estudiante, para que cada
- *   docente vea solo el de su curso.
- * - `notificarCambioExamen()` crea el aviso "Cambios en un examen" cuando se
- *   editan los ambientes, la fecha o la hora. Va a los auxiliares asignados y,
- *   si el examen está compartido, a los docentes involucrados; el detalle de lo
- *   cambiado se guarda en `detalles` para no desincronizarlo con el examen.
- * - `notificarExamenEliminado()` crea el aviso "Examen eliminado" cuando un
- *   docente desvincula un examen de un curso: va a los auxiliares activos de
- *   ese curso y a los docentes que aceptaron compartir el examen. El nombre
- *   del examen, el curso y quien lo eliminó se guardan en `detalles`.
- * - `listarPara()` devuelve las notificaciones no ocultas del usuario
- *   autenticado (docente o auxiliar), de la más reciente a la más antigua, con
- *   el tiempo transcurrido en español. Un auxiliar ve solo los avisos que se le
- *   dirigen por su `id_usuario`.
- * - `contarNuevas()` y `marcarTodasLeidas()` separan el badge de avisos nuevos
- *   del historial: solo cuentan/marcan las filas `recibido` y no ocultas.
- * - `ocultar()` hace el borrado lógico de una notificación propia.
- *
- * @see  App\Services\Notificacion\TiempoTranscurrido
- * @see  App\Policies\NotificacionDocentePolicy
+ * Gestiona notificaciones de incidencias, exámenes e invitaciones.
+ * Los avisos de cambios conservan sus detalles históricos; el conteo distingue los nuevos.
  *
  * @changelog
- * - 2026-10-11  [T1]  feat: creación del servicio (#HU12).
- * - 2026-10-11  [David E. Chavez T.]  feat: aviso "Estudiante ingresado a
- *   central de riesgo" al registrar/confirmar un tramposo, con un aviso por
- *   materia activa del estudiante (#HU6).
- * - 2026-11-23  [Valery D. Ortuno P]  perf: `notificarInvitacionExamen()`
- *   inserta el aviso con su id en el mismo INSERT y no vuelve a bloquear la
- *   tabla si quien llama ya la bloqueo (`$tablaBloqueada`).
- *   `notificarRespuestaInvitacion()` reapunta el aviso con un solo UPDATE y
- *   solo bloquea e inserta si no existia.
- * - 2026-11-28  [Valery D. Ortuno P]  refactor: se quita `ocultarDeInvitacion()`,
- *   que solo usaba la cancelación de invitaciones (ya no existe).
- * - 2026-11-24  [Equipo T1]  fix: el badge cuenta solo avisos `recibido` y al
- *   abrir la bandeja se marcan todos como `visto`.
- * - 2026-11-24  [Equipo T1]  feat: aviso de cambios de ambientes, fecha u hora
- *   de un examen, visible también para auxiliares asignados.
- * - 2026-11-24  [OchoaCesar]  feat: aviso «Examen eliminado» (`examen_eliminado`)
- *   para los auxiliares activos del curso y los docentes que comparten el
- *   examen, generado al desvincularlo de un curso.
- * - 2026-11-27  [Alisson D. Alvarado <alvaradoalissondalet@gmail.com>]  feat:
- *   conservar la fecha de lectura y ocultar de la bandeja los avisos vencidos.
+ * - [T1] Servicio inicial, lectura de avisos y cambios de examen.
+ * - [David E. Chavez T.] Avisos de ingreso a central de riesgo.
+ * - [Valery D. Ortuno P] Optimización de avisos de invitación.
+ * - [OchoaCesar] Avisos de examen eliminado.
+ * - [Alisson D. Alvarado] Fecha de lectura y ocultado de avisos vencidos.
  */
 
 namespace App\Services\Notificacion;

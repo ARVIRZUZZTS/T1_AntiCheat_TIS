@@ -1,53 +1,16 @@
 {{--
     @file    gestion-auxiliares.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-10-19
-    @updated 2026-11-08
-    @updated 2026-11-09
-    @updated 2026-11-24
-    @updated 2026-11-29
     @updated 2026-11-30
 
-    @description
-     Vista del componente Livewire GestionAuxiliares: listado de todas las
-     cuentas de auxiliar con filtro de estado y búsqueda. "Crear Auxiliar" ya no abre un
-    modal: enlaza a la página de alta (CrearAuxiliar) y el aviso de éxito del
-    alta llega por la sesión al volver. La acción «Ver detalle» de cada fila
-    abre un modal con todos los cursos a los que pertenece el auxiliar.
+    Listado de auxiliares con búsqueda, filtro de estado y modal de detalle.
 
     @changelog
-     - 2026-11-15  [Diego Tejerina]  refactor: se quita el modal de alta; "Crear
-       Auxiliar" enlaza a la página propia y el éxito viaja por la sesión.
-     - 2026-11-24  [Equipo T1]  refactor: se quita el filtro Baja; el estado es
-       Activo si hay asignación a un curso e Inactivo si solo existe la cuenta.
-    - 2026-10-19  [ARVIRZUZZTS]  feat: creación inicial de la vista.
-    - 2026-11-08  [David E. Chavez T.]  style: mover la creación a un modal
-      con inputs verticales y botones Cancelar/Guardar.
-    - 2026-11-09  [OchoaCesar]  style: el botón "Crear Auxiliar" sale de la
-      tarjeta (queda encima, a la derecha) y se agregan los desplegables
-      Estado y Curso en la cabecera de la tarjeta; por defecto ambos en
-      "Todos" muestran todos los auxiliares.
-    - 2026-11-09  [OchoaCesar]  fix: los filtros suben a la barra superior
-      junto al botón (en la cabecera de la tarjeta deformaban el espacio de
-      la tabla) y la tabla vacía muestra "No hay auxiliares registrados"
-      dentro del cuerpo (prop `empty` de x-ui.table).
-    - 2026-11-24  [OchoaCesar]  style: Se retiro el filtro de cursos de la
-      pestaña. Ahora se verán todos los cursos a los que pertenece un auxiliar
-      en el botón de ver detalle.
-    - 2026-11-24  [OchoaCesar]  style: se retira la columna Curso de la tabla
-      y los cursos pasan al modal «Ver detalle» (columna Acciones).
-    - 2026-11-29  [Valery D. Ortuno P]  style: en pantallas chicas (debajo de
-      `lg`) cada auxiliar se ve como tarjeta con todos sus datos; la tabla
-      queda desde `lg`.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
-      el buscador con los filtros se queda fijo debajo del header al bajar
-      (`barra-fija`). Los botones del filtro no se encogen en la fila con
-      scroll.
-    - 2026-11-30  [Valery D. Ortuno P]  style: carnet, correo y asignaciones
-      salen de la tabla y de las tarjetas; se ven en «Ver detalle».
-
-    @see  app/Livewire/Auxiliares/GestionAuxiliares.php
-    @see  resources/views/components/ui/modal-detalle-auxiliar.blade.php
+    - [ARVIRZUZZTS, David E. Chavez T.] Vista inicial y formulario de alta.
+    - [Diego Tejerina] Alta en página independiente.
+    - [Equipo T1] Estado según asignaciones activas.
+    - [OchoaCesar] Filtros y modal de detalle.
+    - [Valery D. Ortuno P] Diseño móvil y detalle de asignaciones.
 --}}
 
 @section('title', 'Auxiliares')

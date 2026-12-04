@@ -5,19 +5,10 @@
  *
  * @author  Equipo T1
  *
- * @created 2026-11-20
- *
- * @description
- * Bloqueo centralizado y reutilizable para cursos archivados. Un curso en
- * estado `Archivado` es estrictamente de solo lectura: ninguna operación de
- * escritura o modificación puede ejecutarse sobre el curso ni sobre sus
- * recursos asociados (exámenes, estudiantes, ingresos, incidencias, etc.).
- *
- * Para exámenes compartidos, la escritura se bloquea si cualquiera de los
- * cursos vinculados al examen está archivado.
+ * Impide modificaciones en cursos archivados y sus exámenes vinculados.
  *
  * @changelog
- * - 2026-11-20  [Equipo T1]  feat: creación inicial del servicio (HU #321 · Task #323).
+ * - [Equipo T1] Guarda compartida para cursos archivados (HU 321).
  */
 declare(strict_types=1);
 

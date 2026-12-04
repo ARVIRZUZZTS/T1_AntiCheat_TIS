@@ -1,48 +1,12 @@
 {{--
     @file    asignar-auxiliar.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
-    @created 2026-11-22
-    @updated 2026-11-24
-    @updated 2026-11-28
     @updated 2026-11-29
 
-    @description
-    Vista de "Asignar auxiliar" (HU 24). Un buscador (nombre, codigo SIS o
-    curso, en el navegador) y una fila por auxiliar con su proximo examen y sus
-    asignaciones dentro de los cursos del docente: cursos (ve Ingreso y
-    Monitor) y examenes sueltos (con las paginas que ve). Las filas llegan
-    ordenadas por el examen mas proximo; sin asignaciones, al final. Cada
-    auxiliar tiene el boton "Asignar" (las asignaciones se quitan en
-    "Desvincular auxiliar"), que abre el
-    modal:
-
-     - A un curso: selector con los cursos en curso del docente.
-     - A un examen: selector con los examenes futuros de sus cursos y las
-       casillas Ingreso / Monitor (al menos una).
-
-    La eleccion curso / examen va con tarjetas de borde azul (sin radio). El
-    layout lo pone el componente con extends('layouts.app').
+    Búsqueda y asignación de auxiliares a cursos o exámenes (HU 24).
 
     @changelog
-    - 2026-11-22  [Valery D. Ortuno P]  feat: creacion inicial (HU 24).
-    - 2026-11-24  [Valery D. Ortuno P]  style: una fila por auxiliar (antes dos
-      columnas de tarjetas) con su proximo examen; el buscador tambien busca
-      por curso y avisa "No se encontraron coincidencias". Orden "Examen
-      proximo" (por defecto) o "A-Z". Paginacion de 8 por pagina en el
-      navegador. No se muestran cursos archivados ni examenes pasados.
-    - 2026-11-28  [Valery D. Ortuno P]  style/feat: en todos los tamanos, nombre y
-      usuario arriba con "Asignar" a la derecha y las asignaciones debajo; sale
-      "Proximo examen". Al asignar a un curso: "Podra ver Ingreso y Monitor..." y
-      (solo el docente) los permisos "Puede crear auxiliares" y "Puede asignar
-      auxiliares". Sale "Quitar" de las asignaciones y su modal: eso se hace
-      en "Desvincular auxiliar".
-    - 2026-11-28  [Valery D. Ortuno P]  fix: la linea de permisos de coordinador
-      de cada auxiliar solo la ve el docente.
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
-      el buscador con el orden se queda fijo debajo del header al bajar
-      (`barra-fija`).
-
-    @see  App\Livewire\Auxiliares\AsignarAuxiliar
+    - [Valery D. Ortuno P] Listado, permisos de asignación y diseño móvil.
 --}}
 
 @section('title', 'Asignar auxiliar')

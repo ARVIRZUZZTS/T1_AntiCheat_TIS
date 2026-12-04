@@ -5,43 +5,15 @@
  *
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
- * @created 2026-10-12
- *
  * @updated 2026-11-19
  *
- * @description
- * Arma la lista de materias para `/materias` con las métricas de su examen
- * actual: inscritos, habilitados, deshabilitados e incidencias registradas
- * en la central de riesgos, más si el curso tiene un examen "activo" ahora
- * mismo. Todo en un puñado de consultas agrupadas (nunca una por curso), así
- * que no importa si la lista de materias crece.
- *
- * "Examen actual" de un curso es el mismo criterio que ya usa
- * `Curso::examenActual()` (el de fecha más reciente), pero resuelto para
- * TODOS los cursos de una sola pasada en vez de una consulta por curso.
- *
- * "Examen activo" es un dato derivado, no una columna: el examen actual del
- * curso tiene actividad ahora mismo si la hora actual cae entre su hora de
- * inicio y su hora de fin (inicio + duración), el mismo mismo cálculo de
- * `hora_fin` que ya usa `Examen::getHoraFinAttribute()`. No existe un campo
- * "activo" en la base.
- *
- * "SIS-3340 · Grupo 2" del diseño NO se puede mostrar: la tabla `curso` no
- * tiene columnas de sigla ni de grupo (solo `nombre_curso`, `sis_doc`,
- * `fecha_creacion`, `estado`). La vista usa solo el nombre del curso.
- *
- * @see  App\Models\Curso
- * @see  App\Http\Controllers (ruta /materias en routes/web.php)
+ * Lista cursos con métricas de estudiantes y exámenes mediante consultas agrupadas.
+ * El estado activo del examen se deriva de su ventana horaria.
  *
  * @changelog
- * - 2026-10-12  [Diego Tejerina]  feat: creación inicial del servicio.
- * - 2026-10-21  [Alex Candia]  feat: parámetro opcional `$idsCursos` para
- *   acotar el listado a un subconjunto (usado por los reportes por usuario).
- *   Sin argumento conserva el comportamiento anterior (todos los cursos).
- * - 2026-11-19  [Valery D. Ortuno P]  feat: cada fila trae `estudiantes`, los
- *   inscritos del curso (en la misma consulta), para que Ver cursos lo muestre
- *   aunque el curso no tenga un examen próximo. En Ver cursos las incidencias
- *   cuentan solo las confirmadas (`tramposo`), como la central de riesgos.
+ * - [Diego Tejerina] Métricas agrupadas de cursos.
+ * - [Alex Candia] Filtro por cursos para reportes.
+ * - [Valery D. Ortuno P] Conteo de estudiantes e incidencias confirmadas.
  */
 
 namespace App\Services\Curso;

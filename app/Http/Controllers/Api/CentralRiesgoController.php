@@ -5,28 +5,10 @@
  *
  * @author  T1 - Tech One SRL
  *
- * @created 2026-10-09
- *
- * @updated 2026-10-09
- *
- * @description
- * Controlador HTTP del endpoint de la central de riesgos: lista las
- * incidencias `tramposo` con filtro por alcance y búsqueda, en orden
- * alfabético (A-Z) y sin paginación: la respuesta trae la lista completa.
- * Es delgado: solo orquesta los parámetros de query y delega en el servicio
- * de dominio.
- *
- * Query string:
- * - `usuario`  ID del usuario, obligatorio con alcance mis-materias.
- * - `alcance`  mis-materias | toda-la-institucion (por defecto toda-la-institucion).
- * - `busqueda` término por nombre o código SIS.
- *
- * @see  App\Services\CentralRiesgo\ListarIncidenciasTramposoService
+ * API de incidencias confirmadas con búsqueda y filtro por alcance.
  *
  * @changelog
- * - 2026-10-09  [T1]  feat: creación inicial del controlador.
- * - 2026-10-09  [T1]  refactor: quitar la paginación y los parámetros de
- *   orden; la respuesta es la lista completa en orden A-Z.
+ * - [T1] Listado completo de incidencias confirmadas.
  */
 
 namespace App\Http\Controllers\Api;

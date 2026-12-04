@@ -5,33 +5,13 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-11-14
- *
- * @updated 2026-11-16
  * @updated 2026-11-24
  *
- * @description
- * Lista los examenes a los que tiene acceso el docente autenticado: los que
- * creo y aquellos donde una invitacion fue aceptada. Cada examen incluye los
- * cursos asociados para que la pantalla unica de Examenes pueda mostrar el
- * curso junto al nombre y usarlo en los selectores de edicion y division.
- *
- * Los examenes que ya no tienen ningun curso (huérfanos de una eliminacion
- * logica) no aparecen: sin curso no hay pantalla donde mostrarlos.
- *
- * La lista incluye examenes pasados y futuros; los selectores de la vista
- * filtran los futuros en el navegador. Es de solo lectura y reutiliza el mapeo
- * de ListarExamenesCursoService.
+ * Lista exámenes de cursos propios del docente, incluidos los compartidos.
  *
  * @changelog
- * - 2026-11-16  [OchoaCesar]  fix: excluye los examenes sin curso y suma
- *   `incidencias` al payload (igual que el listado por curso).
- *
- * - 2026-11-24  [Valery D. Ortuno P]  fix/perf: una sola consulta y solo los
- *   examenes que estan en un curso propio del docente (anfitrion o invitado).
- *
- * @see  App\Http\Controllers\Api\ExamenDocenteController
- * @see  App\Services\Examen\ListarExamenesCursoService
+ * - [OchoaCesar] Exclusión de exámenes sin curso y conteo de incidencias.
+ * - [Valery D. Ortuno P] Filtro por curso propio y consulta agrupada.
  */
 
 namespace App\Services\Examen;

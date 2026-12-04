@@ -1,34 +1,13 @@
 {{--
     @file    curso-crear.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
-    @created 2026-10-24
-    @updated 2026-11-28
     @updated 2026-11-30
 
-    @description
-    "Crear curso": formulario de alta. La materia se elige con un buscador
-    (x-ui.selector-materia) que filtra el catálogo por nombre o código, muestra
-    el semestre y deja agregar una materia nueva si no existe. El grupo acepta
-    letras y números (1, 1A, JJ), hasta 4. Debajo van la gestión y el año. El nombre del curso lo
-    arma el servidor como "Materia - Grupo N". Todo se valida en
-    StoreCursoRequest / RegistrarCursoService.
-
-    Los errores del último envío los maneja Alpine: al corregir un campo se
-    borran su rojo y su mensaje. Si el curso ya existe, el aviso va arriba y los
-    campos quedan en rojo hasta que se cambie alguno.
+    Formulario de curso con buscador de materia y errores reactivos en Alpine.
 
     @changelog
-    - 2026-10-24  [Valery D. Ortuno P]  feat: creación inicial de la página.
-    - 2026-11-04  [Valery D. Ortuno P]  fix: nombre del curso como texto corrido;
-      aviso de curso repetido arriba.
-    - 2026-11-28  [Diego Tejerina]  feat: la materia se elige con el buscador del
-      catálogo (y "Agregar materia"); el grupo pasa a ser un número del 1 al 10.
-    - 2026-11-30  [Valery D. Ortuno P]  fix: el grupo acepta letras y numeros
-      (1A, JJ), hasta 4, y se escribe en mayusculas.
-
-    @see  App\Http\Controllers\CursoController
-    @see  App\Http\Requests\StoreCursoRequest
-    @see  resources/views/components/ui/selector-materia.blade.php
+    - [Valery D. Ortuno P] Formulario, aviso de duplicado y grupo alfanumérico.
+    - [Diego Tejerina] Buscador de materias del catálogo.
 --}}
 
 @php

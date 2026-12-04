@@ -1,26 +1,13 @@
 {{--
     @file    ficha-estudiante.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-10-10
-    @updated 2026-10-10
     @updated 2026-10-25
 
-    @description
-    Partial compartido con la ficha del estudiante (avatar con iniciales,
-    nombre y código SIS) usada por los modales de ingreso. Recibe $nombre y
-    $sis como expresiones Alpine (por defecto 'nombre' y 'sis') y $tone para
-    el color del avatar: 'brand' (por defecto) o 'riesgo'.
-
-    Opcionales: $avatar (true por defecto) para ocultar el círculo con las
-    iniciales, y $fondo ('riesgo' rojo, 'revision' amarillo) para pintar todo
-    el recuadro según el estado de la incidencia.
+    Ficha compartida de estudiante con avatar y fondo opcionales.
 
     @changelog
-    - 2026-10-10  [David E. Chavez T.]  feat: creación inicial del partial.
-    - 2026-10-25  [Valery D. Ortuno P]  feat: opciones $avatar y $fondo para
-      los modales de registro de incidencia (HU 5).
-
-    @see  resources/views/components/ui/modal-registro-ingreso.blade.php
+    - [David E. Chavez T.] Ficha inicial de estudiante.
+    - [Valery D. Ortuno P] Opciones de avatar y fondo para incidencias.
 --}}
 
 @php

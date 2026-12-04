@@ -5,24 +5,11 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-11-08
- *
- * @description
- * Pantalla "Docentes" (HU 26): una card por cada docente que se registró y
- * espera validación, con su nombre, correo, código SIS, fecha y hora de la
- * cuenta, "X de 2 verificaciones" y los docentes que ya aprobaron.
- *
- * Aprobar suma una verificación; con la segunda la cuenta queda habilitada y
- * la card desaparece. Desaprobar pide un motivo y deja la cuenta rechazada
- * (también desaparece). Los modales de confirmación viven en Alpine y llaman
- * a aprobar()/desaprobar(); el servidor vuelve a validar todo.
+ * Pantalla de validación de registros docentes (HU 26).
+ * La cuenta se habilita con dos aprobaciones o se rechaza con un motivo.
  *
  * @changelog
- * - 2026-11-08  [Valery D. Ortuno P]  feat: creación inicial (HU 26).
- *
- * @see  App\Services\Docente\ListarSolicitudesRegistroService
- * @see  App\Services\Docente\ValidarRegistroDocenteService
- * @see  resources/views/livewire/docentes/validar-registros.blade.php
+ * - [Valery D. Ortuno P] Revisión y validación de solicitudes.
  */
 
 namespace App\Livewire\Docentes;

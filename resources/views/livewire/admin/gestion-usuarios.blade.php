@@ -1,20 +1,12 @@
 {{--
     @file    gestion-usuarios.blade.php
     @author  T1 - Tech One SRL
-    @created 2026-11-30
     @updated 2026-11-29
 
-    @description
-    Vista de la sección "Usuarios" del administrador: buscador y tabla de
-    docentes y auxiliares (USUARIO | CORREO | ROL | ESTADO | ACCIONES) con las
-    acciones habilitar/deshabilitar, eliminar (lógico) y restablecer contraseña.
-    El usuario protegido aparece marcado y sin acciones. Lógica y permisos en
-    App\Livewire\Admin\GestionUsuarios y los Services que invoca.
+    Gestión administrativa de docentes y auxiliares; el usuario protegido no tiene acciones.
 
     @changelog
-    - 2026-11-29  [Valery D. Ortuno P]  style: en mobile (debajo de `lg`)
-      el buscador (con "Crear usuario") se queda fijo debajo del header al bajar
-      (`barra-fija`).
+    - [Valery D. Ortuno P] Buscador fijo en pantallas móviles.
 --}}
 @section('title', 'Usuarios')
 @section('subtitle', 'Gestión de docentes y auxiliares')

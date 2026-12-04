@@ -5,63 +5,15 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * @created 2026-10-24
- *
- * @updated 2026-11-04
- * @updated 2026-11-15
- * @updated 2026-11-16
- * @updated 2026-11-19
  * @updated 2026-11-22
  *
- * @description
- * Controlador HTTP de la sección Cursos del docente: la lista de sus cursos,
- * el formulario de alta ("Crear curso"), el alta y la eliminación del curso,
- * la página "Eliminar curso" y la vista de un curso con sus estudiantes y
- * habilitaciones. Solo orquesta: los datos los resuelven los Services y la
- * pertenencia del curso la decide CursoPolicy.
- *
- * Reemplaza a las closures de `/materias` y `/materias/{curso}` que vivían
- * en routes/web.php.
+ * Orquesta las vistas y acciones de cursos del docente.
+ * Los servicios resuelven los datos y CursoPolicy controla la pertenencia.
  *
  * @changelog
- * - 2026-10-24  [Valery D. Ortuno P]  feat: creación inicial del controlador.
- * - 2026-10-24  [Valery D. Ortuno P]  feat: alta de curso con materia y grupo
- *   concatenados y su gestión con año; al guardar vuelve a la lista de cursos.
- * - 2026-11-04  [Valery D. Ortuno P]  fix: si el curso ya existe vuelve al
- *   formulario con el aviso (`curso`) y lo escrito.
- * - 2026-11-15  [Alex Candia]  feat: "Ver curso" se divide en verEstudiantes y
- *   habilitarEstudiantes; ambas páginas comparten selector de curso y muestran
- *   solo su sección.
- * - 2026-11-16  [Alex Candia]  feat: eliminación de un curso propio con el
- *   conteo previo de auxiliares y estudiantes afectados, y página con la lista
- *   de cursos para eliminar (sin modal de confirmación todavía).
- * - 2026-11-16  [Alex Candia]  feat: el borrado del curso elimina también sus
- *   exámenes con EliminarExamenCursoService.
- * - 2026-11-19  [Valery D. Ortuno P]  refactor: "Ver estudiantes" y
- *   "Habilitar estudiantes" ya no calculan los conteos del curso (las páginas
- *   no muestran las tarjetas); solo el detalle los sigue usando.
- * - 2026-11-22  [OchoaCesar]  refactor: los redirects de archivar/restaurar
- *   apuntan a la página única /cursos/archivar-restaurar (con la pestaña
- *   correspondiente); se retira restaurarLista() y su vista obsoleta
- *   pages/curso-restaurar (sin ruta).
- * - 2026-11-23  [OchoaCesar]  refactor: el redirect de restaurar ya no envía
- *   el parámetro pestana; la página muestra una sola lista de cursos.
- * - 2026-11-30  [Valery D. Ortuno P]  fix: "Eliminar curso" recibe los cursos
- *   con ingresos o incidencias, para avisar en la fila que no se pueden
- *   eliminar en vez de fallar al confirmar.
- * - 2026-11-30  [Valery D. Ortuno P]  fix: el selector de "Ver estudiantes" y
- *   "Habilitar estudiantes" solo ofrece cursos activos que tienen estudiantes.
- *
- * @see  App\Services\Curso\ContarAfectadosCursoService
- * @see  App\Services\Curso\EliminarCursoService
- * @see  App\Services\Curso\ListarCursosDocenteService
- * @see  App\Services\Curso\ListarGestionesService
- * @see  App\Services\Curso\RegistrarCursoService
- * @see  App\Services\Examen\EliminarExamenCursoService
- * @see  App\Services\Examen\ListarEstudiantesCursoConEstadoService
- * @see  App\Http\Requests\StoreCursoRequest
- * @see  App\Policies\CursoPolicy
- * @see  resources/views/pages/curso-eliminar.blade.php
+ * - [Valery D. Ortuno P] Alta, selección y validaciones de cursos.
+ * - [Alex Candia] Vistas de estudiantes y eliminación de cursos.
+ * - [OchoaCesar] Navegación unificada para archivar y restaurar.
  */
 
 namespace App\Http\Controllers;

@@ -5,23 +5,11 @@
  *
  * @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
  *
- * @created 2026-10-24
- * @updated 2026-10-24
- *
- * @description
- * Servicio de la feature Examen encargado únicamente de dividir a los
- * estudiantes inscritos en un examen entre los ambientes seleccionados,
- * según el criterio indicado: por apellido o por carrera.
- *
- * La asignación se registra en la tabla puente `estudiante_examen_ambiente`
- * (id_ee, id_ambiente). El reparto es equitativo entre los ambientes
- * elegidos, manteniendo un orden estable para cada criterio.
- *
- * @see  App\Services\Examen\RegistrarExamenService
- * @see  App\Models\EstudianteExamen
+ * Distribuye estudiantes entre ambientes por apellido o carrera.
+ * El reparto es equitativo y mantiene un orden estable.
  *
  * @changelog
- * - 2026-10-24  [Alisson D. Alvarado]  feat: creación inicial del servicio con la lógica de división por ambientes.
+ * - [Alisson D. Alvarado] División de estudiantes por ambientes.
  */
 
 namespace App\Services\Examen;

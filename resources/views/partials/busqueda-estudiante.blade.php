@@ -1,36 +1,11 @@
 {{--
     @file    busqueda-estudiante.blade.php
     @author  Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
-    @created 2026-09-26
-    @updated 2026-09-26
-
-    @description
-    Cuerpo del `x-data` de Alpine con el estado del buscador de estudiantes. Es
-    un parcial y no un componente porque se incluye DENTRO del `x-data` que ya
-    tiene cada vista (el de las pestañas y el modal en la pagina mock, el de la
-    raiz en el componente Livewire), y asi el resto del markup de la pagina
-    puede leer el estado sin que cada vista repita la regla.
-
-    El navegador no puede llamar a PHP, asi que la regla vive en
-    App\Services\Examen\BusquedaEstudianteService; de ese servicio salen por
-    interpolacion todos los parametros (largo del SIS, techos y expresiones de
-    descarte), para que no exista una segunda definicion de la regla.
-
-    Uso en una vista Blade:
-        <div x-data="{
-            @include('partials.busqueda-estudiante')
-            tab: 'estudiantes',
-        }">
-
-    Uso en una vista de componente Livewire:
-        <div x-data="@include('partials.busqueda-estudiante')">
+    Estado Alpine reutilizable para buscar estudiantes, incluido dentro de `x-data`.
+    Las reglas se interpolan desde BusquedaEstudianteService para evitar duplicarlas.
 
     @changelog
-    - 2026-09-26  [Alisson D. Alvarado]  feat: creación inicial del parcial.
-
-    @see  App\Services\Examen\BusquedaEstudianteService
-    @see  resources/views/pages/curso-detalle.blade.php
-    @see  resources/views/livewire/examenes/estudiantes-curso.blade.php
+    - [Alisson D. Alvarado] Buscador compartido de estudiantes.
 --}}
 
 @php

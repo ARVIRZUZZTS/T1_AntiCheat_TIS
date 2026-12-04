@@ -5,53 +5,14 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-21
- *
  * @updated 2026-11-28
  *
- * @description
- * Arma los datos de los dos selectores de la pantalla de reportes: la lista de
- * materias (id_curso => "Curso — Gestion") y los examenes de cada curso
- * (id_curso => [id, etiqueta]). La etiqueta del examen ya viene legible
- * ("Examen final — 20/10/2026"), resuelta con el enum de tipo y la fecha.
- *
- * Solo devuelve las materias y examenes que le corresponden al usuario:
- * - Docente: los cursos donde curso.sis_doc es su id_usuario.
- * - Auxiliar: los cursos asignados en auxiliar_curso.
- * - Con ambos roles: la union de los dos conjuntos.
- * - Sin ninguno de esos roles: nada.
- * - Si se pasa solo el id de docente (compatibilidad con rutas antiguas),
- *   se filtran por ese docente.
- *
- * Ademas, segun el reporte pedido:
- * - Asistencia y horario de ingreso: solo examenes finalizados que tengan
- *   al menos un registro de asistencia.
- * - Intentos no autorizados: solo examenes con filas en central_riesgo para
- *   el curso seleccionado (o con id_curso null, que el reporte muestra en
- *   todos los cursos del examen).
- *
- * Todo se resuelve en pocas consultas agrupadas (una por roles, una por
- * materias, una por examenes): nunca una consulta por curso, aunque la lista de
- * materias crezca.
- *
- * @see  App\Services\Curso\ListarCursosDocenteService
- * @see  App\Services\Curso\ListarMateriasConMetricasService
- * @see  App\Enums\TipoExamen
- * @see  App\Models\Rol
- * @see  resources/views/pages/reportes.blade.php
+ * Prepara cursos y exámenes para reportes según los roles y los datos disponibles.
+ * Agrupa las consultas para evitar una consulta por curso.
  *
  * @changelog
- * - 2026-10-21  [Alex Candia]  feat: creacion inicial del servicio.
- * - 2026-10-21  [Alex Candia]  feat: filtrar materias y examenes por el usuario
- *   autenticado (cursos del docente y cursos asignados al auxiliar).
- * - 2026-10-23  [Alex Candia]  fix: compatibilidad con llamada por id_docente
- *   y asegurar retorno array.
- * - 2026-10-26  [Alex Candia]  feat: cada examen incluye tipo y fecha formateada
- *   para que los tres reportes compartan el mismo titulo/subtitulo.
- * - 2026-11-27  [Alex Candia]  fix: los selectores muestran solo cursos/examenes
- *   con datos del reporte y el curso incluye su gestion.
- * - 2026-11-28  [Equipo T1]  fix: la etiqueta del examen usa el nombre libre
- *   guardado en `examen.nombre_examen` cuando el tipo es `otro`.
+ * - [Alex Candia] Filtros por usuario, datos del reporte y etiquetas de examen.
+ * - [Equipo T1] Nombre personalizado para exámenes de tipo «otro».
  */
 
 namespace App\Services\Reporte;

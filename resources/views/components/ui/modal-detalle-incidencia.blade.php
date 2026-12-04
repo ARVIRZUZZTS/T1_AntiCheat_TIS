@@ -1,49 +1,11 @@
 {{--
     @file    modal-detalle-incidencia.blade.php
     @author  OchoaCesar <cesareduardonick@gmail.com>
-    @created 2026-10-11
-    @updated 2026-10-11
-
-    @description
-    Modal de detalle de una incidencia de la central de riesgos con sus dos
-    submodales de decisión (confirmar / rechazar), en un único componente
-    Alpine. Se abre con el evento window 'abrir-detalle-incidencia' (lo
-    despacha el botón "Ver detalle" de la tarjeta de notificación) y consulta
-    GET /api/incidencias/{id} (DetalleIncidenciaController) con estados
-    cargando, error y listo.
-
-    El detalle muestra la ficha del estudiante (partial modales/ficha-
-    estudiante), el pill de estado, las filas del hecho (partial
-    modales/filas-detalle) y la descripción. Los botones de acción solo
-    aparecen si la incidencia no está confirmada.
-
-    Los submodales (z-[60]) confirman la decisión antes de ejecutar POST
-    /api/incidencias/{id}/confirmar o /rechazar con el header X-CSRF-TOKEN; al
-    completarse cierran submodal y detalle y muestran el toast de éxito con el
-    mensaje del criterio. "Cancelar", Escape o un clic fuera del submodal
-    cierran únicamente el submodal. Errores del servidor se muestran con
-    x-ui.alert dentro del submodal, que permanece abierto.
+    Detalle de incidencia con confirmación o rechazo en submodales.
+    Los comentarios dentro de `x-data` no deben usar comillas dobles: cierran el atributo HTML.
 
     @changelog
-    - 2026-10-11  [OchoaCesar]  feat: creación inicial del componente (detalle +
-      submodales de confirmación y rechazo + toast).
-    - 2026-10-11  [OchoaCesar]  fix: los submodales (z-[60]) y el toast (z-[70])
-      quedaban detrás del detalle (z-50) porque el CSS compilado de Vite era
-      anterior a estas utilidades arbitrarias; se reconstruyen los assets.
-    - 2026-10-11  [OchoaCesar]  style: más espacio vertical entre los botones
-      de los submodales (gap-4).
-    - 2026-10-11  [OchoaCesar]  fix: el error del submodal no repetía el texto
-      "No se pudo completar la operación" (título + cuerpo); el cuerpo ahora
-      muestra el detalle del servidor o un mensaje distinto del título.
-    - 2026-10-11  [OchoaCesar]  fix: comillas dobles dentro de un comentario del
-      x-data cerraban el atributo HTML y volcaban JS crudo como texto en la
-      página; los comentarios del x-data no pueden usar comillas dobles.
-
-    @see  App\Http\Controllers\Api\DetalleIncidenciaController
-    @see  App\Http\Controllers\Api\ResolverIncidenciaController
-    @see  resources/views/pages/notificaciones.blade.php
-    @see  resources/views/partials/modales/ficha-estudiante.blade.php
-    @see  resources/views/partials/modales/filas-detalle.blade.php
+    - [OchoaCesar] Detalle, decisiones y manejo de errores de incidencias.
 --}}
 
 @props([])

@@ -1,20 +1,10 @@
 {{--
     @file    modal-estudiante-ingresado.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
-    @created 2026-10-10
-    @updated 2026-10-10
-
-    @description
-    Componente UI Blade reutilizable para el modal de estudiante ingresado
-    (M2). Confirma que el estudiante ingresó al examen y permite registrar
-    una incidencia sobre él. Se abre con el evento 'abrir-modal-ingresado'
-    y delega la apertura del modal de tramposo con 'registrar-incidencia'.
+    Modal de ingreso registrado que permite abrir el registro de incidencias.
 
     @changelog
-    - 2026-10-10  [David E. Chavez T.]  feat: creación inicial del componente.
-
-    @see  resources/views/pages/monitoreo.blade.php
-    @see  plan_modales.md (sección 5)
+    - [David E. Chavez T.] Modal inicial de estudiante ingresado.
 --}}
 
 @props([])

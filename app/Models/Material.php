@@ -5,21 +5,10 @@
  *
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
- * @created 2026-10-05
- *
- * @updated 2026-10-05
- *
- * @description
- * Modelo Eloquent de la tabla `material`: el catálogo de material que se puede
- * permitir en un examen (calculadora, formulario, tabla periódica...). Es la
- * lectura de la tabla nomás; el vínculo con el examen vive en la tabla puente
- * `examen_material_permitido`.
+ * Modelo del catálogo de materiales permitidos en exámenes.
  *
  * @changelog
- * - 2026-10-05  [Alex Candia]  feat: creación inicial del modelo.
- *
- * @see  App\Services\Material\ListarMaterialesService
- * @see  App\Models\Examen
+ * - [Alex Candia] Modelo inicial del catálogo.
  */
 
 namespace App\Models;
