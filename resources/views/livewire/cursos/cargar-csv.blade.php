@@ -22,6 +22,40 @@
                     placeholder="Selecciona un curso"
                     :error="$errors->first('cursoId')"
                 />
+
+                @if ($cursoId && $cursoConEstudiantes)
+                    <div class="mt-4 border-t border-default pt-4">
+                        <x-ui.checkbox
+                            id="esListaMesa"
+                            name="esListaMesa"
+                            label="Es una lista de mesa"
+                            wire:model.live="esListaMesa"
+                        />
+                        <p class="mt-1 text-xs text-body-subtle">
+                            La lista de mesa es independiente de la lista del curso y solo se usará para el examen de mesa elegido.
+                        </p>
+
+                        @if ($esListaMesa)
+                            @if (empty($examenesMesa))
+                                <x-ui.alert type="warning" title="Sin exámenes de mesa" class="mt-3 mb-0!">
+                                    Este curso todavía no tiene exámenes de mesa creados.
+                                </x-ui.alert>
+                            @else
+                                <div class="mt-3">
+                                    <x-ui.select
+                                        label="Examen de mesa"
+                                        name="examenMesaId"
+                                        wire:model.live="examenMesaId"
+                                        :options="$examenesMesa"
+                                        :selected="$examenMesaId"
+                                        placeholder="Selecciona un examen de mesa"
+                                        :error="$errors->first('examenMesaId')"
+                                    />
+                                </div>
+                            @endif
+                        @endif
+                    </div>
+                @endif
             @endif
         </div>
 
@@ -35,10 +69,16 @@
         @if ($cursoId && ! empty($cursos))
             <form wire:submit="cargar" enctype="multipart/form-data"
                   class="rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs sm:p-6">
-                <h2 class="mb-1 text-base font-semibold text-heading">Archivo de estudiantes</h2>
+                <h2 class="mb-1 text-base font-semibold text-heading">
+                    {{ $esListaMesa ? 'Archivo de la lista de mesa' : 'Archivo de estudiantes' }}
+                </h2>
                 <p class="mb-4 text-sm text-body">
-                    Formato esperado: <code class="text-xs">#, Estudiante, Apellidos, Nombres, Carrera…</code>
-                    («Estudiante» es el código SIS de 9 dígitos). Se admiten <strong>.csv</strong>, <strong>.xlsx</strong> y <strong>.xls</strong>.
+                    @if ($esListaMesa)
+                        Los estudiantes de este archivo se agregarán solo al examen de mesa seleccionado, no al curso.
+                    @else
+                        Formato esperado: <code class="text-xs">#, Estudiante, Apellidos, Nombres, Carrera…</code>
+                        («Estudiante» es el código SIS de 9 dígitos). Se admiten <strong>.csv</strong>, <strong>.xlsx</strong> y <strong>.xls</strong>.
+                    @endif
                 </p>
 
                 <div
@@ -117,7 +157,8 @@
                     @if ($nuevosConteo > 0)
                         <div class="space-y-3 py-4">
                             <p class="text-sm text-body">
-                                Este curso ya tiene estudiantes registrados. El archivo trae
+                                {{ $esListaMesa ? 'Este examen de mesa ya tiene estudiantes registrados.' : 'Este curso ya tiene estudiantes registrados.' }}
+                                El archivo trae
                                 <strong class="text-heading">{{ $nuevosConteo }}</strong> estudiante(s) nuevo(s)
                                 que se añadirán; los
                                 <strong class="text-heading">{{ $repetidosConteo }}</strong> repetido(s)
@@ -144,7 +185,8 @@
                     @else
                         <div class="space-y-3 py-4">
                             <p class="text-sm text-body">
-                                El archivo no trae estudiantes nuevos: todos ya están en el curso.
+                                El archivo no trae estudiantes nuevos: todos ya están en
+                                {{ $esListaMesa ? 'la lista de este examen de mesa.' : 'el curso.' }}
                                 <strong class="text-heading">No se realizará ningún cambio.</strong>
                             </p>
                         </div>

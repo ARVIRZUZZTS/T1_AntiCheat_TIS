@@ -21,6 +21,7 @@
 namespace App\Services\Examen;
 
 use App\Enums\EstadoEstudianteExamen;
+use App\Enums\TipoExamen;
 use App\Models\ConfiguracionExamenDocente;
 use App\Models\Curso;
 use App\Models\EstudianteExamen;
@@ -110,8 +111,11 @@ class RegistrarExamenService
             $this->guardarNormasPersonalizadas($examen, $datos['normas_personalizadas'] ?? null);
 
             $configuracion = $this->configuraciones->crearPara($examen, $creador);
-            $this->inscribirEstudiantes($examen, $cursos, $configuracion);
-            $this->asignarEstudiantesAAmbientes($examen, $datos);
+
+            if ((string) $datos['tipo_examen'] !== TipoExamen::ExamenDeMesa->value) {
+                $this->inscribirEstudiantes($examen, $cursos, $configuracion);
+                $this->asignarEstudiantesAAmbientes($examen, $datos);
+            }
 
             return $examen;
         });
