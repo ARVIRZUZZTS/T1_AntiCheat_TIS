@@ -23,7 +23,6 @@
         aulaActual: '',
         aulaRegistrada: '',
         ambientes: [],
-        ambienteSeleccionado: '',
         horaRegistro: '',
         materialPermitido: '',
         abrir(datos) {
@@ -37,7 +36,14 @@
             this.aulaActual = datos.aulaActual || datos.aula || '';
             this.aulaRegistrada = datos.aulaRegistrada || '';
             this.ambientes = datos.ambientes || [];
-            this.ambienteSeleccionado = this.ambientes.length ? String(this.ambientes[0].id) : '';
+
+            const idsAmbientes = this.ambientes.map((ambiente) => String(ambiente.id));
+            if (! $store.aulaIngreso) {
+                Alpine.store('aulaIngreso', { id: idsAmbientes[0] || '' });
+            } else if (! idsAmbientes.includes(String($store.aulaIngreso.id))) {
+                $store.aulaIngreso.id = idsAmbientes[0] || '';
+            }
+
             this.horaRegistro = datos.horaRegistro || '';
             this.materialPermitido = datos.materialPermitido || '';
             this.show = true;
@@ -103,7 +109,7 @@
             <template x-if="ambientes.length > 1">
                 <div class="space-y-2">
                     <label class="block text-sm font-medium text-heading">Aula de ingreso</label>
-                    <select x-model="ambienteSeleccionado" class="block w-full rounded-base border border-default bg-neutral-secondary-medium p-2.5 text-sm text-heading">
+                    <select x-model="$store.aulaIngreso.id" class="block w-full rounded-base border border-default bg-neutral-secondary-medium p-2.5 text-sm text-heading">
                         <template x-for="ambiente in ambientes" :key="ambiente.id">
                             <option :value="String(ambiente.id)" x-text="ambiente.nombre"></option>
                         </template>
@@ -116,7 +122,7 @@
                 <x-ui.button
                     variant="default"
                     class="w-full"
-                    @click="$dispatch('confirmar-ingreso', { sis: sis, hora: horaRegistro, ambiente: ambienteSeleccionado }); show = false"
+                    @click="$dispatch('confirmar-ingreso', { sis: sis, hora: horaRegistro, ambiente: $store.aulaIngreso ? $store.aulaIngreso.id : '' }); show = false"
                 >Confirmar ingreso</x-ui.button>
                 <div class="flex gap-[2vh]">
                     <x-ui.button-cancelar class="flex-1" @click="show = false">Cancelar</x-ui.button-cancelar>

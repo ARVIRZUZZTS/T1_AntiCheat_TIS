@@ -21,6 +21,13 @@
 
     if ($this->idExamen > 0) {
         $examen = $this->examen;
+    $ambientesIngreso = $examen->ambientes
+        ->map(fn ($ambiente) => [
+            'id' => (string) $ambiente->id_ambiente,
+            'nombre' => $ambiente->nombre_ambiente,
+        ])
+        ->values()
+        ->all();
     $finExamen = \Carbon\Carbon::parse($examen->hora_inicio)->addMinutes((int) $examen->duracion)->format('H:i');
     $materia = $examen->cursos->sortBy('id_curso')->first()?->nombre_curso ?? '—';
     $materialPermitido = $examen->materialesPermitidos->pluck('descripcion')->implode(', ');
@@ -182,7 +189,7 @@
             'aula' => $aulaAsignada,
             'aulaActual' => $aulaAsignada,
             'aulaRegistrada' => $estudiante['aula_registro'] ?? '—',
-            'ambientes' => $examen->ambientes->map(fn ($ambiente) => ['id' => $ambiente->id_ambiente, 'nombre' => $ambiente->nombre_ambiente])->values()->all(),
+            'ambientes' => $ambientesIngreso,
             'habilitacion' => $estadoVisual === 'rechazado' ? 'No habilitado' : 'Habilitada',
             'horaRegistro' => $horaModal,
             'materialPermitido' => $materialPermitido,
@@ -257,9 +264,12 @@
     $tarjetas = array_merge($tarjetas, $tarjetasIngresados);
     } else {
         $examen = null;
+        $ambientesIngreso = [];
         $filas = [];
         $tarjetas = [];
     }
+
+    $aulaIngresoInicial = $ambientesIngreso[0]['id'] ?? '';
 @endphp
 
 @section('subtitle', $subtituloExamen ?? null)
@@ -270,7 +280,17 @@
      componente compartido, y por eso se quedó sin la hamburguesa cuando se
      agregó ahí (el `@hasSection('header')` del layout hacía que esta vista
      nunca pasara por x-ui.page-header). --}}
-<div class="flex flex-col gap-6 px-[2vh] mt-[2vh]">
+<div
+    class="flex flex-col gap-6 px-[2vh] mt-[2vh]"
+    x-data
+    x-init="
+        if (! $store.aulaIngreso) {
+            Alpine.store('aulaIngreso', { id: @js($aulaIngresoInicial) });
+        } else if (! @js(array_column($ambientesIngreso, 'id')).includes(String($store.aulaIngreso.id))) {
+            $store.aulaIngreso.id = @js($aulaIngresoInicial);
+        }
+    "
+>
     <p class="text-sm text-muted">El ingreso y el monitor se abren 15 min antes del inicio.</p>
     {{-- Los dos avisos se autodescartan a los 4s: antes se quedaban en
          pantalla para siempre hasta la próxima acción. `limpiarMensajes()`
@@ -338,6 +358,21 @@
                     <x-ui.button :variant="$filtro === 'central-riesgos' ? 'default' : 'secondary'" wire:click="filtrar('central-riesgos')">Central de riesgos</x-ui.button>
                 @endif
             </div>
+
+            @if ($modoVista === 'ingreso' && $ambientesIngreso !== [])
+                <div class="flex items-center gap-2 sm:ms-auto">
+                    <label for="monitor-aula-ingreso" class="text-sm font-medium text-heading whitespace-nowrap">Aula</label>
+                    <select
+                        id="monitor-aula-ingreso"
+                        x-model="$store.aulaIngreso.id"
+                        class="block min-w-[10rem] rounded-base border border-default bg-neutral-secondary-medium px-3 py-2 text-sm text-heading focus:border-brand focus:ring-brand"
+                    >
+                        @foreach ($ambientesIngreso as $ambiente)
+                            <option value="{{ $ambiente['id'] }}">{{ $ambiente['nombre'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
         </div>
 
         <div class="mt-4">

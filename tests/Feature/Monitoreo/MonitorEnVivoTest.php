@@ -128,6 +128,28 @@ class MonitorEnVivoTest extends TestCase
         $this->assertSame('presente', $fila['estado_asistencia'], 'Tras ingresar, el reporte lo marca presente.');
     }
 
+    public function test_confirmar_ingreso_guarda_el_aula_seleccionada(): void
+    {
+        $ambiente = Examen::query()
+            ->findOrFail($this->idExamen)
+            ->ambientes()
+            ->first();
+
+        if ($ambiente === null) {
+            $this->markTestSkipped('El examen de prueba no tiene ambientes.');
+        }
+
+        Livewire::test(MonitorEnVivo::class)
+            ->call('confirmarIngreso', self::SIS, null, $ambiente->id_ambiente)
+            ->assertSet('mensajeError', '');
+
+        $this->assertDatabaseHas('registro_asistencia', [
+            'id_examen' => $this->idExamen,
+            'id_estudiante' => self::SIS,
+            'id_ambiente' => $ambiente->id_ambiente,
+        ]);
+    }
+
     public function test_rechazar_y_permitir_cambian_la_habilitacion(): void
     {
         Livewire::test(MonitorEnVivo::class)
