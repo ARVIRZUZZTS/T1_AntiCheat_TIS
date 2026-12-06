@@ -16,7 +16,7 @@ class ListarReporteIngresosIlegalesController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         $examen = (int) $request->query('examen');
-        $curso = $request->query('curso') !== null ? (int) $request->query('curso') : null;
+        $curso = $request->filled('curso') ? (int) $request->query('curso') : null;
 
         return response()->json($this->servicio->ejecutar($examen, $curso)->values());
     }

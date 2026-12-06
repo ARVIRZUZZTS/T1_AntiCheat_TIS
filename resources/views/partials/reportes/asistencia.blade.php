@@ -186,7 +186,7 @@
             this.errorReporte = '';
 
             try {
-                const url = this.endpoint.replace('__EXAMEN__', examen);
+                const url = this.endpoint.replace('__EXAMEN__', examen) + '?curso=' + encodeURIComponent(curso);
                 const response = await fetch(url, {
                     headers: { Accept: 'application/json' },
                     credentials: 'same-origin',

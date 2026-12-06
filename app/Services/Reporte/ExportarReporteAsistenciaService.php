@@ -28,10 +28,14 @@ class ExportarReporteAsistenciaService
 
     public function ejecutar(int $idExamen, ?int $idCurso = null): array
     {
-        $reporte = $this->generar->ejecutar($idExamen);
+        $reporte = $this->generar->ejecutar($idExamen, idCurso: $idCurso);
         $estudiantes = $reporte['estudiantes'];
         $examenModel = $reporte['examen'];
-        $materia = $examenModel->cursos?->sortBy('id_curso')->first()?->nombre_curso ?? 'materia';
+        $cursoSeleccionado = $idCurso === null ? null : $examenModel->cursos->firstWhere('id_curso', $idCurso);
+        $primerCurso = $examenModel->cursos->sortBy('id_curso')->first();
+        $materia = $cursoSeleccionado !== null
+            ? $cursoSeleccionado->nombre_curso
+            : ($primerCurso !== null ? $primerCurso->nombre_curso : 'materia');
         $materiaSlug = Str::slug($materia);
 
         $resumen = [

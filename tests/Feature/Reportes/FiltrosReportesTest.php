@@ -331,6 +331,7 @@ class FiltrosReportesTest extends TestCase
             $tabla->integer('id_estudiante_examen')->primary();
             $tabla->string('sis_estudiante');
             $tabla->integer('id_examen');
+            $tabla->integer('id_curso')->nullable();
             $tabla->string('estado')->nullable();
         });
         Schema::create('registro_asistencia', function (Blueprint $tabla): void {
@@ -350,6 +351,7 @@ class FiltrosReportesTest extends TestCase
             $tabla->string('detalle_motivo')->nullable();
             $tabla->timestamp('fecha_registro')->nullable();
             $tabla->string('tipo_infraccion')->nullable();
+            $tabla->integer('id_estudiante_examen')->nullable();
         });
     }
 }

@@ -123,9 +123,10 @@ class GenerarReporteAsistenciaService
      * @param  int|null  $idDocente  Docente que mira (filtra estudiantes e incidencias si no son todos).
      * @param  bool  $todosLosEstudiantes  true: estudiantes, registros y cursos de
      *                                     todos los docentes del examen (control de aula de un examen compartido).
+     * @param  int|null  $idCurso  Curso por el que se filtra un examen compartido.
      * @return array{examen: Examen, estudiantes: Collection}
      */
-    public function ejecutar(int $idExamen, ?Carbon $ahora = null, ?int $idDocente = null, bool $todosLosEstudiantes = false): array
+    public function ejecutar(int $idExamen, ?Carbon $ahora = null, ?int $idDocente = null, bool $todosLosEstudiantes = false, ?int $idCurso = null): array
     {
         // Docente por el que se filtran estudiantes, registros y cursos. Las
         // reglas y materiales son las del examen, iguales para todos.
@@ -176,6 +177,7 @@ class GenerarReporteAsistenciaService
         $estudiantes = EstudianteExamen::query()
             ->where('id_examen', $examen->id_examen)
             ->when($filtroDocente !== null, fn ($query) => $query->delDocente($filtroDocente))
+            ->when($idCurso !== null, fn ($query) => $query->delCurso($idCurso))
             ->with('estudiante')
             ->get()
             ->map(function (EstudianteExamen $inscripcion) use ($registros, $incidencias, $aulasPorInscripcion, $aulasDelExamen, $docentesPorInscripcion, $creadorDelExamen) {

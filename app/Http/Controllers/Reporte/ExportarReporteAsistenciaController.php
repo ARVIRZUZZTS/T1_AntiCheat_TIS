@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reporte;
 
 use App\Http\Controllers\Controller;
 use App\Services\Reporte\ExportarReporteAsistenciaService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -13,9 +14,9 @@ class ExportarReporteAsistenciaController extends Controller
         private readonly ExportarReporteAsistenciaService $servicio,
     ) {}
 
-    public function exportar(Request $request, int $examen): StreamedResponse|\Illuminate\Http\JsonResponse
+    public function exportar(Request $request, int $examen): StreamedResponse|JsonResponse
     {
-        $curso = $request->query('curso') !== null ? (int) $request->query('curso') : null;
+        $curso = $request->filled('curso') ? (int) $request->query('curso') : null;
         $datos = $this->servicio->ejecutar($examen, $curso);
 
         if (empty($datos['estudiantes'])) {
