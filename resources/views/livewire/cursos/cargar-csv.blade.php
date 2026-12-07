@@ -76,9 +76,54 @@
                     @if ($esListaMesa)
                         Los estudiantes de este archivo se agregarán solo al examen de mesa seleccionado, no al curso.
                     @else
-                        Formato esperado: <code class="text-xs">#, Estudiante, Apellidos, Nombres, Carrera…</code>
-                        («Estudiante» es el código SIS de 9 dígitos). Se admiten <strong>.csv</strong>, <strong>.xlsx</strong> y <strong>.xls</strong>.
+                        Se admiten <strong>.csv</strong>, <strong>.xlsx</strong> y <strong>.xls</strong>.
+                        Solo se leen las columnas <strong>Estudiante</strong>, <strong>Apellidos</strong>,
+                        <strong>Nombres</strong> y <strong>Carrera</strong>; el resto se ignora.
                     @endif
+                </p>
+
+                {{-- Maqueta del formato: mismas columnas y filas que el CSV de ejemplo
+                     (database/seeders/data/estudiantes_150.csv). Las 4 columnas que
+                     se usan van resaltadas; las demás se muestran atenuadas. --}}
+                <div class="mb-3 overflow-x-auto rounded-base border border-default bg-neutral-primary-soft shadow-xs">
+                    <table class="w-full min-w-[36rem] text-left text-xs">
+                        <caption class="sr-only">Ejemplo del formato de archivo de estudiantes</caption>
+                        <thead class="bg-neutral-secondary-soft text-body-subtle">
+                            <tr>
+                                <th scope="col" class="px-3 py-2 font-normal">#</th>
+                                <th scope="col" class="bg-brand-softer px-3 py-2 font-semibold text-fg-brand">Estudiante</th>
+                                <th scope="col" class="bg-brand-softer px-3 py-2 font-semibold text-fg-brand">Apellidos</th>
+                                <th scope="col" class="bg-brand-softer px-3 py-2 font-semibold text-fg-brand">Nombres</th>
+                                <th scope="col" class="bg-brand-softer px-3 py-2 font-semibold text-fg-brand">Carrera</th>
+                                <th scope="col" class="px-3 py-2 font-normal">1er PARCIAL</th>
+                                <th scope="col" class="px-3 py-2 font-normal">2do PARCIAL</th>
+                                <th scope="col" class="px-3 py-2 font-normal">Examen Final</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-body">
+                            @foreach ([
+                                ['1', '971000001', 'Quispe', 'Maria'],
+                                ['2', '971000002', 'Mamani', 'Carlos'],
+                                ['3', '971000003', 'Flores', 'Ana'],
+                            ] as $fila)
+                                <tr @class(['border-b border-default' => ! $loop->last])>
+                                    <td class="px-3 py-1.5 text-body-subtle">{{ $fila[0] }}</td>
+                                    <td class="bg-brand-softer px-3 py-1.5 font-medium text-heading">{{ $fila[1] }}</td>
+                                    <td class="bg-brand-softer px-3 py-1.5">{{ $fila[2] }}</td>
+                                    <td class="bg-brand-softer px-3 py-1.5">{{ $fila[3] }}</td>
+                                    <td class="bg-brand-softer px-3 py-1.5">Ingenieria de Sistemas</td>
+                                    <td class="px-3 py-1.5 text-body-subtle"></td>
+                                    <td class="px-3 py-1.5 text-body-subtle"></td>
+                                    <td class="px-3 py-1.5 text-body-subtle"></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="mb-4 text-xs text-body-subtle">
+                    «Estudiante» es el código SIS de <strong>9 dígitos</strong> (obligatorio).
+                    Las columnas de parciales, notas y las demás se ignoran al cargar.
                 </p>
 
                 <div
