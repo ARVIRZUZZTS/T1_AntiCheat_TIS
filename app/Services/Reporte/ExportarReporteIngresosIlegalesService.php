@@ -6,6 +6,7 @@
  * @author  Alex Candia <alex.leonar.candia@gmail.com>
  *
  * @created 2026-10-23
+ *
  * @updated 2026-10-23
  *
  * @description Exporta el reporte de intentos no autorizados usando el
@@ -33,7 +34,11 @@ class ExportarReporteIngresosIlegalesService
         $resumen = $this->listar->resumen($idExamen, $idCurso);
 
         $examenModel = Examen::with('cursos')->find($idExamen);
-        $materia = $examenModel?->cursos?->sortBy('id_curso')->first()?->nombre_curso ?? 'materia';
+        $cursoSeleccionado = $idCurso === null ? null : $examenModel?->cursos->firstWhere('id_curso', $idCurso);
+        $primerCurso = $examenModel?->cursos->sortBy('id_curso')->first();
+        $materia = $cursoSeleccionado !== null
+            ? $cursoSeleccionado->nombre_curso
+            : ($primerCurso !== null ? $primerCurso->nombre_curso : 'materia');
         $materiaSlug = Str::slug($materia);
 
         $hojas = [

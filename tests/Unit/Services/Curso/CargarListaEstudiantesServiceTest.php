@@ -95,6 +95,18 @@ class CargarListaEstudiantesServiceTest extends TestCase
         return new UploadedFile($path, 'lista.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true);
     }
 
+    private function archivoCsv(array $filas, array $encabezado = ['SIS', 'Nombres', 'Apellidos', 'Carrera']): UploadedFile
+    {
+        $lineas = [implode(',', $encabezado)];
+        foreach ($filas as $fila) {
+            $lineas[] = implode(',', $fila);
+        }
+        $path = tempnam(sys_get_temp_dir(), 'csv');
+        file_put_contents($path, implode("\n", $lineas));
+
+        return new UploadedFile($path, 'lista.csv', 'text/csv', null, true);
+    }
+
     private function servicio(): CargarListaEstudiantesService
     {
         return new CargarListaEstudiantesService(app(AsegurarCursoEditableService::class));
@@ -121,6 +133,62 @@ class CargarListaEstudiantesServiceTest extends TestCase
         $this->assertDatabaseHas('estudiante', ['sis_estudiante' => '100000001', 'nombre_estudiante' => 'Ana']);
         $this->assertDatabaseHas('estudiante_curso', ['sis_estudiante' => '100000001', 'id_curso' => self::CURSO]);
         $this->assertDatabaseHas('estudiante_examen', ['sis_estudiante' => '100000001', 'id_examen' => self::EXAMEN]);
+    }
+
+    public function test_previsualizar_mesa_cuenta_solo_inscritos_del_examen(): void
+    {
+        DB::table('estudiante')->insert([
+            'sis_estudiante' => '100000007',
+            'nombre_estudiante' => 'Ana',
+            'apellido_estudiante' => 'Perez',
+        ]);
+        DB::table('estudiante_examen')->insert([
+            'id_estudiante_examen' => 910101,
+            'sis_estudiante' => '100000007',
+            'id_examen' => self::EXAMEN,
+            'id_curso' => self::CURSO,
+            'estado' => 'habilitado',
+        ]);
+
+        $archivo = $this->archivoCsv([
+            ['100000007', 'Ana', 'Perez', 'Sistemas'],
+            ['100000008', 'Luis', 'Gomez', 'Industrial'],
+        ]);
+
+        $previa = $this->servicio()->previsualizarMesa(
+            $this->curso(),
+            Examen::findOrFail(self::EXAMEN),
+            $archivo
+        );
+
+        $this->assertSame(1, $previa->nuevos);
+        $this->assertSame(1, $previa->repetidos);
+    }
+
+    public function test_ejecutar_mesa_solo_inscribe_en_el_examen(): void
+    {
+        $archivo = $this->archivoCsv([
+            ['100000008', 'Luis', 'Gomez', 'Industrial'],
+        ]);
+
+        $resultado = $this->servicio()->ejecutarMesa(
+            $this->curso(),
+            Examen::findOrFail(self::EXAMEN),
+            $archivo,
+            self::DOCENTE
+        );
+
+        $this->assertSame(1, $resultado->estudianteExamenesCreados);
+        $this->assertSame(0, $resultado->inscripcionesNuevas);
+        $this->assertDatabaseHas('estudiante_examen', [
+            'sis_estudiante' => '100000008',
+            'id_examen' => self::EXAMEN,
+            'id_curso' => self::CURSO,
+        ]);
+        $this->assertDatabaseMissing('estudiante_curso', [
+            'sis_estudiante' => '100000008',
+            'id_curso' => self::CURSO,
+        ]);
     }
 
     public function test_tramposo_se_cuenta_y_queda_deshabilitado(): void

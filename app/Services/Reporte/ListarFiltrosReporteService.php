@@ -193,7 +193,19 @@ class ListarFiltrosReporteService
                     ->whereColumn('riesgo.id_examen', 'examen.id_examen')
                     ->where(fn ($curso) => $curso
                         ->whereColumn('riesgo.id_curso', 'examen_curso.id_curso')
-                        ->orWhereNull('riesgo.id_curso')))
+                        ->orWhere(fn ($legacy) => $legacy
+                            ->whereNull('riesgo.id_curso')
+                            ->where(fn ($origen) => $origen
+                                ->whereExists(fn ($inscripcion) => $inscripcion
+                                    ->select(DB::raw('1'))
+                                    ->from('estudiante_examen as ee')
+                                    ->whereColumn('ee.id_estudiante_examen', 'riesgo.id_estudiante_examen')
+                                    ->whereColumn('ee.id_curso', 'examen_curso.id_curso'))
+                                ->orWhereNotExists(fn ($otroCurso) => $otroCurso
+                                    ->select(DB::raw('1'))
+                                    ->from('examen_curso as otro')
+                                    ->whereColumn('otro.id_examen', 'examen.id_examen')
+                                    ->whereColumn('otro.id_curso', '<>', 'examen_curso.id_curso'))))))
             )
             ->select(
                 'examen_curso.id_curso',

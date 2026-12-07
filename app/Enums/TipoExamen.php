@@ -27,6 +27,8 @@ enum TipoExamen: string
 
     case SegundaInstancia = 'segunda instancia';
 
+    case ExamenDeMesa = 'examen de mesa';
+
     case Otro = 'otro';
 
     /**
@@ -40,6 +42,7 @@ enum TipoExamen: string
             self::ExamenSegundoParcial => 'Examen segundo parcial',
             self::ExamenFinal => 'Examen final',
             self::SegundaInstancia => 'Segunda instancia',
+            self::ExamenDeMesa => 'Examen de mesa',
             self::Otro => 'Otro',
         };
     }

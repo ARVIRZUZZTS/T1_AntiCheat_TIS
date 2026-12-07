@@ -528,6 +528,30 @@ class RegistrarExamenTest extends TestCase
         $this->assertCount(3, $ids->unique());
     }
 
+    public function test_examen_de_mesa_no_hereda_estudiantes_del_curso(): void
+    {
+        DB::table('estudiante')->insert([
+            'sis_estudiante' => '90030201',
+            'nombre_estudiante' => 'Estudiante',
+            'apellido_estudiante' => 'De Mesa',
+            'carrera' => 'Sistemas',
+        ]);
+        DB::table('estudiante_curso')->insert([
+            'sis_estudiante' => '90030201',
+            'id_curso' => self::ID_CURSO,
+        ]);
+
+        $this->post(route('cursos.examenes.store', self::ID_CURSO), $this->datosValidos([
+            'tipo_examen' => 'examen de mesa',
+        ]))->assertRedirect(route('examenes', ['curso' => self::ID_CURSO]));
+
+        $examen = Examen::query()->where('creador', self::ID_DOCENTE)->firstOrFail();
+
+        $this->assertDatabaseMissing('estudiante_examen', [
+            'id_examen' => $examen->id_examen,
+        ]);
+    }
+
     public function test_crea_un_solo_examen_para_varios_cursos(): void
     {
         $estudiantes = [

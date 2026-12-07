@@ -49,6 +49,7 @@ class ExamenMonitoreoController extends Controller
         $reporte = $servicio->ejecutar(
             $idExamen,
             idDocente: $idDocente,
+            idCurso: $request->filled('curso') ? (int) $request->query('curso') : null,
         );
         $examen = $reporte['examen'];
 

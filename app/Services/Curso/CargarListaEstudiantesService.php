@@ -112,6 +112,45 @@ class CargarListaEstudiantesService
     }
 
     /**
+     * Previsualiza una lista de mesa contra un examen: cuenta los códigos SIS
+     * que aún no están en la lista de ese examen y los que ya están, sin
+     * escribir en la base.
+     */
+    public function previsualizarMesa(Curso $curso, Examen $examen, UploadedFile $archivo): CargarListaPrevia
+    {
+        [, $sisList] = $this->procesarArchivo($curso, $archivo);
+
+        $existentes = DB::table('estudiante_examen')
+            ->where('id_examen', $examen->id_examen)
+            ->whereIn('sis_estudiante', $sisList)
+            ->distinct()
+            ->pluck('sis_estudiante')
+            ->all();
+
+        return new CargarListaPrevia(
+            nuevos: count($sisList) - count($existentes),
+            repetidos: count($existentes),
+        );
+    }
+
+    /**
+     * Ejecuta la carga de una lista de mesa: crea los estudiantes que faltan y
+     * los inscribe solo en el examen elegido. No modifica `estudiante_curso`.
+     */
+    public function ejecutarMesa(
+        Curso $curso,
+        Examen $examen,
+        UploadedFile $archivo,
+        ?int $idUsuarioModificador = null,
+    ): CargarListaEstudiantesResultado {
+        set_time_limit(300);
+
+        [$clasificadas, $sisList, $columnas] = $this->procesarArchivo($curso, $archivo);
+
+        return $this->persistirMesa($curso, $examen, $clasificadas, $sisList, $columnas, $idUsuarioModificador);
+    }
+
+    /**
      * Valida el archivo, lo lee y clasifica sus filas. Es el paso común de
      * `previsualizar` y `ejecutar`: devuelve las filas clasificadas, la lista
      * de códigos SIS válidos únicos y los índices de columnas.
@@ -457,6 +496,81 @@ class CargarListaEstudiantesService
     }
 
     /**
+     * Escribe la lista de mesa: crea estudiantes y sus filas en
+     * `estudiante_examen` para el examen elegido, sin tocar `estudiante_curso`.
+     *
+     * @param  array{validos: array<string, array<int, string>>, invalidos: list<string>, duplicados: list<string>}  $clasificadas  Filas clasificadas.
+     * @param  list<string>  $sisList  Códigos SIS válidos únicos.
+     * @param  array{sis: int, nombre: ?int, apellido: ?int, carrera: ?int}  $columnas  Índices de columnas.
+     */
+    private function persistirMesa(
+        Curso $curso,
+        Examen $examen,
+        array $clasificadas,
+        array $sisList,
+        array $columnas,
+        ?int $idUsuarioModificador,
+    ): CargarListaEstudiantesResultado {
+        $validos = $clasificadas['validos'];
+        $examen->loadMissing('configuracionesDocentes');
+
+        return DB::transaction(function () use (
+            $curso,
+            $examen,
+            $validos,
+            $sisList,
+            $columnas,
+            $idUsuarioModificador,
+            $clasificadas,
+        ): CargarListaEstudiantesResultado {
+            $existentesEstudiantes = array_flip(
+                Estudiante::query()->whereIn('sis_estudiante', $sisList)->pluck('sis_estudiante')->all()
+            );
+
+            $existentesExamen = array_flip(
+                DB::table('estudiante_examen')
+                    ->where('id_examen', $examen->id_examen)
+                    ->whereIn('sis_estudiante', $sisList)
+                    ->pluck('sis_estudiante')
+                    ->all()
+            );
+
+            $trampososSet = array_flip(
+                CentralRiesgo::query()
+                    ->whereIn('sis_estudiante', $sisList)
+                    ->where('tipo_infraccion', TipoInfraccion::Tramposo->value)
+                    ->pluck('sis_estudiante')
+                    ->all()
+            );
+
+            $estudiantesNuevos = $this->insertarEstudiantes($validos, $sisList, $existentesEstudiantes, $columnas);
+            $estudianteExamenesCreados = $this->insertarEstudianteExamenesMesa(
+                $curso,
+                $examen,
+                $sisList,
+                $existentesExamen,
+                $trampososSet,
+                $idUsuarioModificador,
+            );
+
+            $deshabilitados = count(array_intersect($sisList, array_keys($trampososSet)));
+
+            return new CargarListaEstudiantesResultado(
+                totalFilas: count($sisList),
+                estudiantesNuevos: $estudiantesNuevos,
+                inscripcionesNuevas: 0,
+                yaInscritos: count($existentesExamen),
+                tramposos: $deshabilitados,
+                estudianteExamenesCreados: $estudianteExamenesCreados,
+                habilitados: count($sisList) - $deshabilitados,
+                deshabilitados: $deshabilitados,
+                sisDuplicadosEnArchivo: $clasificadas['duplicados'],
+                sisInvalidos: $clasificadas['invalidos'],
+            );
+        });
+    }
+
+    /**
      * Inserta en lote los estudiantes que aún no existen en `estudiante`.
      *
      * @param  array<string, array<int, string>>  $validos  Filas válidas por SIS.
@@ -587,6 +701,62 @@ class CargarListaEstudiantesService
             }
         }
 
+        return $this->insertarFilasEstudianteExamen($filasExamen);
+    }
+
+    /**
+     * Crea las filas de `estudiante_examen` de una lista de mesa solo para el
+     * examen elegido.
+     *
+     * @param  list<string>  $sisList  Códigos SIS válidos únicos.
+     * @param  array<string, int>  $existentes  SIS ya presentes en el examen.
+     * @param  array<string, int>  $trampososSet  SIS reportados como tramposos.
+     */
+    private function insertarEstudianteExamenesMesa(
+        Curso $curso,
+        Examen $examen,
+        array $sisList,
+        array $existentes,
+        array $trampososSet,
+        ?int $idUsuarioModificador,
+    ): int {
+        $idConfiguracion = $this->idConfiguracionDelDocente($examen, (int) $curso->sis_doc)
+            ?? $this->idConfiguracionDelDocente($examen, (int) $examen->creador);
+
+        $ahora = now()->toDateTimeString();
+        $filasExamen = [];
+
+        foreach ($sisList as $sis) {
+            if (isset($existentes[$sis])) {
+                continue;
+            }
+
+            $esTramposo = isset($trampososSet[$sis]);
+
+            $filasExamen[] = [
+                'sis_estudiante' => $sis,
+                'id_examen' => $examen->id_examen,
+                'id_curso' => $curso->id_curso,
+                'id_configuracion_examen' => $idConfiguracion,
+                'estado' => $esTramposo
+                    ? EstadoEstudianteExamen::Deshabilitado->value
+                    : EstadoEstudianteExamen::Habilitado->value,
+                'motivo' => $esTramposo ? self::MOTIVO_TRAMPOSO : null,
+                'modificado_por' => $esTramposo ? $idUsuarioModificador : null,
+                'fecha_modificacion' => $esTramposo ? $ahora : null,
+            ];
+        }
+
+        return $this->insertarFilasEstudianteExamen($filasExamen);
+    }
+
+    /**
+     * Asigna ids y guarda las filas de `estudiante_examen` calculadas.
+     *
+     * @param  list<array<string, mixed>>  $filasExamen  Filas sin id.
+     */
+    private function insertarFilasEstudianteExamen(array $filasExamen): int
+    {
         if ($filasExamen === []) {
             return 0;
         }

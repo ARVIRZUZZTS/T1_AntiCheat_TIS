@@ -294,6 +294,7 @@ class ListadoExamenesVistaTest extends TestCase
             'examen segundo parcial' => 'Examen segundo parcial',
             'examen final' => 'Examen final',
             'segunda instancia' => 'Segunda instancia',
+            'examen de mesa' => 'Examen de mesa',
             'otro' => 'Otro',
         ], TipoExamen::opciones());
 
