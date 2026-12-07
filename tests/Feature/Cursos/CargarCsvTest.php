@@ -148,7 +148,7 @@ class CargarCsvTest extends TestCase
             ->set('archivo', $this->archivoCsv())
             ->set('mensajeError', 'error previo')
             ->set('mensajeExito', 'exito previo')
-            ->set('cursoId', null)
+            ->set('cursoId', '')
             ->assertSet('archivo', null)
             ->assertSet('mensajeError', '')
             ->assertSet('mensajeExito', '');
@@ -170,19 +170,16 @@ class CargarCsvTest extends TestCase
                 .'Duplicados en el archivo: 0. Filas omitidas: 0.');
     }
 
-    public function test_checkbox_de_lista_de_mesa_solo_aparece_si_el_curso_tiene_estudiantes(): void
+    public function test_checkbox_de_lista_de_mesa_aparece_aunque_el_curso_no_tenga_estudiantes(): void
     {
+        $this->crearExamenMesa();
         $docente = Usuario::findOrFail(self::DOCENTE);
 
         Livewire::actingAs($docente)
             ->test(CargarCsv::class, ['curso' => Curso::findOrFail(self::CURSO)])
-            ->assertDontSee('Es una lista de mesa');
-
-        $this->inscribirEstudianteEnCurso('910200009');
-
-        Livewire::actingAs($docente)
-            ->test(CargarCsv::class, ['curso' => Curso::findOrFail(self::CURSO)])
-            ->assertSee('Es una lista de mesa');
+            ->assertSee('Es una lista de mesa')
+            ->set('esListaMesa', true)
+            ->assertSee('Examen de mesa');
     }
 
     public function test_lista_de_mesa_requiere_examen_seleccionado(): void

@@ -48,13 +48,21 @@ class CargarCsv extends Component
      */
     public array $cursos = [];
 
-    public ?int $cursoId = null;
-
-    public bool $cursoConEstudiantes = false;
+    /**
+     * Curso elegido: `''` (no `null`) para que el `wire:model` empuje un
+     * valor que coincide con la opción placeholder del selector y no deje
+     * todos los `<option>` sin marcar (Alpine `updateSelect` con `null`
+     * genera `["null"]` y el navegador muestra el primer curso real).
+     */
+    public string $cursoId = '';
 
     public bool $esListaMesa = false;
 
-    public ?int $examenMesaId = null;
+    /**
+     * Id del examen de mesa elegido, vacío mientras no se seleccione uno
+     * (mismo motivo que `cursoId`: el placeholder del selector).
+     */
+    public string $examenMesaId = '';
 
     /** @var array<int, string> */
     public array $examenesMesa = [];
@@ -87,12 +95,12 @@ class CargarCsv extends Component
         if ($curso !== null && $curso->exists) {
             Gate::authorize('gestionar', $curso);
             $this->asegurarCursoActivo($curso, 'curso');
-            $this->cursoId = (int) $curso->id_curso;
+            $this->cursoId = (string) $curso->id_curso;
         } elseif (count($this->cursos) === 1) {
             // Con un solo curso disponible el navegador puede marcarlo como
-            // seleccionado sin disparar `change`, dejando cursoId en null y sin
+            // seleccionado sin disparar `change`, dejando cursoId vacío y sin
             // mostrar la zona de carga. Se auto-selecciona para evitarlo.
-            $this->cursoId = (int) array_key_first($this->cursos);
+            $this->cursoId = (string) array_key_first($this->cursos);
             $this->updatedCursoId();
         }
 
@@ -116,10 +124,9 @@ class CargarCsv extends Component
         $this->nuevosConteo = 0;
         $this->repetidosConteo = 0;
         $this->esListaMesa = false;
-        $this->examenMesaId = null;
+        $this->examenMesaId = '';
 
-        if ($this->cursoId === null) {
-            $this->cursoConEstudiantes = false;
+        if ($this->cursoId === '') {
             $this->examenesMesa = [];
 
             return;
@@ -143,7 +150,7 @@ class CargarCsv extends Component
         $this->repetidosConteo = 0;
 
         if (! $this->esListaMesa) {
-            $this->examenMesaId = null;
+            $this->examenMesaId = '';
         }
     }
 
@@ -448,7 +455,7 @@ class CargarCsv extends Component
      */
     private function cursoSeleccionado(): ?Curso
     {
-        if ($this->cursoId === null || ! array_key_exists($this->cursoId, $this->cursos)) {
+        if ($this->cursoId === '' || ! array_key_exists($this->cursoId, $this->cursos)) {
             return null;
         }
 
@@ -470,20 +477,16 @@ class CargarCsv extends Component
         $curso = $this->cursoSeleccionado();
 
         if ($curso === null) {
-            $this->cursoConEstudiantes = false;
             $this->examenesMesa = [];
-            $this->examenMesaId = null;
+            $this->examenMesaId = '';
 
             return;
         }
 
-        $this->cursoConEstudiantes = $this->cursoTieneEstudiantes($curso);
-        $this->examenesMesa = $this->cursoConEstudiantes
-            ? $this->examenesMesaDelCurso($curso)
-            : [];
+        $this->examenesMesa = $this->examenesMesaDelCurso($curso);
 
-        if ($this->examenMesaId !== null && ! array_key_exists($this->examenMesaId, $this->examenesMesa)) {
-            $this->examenMesaId = null;
+        if ($this->examenMesaId !== '' && ! array_key_exists($this->examenMesaId, $this->examenesMesa)) {
+            $this->examenMesaId = '';
         }
     }
 
@@ -509,7 +512,7 @@ class CargarCsv extends Component
     {
         $curso = $this->cursoSeleccionado();
 
-        if ($curso === null || $this->examenMesaId === null) {
+        if ($curso === null || $this->examenMesaId === '') {
             return null;
         }
 
@@ -554,7 +557,7 @@ class CargarCsv extends Component
     private function asegurarCursoValido(?Curso $curso): void
     {
         if ($curso === null) {
-            $this->cursoId = null;
+            $this->cursoId = '';
 
             throw ValidationException::withMessages([
                 'cursoId' => 'Debe seleccionar un curso válido.',

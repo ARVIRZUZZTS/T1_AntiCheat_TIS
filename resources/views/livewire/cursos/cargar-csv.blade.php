@@ -19,11 +19,11 @@
                     wire:model.live="cursoId"
                     :options="$cursos"
                     :selected="$cursoId"
-                    placeholder="Selecciona un curso"
+                        placeholder="Seleccionar Curso"
                     :error="$errors->first('cursoId')"
                 />
 
-                @if ($cursoId && $cursoConEstudiantes)
+                @if ($cursoId)
                     <div class="mt-4 border-t border-default pt-4">
                         <x-ui.checkbox
                             id="esListaMesa"
@@ -48,7 +48,7 @@
                                         wire:model.live="examenMesaId"
                                         :options="$examenesMesa"
                                         :selected="$examenMesaId"
-                                        placeholder="Selecciona un examen de mesa"
+                    placeholder="Seleccionar Examen de Mesa"
                                         :error="$errors->first('examenMesaId')"
                                     />
                                 </div>
