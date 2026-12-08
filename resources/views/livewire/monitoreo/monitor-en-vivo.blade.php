@@ -26,6 +26,10 @@
       (tipo, materia, fecha y hora) pasa de la cabecera, donde se cortaba en
       mobile, a un titulo arriba del aviso de los 15 minutos. El aviso solo se
       muestra mientras el examen todavia no se abre.
+    - 2026-12-08  [Valery D. Ortuno P]  style: en mobile la barra fija deja
+      solo el buscador y los filtros (el nombre ya esta en la cabecera).
+    - 2026-12-08  [Valery D. Ortuno P]  feat: el Monitor suma los filtros
+      Habilitados y Deshabilitados en la misma fila.
 --}}
 
 @section('title', $modoVista === 'monitor' ? 'Monitor en vivo' : 'Registro de ingresos')
@@ -348,7 +352,9 @@
              un script que ocultaba filas ya pintadas, por eso la página
              traía los 50 inscritos de una sola vez. --}}
         <div class="barra-fija flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3 max-lg:-mx-6 max-lg:-mt-6 max-lg:-mb-3 max-lg:rounded-t-base max-lg:bg-neutral-primary-soft max-lg:px-6 max-lg:pt-6 max-lg:pb-3">
-            <h2 class="text-lg font-semibold text-heading sm:shrink-0">{{ $modoVista === 'monitor' ? 'Monitor en vivo' : 'Registro de ingresos' }}</h2>
+            {{-- En mobile la barra es fija y la cabecera ya dice el nombre: se
+                 oculta para que no se vea doble al bajar. --}}
+            <h2 class="text-lg font-semibold text-heading sm:shrink-0 max-lg:hidden">{{ $modoVista === 'monitor' ? 'Monitor en vivo' : 'Registro de ingresos' }}</h2>
 
             <div class="flex-1 min-w-0 sm:min-w-[280px] relative">
                 {{-- Sin botón "Buscar": filtra solo con lo que se escribe
@@ -381,6 +387,8 @@
                 <div class="flex min-w-0 max-w-full gap-2 overflow-x-auto *:shrink-0 *:whitespace-nowrap">
                     <x-ui.button :variant="$filtro === 'todos' ? 'default' : 'secondary'" wire:click="filtrar('todos')">Todos</x-ui.button>
                     <x-ui.button :variant="$filtro === 'pendientes' ? 'default' : 'secondary'" wire:click="filtrar('pendientes')">Pendientes</x-ui.button>
+                    <x-ui.button :variant="$filtro === 'habilitados' ? 'default' : 'secondary'" wire:click="filtrar('habilitados')">Habilitados</x-ui.button>
+                    <x-ui.button :variant="$filtro === 'deshabilitados' ? 'default' : 'secondary'" wire:click="filtrar('deshabilitados')">Deshabilitados</x-ui.button>
                     <x-ui.button :variant="$filtro === 'central-riesgos' ? 'default' : 'secondary'" wire:click="filtrar('central-riesgos')">Central de riesgos</x-ui.button>
                 </div>
             @endif
