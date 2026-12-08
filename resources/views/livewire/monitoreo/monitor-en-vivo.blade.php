@@ -2,6 +2,7 @@
     @file    monitor-en-vivo.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
     @updated 2026-11-29
+    @updated 2026-12-08
 
     Vista del monitor y registro de ingresos con modales para sus acciones.
     Los eventos de los modales son atendidos por el componente MonitorEnVivo.
@@ -11,6 +12,20 @@
     - [T1] Encabezado y acceso al registro de incidencias.
     - [Diego Tejerina] Búsqueda y diseño adaptable.
     - [Valery D. Ortuno P] Modales de incidencia y ajustes móviles.
+    - 2026-12-08  [Valery D. Ortuno P]  feat: tiempo real. Mientras el examen
+      esta abierto, cada 5 s se llama a verificarCambios(); la lista solo se
+      vuelve a dibujar si hubo ingresos, incidencias o cambios de estado. Sin
+      examen abierto, cada 30 s revisa si alguno ya se abrio.
+    - 2026-12-08  [Valery D. Ortuno P]  fix: Ingreso ya no muestra los filtros
+      Todos / Habilitados / Deshabilitados (ahi no hay lista, solo busqueda).
+    - 2026-12-08  [Valery D. Ortuno P]  fix: el aula de ingreso elegida se
+      recuerda al recargar la pagina (si es una de las aulas del examen). El
+      selector "Aula" de la pagina deja lugar a la flecha (en mobile tapaba
+      el nombre del aula) y tambien guarda el aula elegida.
+    - 2026-12-08  [Valery D. Ortuno P]  style: el examen que se controla
+      (tipo, materia, fecha y hora) pasa de la cabecera, donde se cortaba en
+      mobile, a un titulo arriba del aviso de los 15 minutos. El aviso solo se
+      muestra mientras el examen todavia no se abre.
 --}}
 
 @section('title', $modoVista === 'monitor' ? 'Monitor en vivo' : 'Registro de ingresos')
@@ -46,12 +61,6 @@
     $descripcionExamen = collect([$tipoExamen, $fechaHoraExamen])
         ->filter()
         ->implode(' · ');
-
-    $subtituloExamen = collect([
-        $tipoExamen,
-        $materia,
-        $fechaHoraExamen,
-    ])->filter()->implode(' · ');
 
     $formatearAulas = static function (?string $aulas): string {
         $lista = collect(explode(',', (string) $aulas))
@@ -272,7 +281,6 @@
     $aulaIngresoInicial = $ambientesIngreso[0]['id'] ?? '';
 @endphp
 
-@section('subtitle', $subtituloExamen ?? null)
 
 {{-- El título y el subtítulo los pinta x-ui.page-header (layouts/app.blade.php),
      igual que materia-estudiantes.blade.php: esta vista tenía su propio
@@ -284,14 +292,31 @@
     class="flex flex-col gap-6 px-[2vh] mt-[2vh]"
     x-data
     x-init="
+        const idsAulas = @js(array_map('strval', array_column($ambientesIngreso, 'id')));
+        let aulaGuardada = '';
+        try { aulaGuardada = localStorage.getItem('aulaIngreso') || ''; } catch (e) {}
+        const aulaInicial = idsAulas.includes(aulaGuardada) ? aulaGuardada : @js((string) $aulaIngresoInicial);
         if (! $store.aulaIngreso) {
-            Alpine.store('aulaIngreso', { id: @js($aulaIngresoInicial) });
-        } else if (! @js(array_column($ambientesIngreso, 'id')).includes(String($store.aulaIngreso.id))) {
-            $store.aulaIngreso.id = @js($aulaIngresoInicial);
+            Alpine.store('aulaIngreso', { id: aulaInicial });
+        } else if (! idsAulas.includes(String($store.aulaIngreso.id))) {
+            $store.aulaIngreso.id = aulaInicial;
         }
     "
 >
-    <p class="text-sm text-muted">El ingreso y el monitor se abren 15 min antes del inicio.</p>
+    {{-- Examen que se esta controlando, como titulo de la pagina (antes iba
+         de subtitulo en la cabecera y en mobile se cortaba). --}}
+    <div class="space-y-0.5">
+        @isset($tipoExamen)
+            <h2 class="text-base font-semibold text-heading break-words">{{ collect([$tipoExamen, $materia])->filter()->implode(' · ') }}</h2>
+            @if ($fechaHoraExamen !== '')
+                <p class="text-sm text-body">{{ $fechaHoraExamen }}</p>
+            @endif
+        @endisset
+        {{-- Solo mientras el examen todavia no se abre. --}}
+        @unless ($this->idExamen > 0 && in_array($this->estadoAcceso(), ['registro_abierto', 'en_curso']))
+            <p class="text-sm text-muted">El ingreso y el monitor se abren 15 min antes del inicio.</p>
+        @endunless
+    </div>
     {{-- Los dos avisos se autodescartan a los 4s: antes se quedaban en
          pantalla para siempre hasta la próxima acción. `limpiarMensajes()`
          siempre vacía los dos mensajes ANTES de fijar uno nuevo (ver
@@ -311,6 +336,9 @@
     @endif
 
     @if ($this->idExamen > 0 && in_array($this->estadoAcceso(), ['registro_abierto', 'en_curso']))
+    {{-- Tiempo real: revisa cada 5 s si hubo cambios en el examen (consulta
+         liviana); solo redibuja cuando los hay. --}}
+    <div wire:poll.5s="verificarCambios" class="hidden" aria-hidden="true"></div>
     <div class="bg-neutral-primary-soft border border-default rounded-base shadow-xs p-6">
         {{-- Una sola fila: título de la tabla, buscador y filtros, en ese
              orden. El buscador crece para ocupar el hueco (`flex-1`) y
@@ -347,17 +375,15 @@
                 @endif
             </div>
 
-            <div class="flex min-w-0 max-w-full gap-2 overflow-x-auto *:shrink-0 *:whitespace-nowrap">
-                @if ($modoVista === 'ingreso')
-                    <x-ui.button :variant="$filtro === 'todos' ? 'default' : 'secondary'" wire:click="filtrar('todos')">Todos</x-ui.button>
-                    <x-ui.button :variant="$filtro === 'habilitados' ? 'default' : 'secondary'" wire:click="filtrar('habilitados')">Habilitados</x-ui.button>
-                    <x-ui.button :variant="$filtro === 'deshabilitados' ? 'default' : 'secondary'" wire:click="filtrar('deshabilitados')">Deshabilitados</x-ui.button>
-                @else
+            {{-- Ingreso no muestra lista (solo resultados de busqueda), asi que
+                 los filtros quedan solo en el Monitor. --}}
+            @if ($modoVista === 'monitor')
+                <div class="flex min-w-0 max-w-full gap-2 overflow-x-auto *:shrink-0 *:whitespace-nowrap">
                     <x-ui.button :variant="$filtro === 'todos' ? 'default' : 'secondary'" wire:click="filtrar('todos')">Todos</x-ui.button>
                     <x-ui.button :variant="$filtro === 'pendientes' ? 'default' : 'secondary'" wire:click="filtrar('pendientes')">Pendientes</x-ui.button>
                     <x-ui.button :variant="$filtro === 'central-riesgos' ? 'default' : 'secondary'" wire:click="filtrar('central-riesgos')">Central de riesgos</x-ui.button>
-                @endif
-            </div>
+                </div>
+            @endif
 
             @if ($modoVista === 'ingreso' && $ambientesIngreso !== [])
                 <div class="flex items-center gap-2 sm:ms-auto">
@@ -365,7 +391,8 @@
                     <select
                         id="monitor-aula-ingreso"
                         x-model="$store.aulaIngreso.id"
-                        class="block min-w-[10rem] rounded-base border border-default bg-neutral-secondary-medium px-3 py-2 text-sm text-heading focus:border-brand focus:ring-brand"
+                        @change="try { localStorage.setItem('aulaIngreso', $store.aulaIngreso.id) } catch (e) {}"
+                        class="block min-w-[10rem] truncate rounded-base border border-default bg-neutral-secondary-medium py-2 ps-3 pe-10 text-sm text-heading focus:border-brand focus:ring-brand"
                     >
                         @foreach ($ambientesIngreso as $ambiente)
                             <option value="{{ $ambiente['id'] }}">{{ $ambiente['nombre'] }}</option>
@@ -461,6 +488,9 @@
     </div>
 
     @else
+        {{-- Sin examen abierto: cada 30 s revisa si alguno ya entro en su
+             horario y, si es asi, lo muestra sin recargar la pagina. --}}
+        <div wire:poll.30s="verificarApertura" class="hidden" aria-hidden="true"></div>
         <p class="text-center text-base font-bold text-body py-6">No hay ningún examen en curso.</p>
     @endif
 
