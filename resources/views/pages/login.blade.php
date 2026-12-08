@@ -6,6 +6,7 @@
     @description Pantalla de inicio de sesión.
     @updated 2026-11-07
     @updated 2026-11-08
+    @updated 2026-12-05
     @updated 2026-12-08
     @author Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
     @changelog
@@ -14,6 +15,9 @@
     - 2026-11-08  [Valery D. Ortuno P]  fix: el acceso rápido llena el nombre de
       usuario (Roberto, Patricia, Diego) y no el código SIS: el login busca por
       nombre de usuario y con el SIS rechazaba las credenciales.
+    - 2026-12-05  [T1 - Tech One SRL]  fix: se quitan los accesos de prueba
+      (Roberto, Patricia, Diego) y su helper `rellenar`; se mostraban sin ningún
+      guard, así que en producción filtraban credenciales.
     - 2026-12-08  [Valery D. Ortuno P]  fix: se quitan los "Accesos de prueba"
       (Roberto, Patricia, Diego) para el despliegue.
 --}}
