@@ -6,6 +6,7 @@
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
  * @updated 2026-11-22
+ * @updated 2026-12-08
  *
  * Registra incidencias desde el monitor (HU 5), incluidas las de no inscritos.
  * El rol determina el estado y se admiten varios motivos según el origen.
@@ -13,6 +14,9 @@
  *
  * @changelog
  * - [Valery D. Ortuno P] Registro, motivos múltiples y exámenes compartidos.
+ * - 2026-12-08  [Valery D. Ortuno P]  fix: desde Ingreso el estado tambien
+ *   depende del rol (docente: tramposo confirmado; auxiliar: sospechoso en
+ *   revision); antes todo lo de Ingreso quedaba como sospechoso.
  */
 
 namespace App\Services\CentralRiesgo;
@@ -104,11 +108,11 @@ class RegistrarIncidenciaService
                 'id_registrador' => $registrador->id_usuario,
                 'detalle_motivo' => $detalle,
                 'fecha_registro' => now(),
-                'tipo_infraccion' => $datos->origen === RegistroIncidenciaDTO::ORIGEN_INGRESO
+                // Docente: confirmado (tramposo). Auxiliar: en revision
+                // (sospechoso). Igual desde Ingreso y desde Monitor (HU 5).
+                'tipo_infraccion' => $esAuxiliar
                     ? TipoInfraccion::Sospechoso->value
-                    : ($esAuxiliar
-                        ? TipoInfraccion::Sospechoso->value
-                        : TipoInfraccion::Tramposo->value),
+                    : TipoInfraccion::Tramposo->value,
             ]);
 
             MotivosIncidencia::guardar($incidencia->id_registro, $motivos);
