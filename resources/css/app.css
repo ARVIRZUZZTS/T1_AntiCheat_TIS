@@ -115,3 +115,13 @@
 [x-cloak] {
     display: none !important;
 }
+/* Selectores: la flecha la dibuja Flowbite como imagen a la derecha y le deja
+   2.5rem de relleno, pero clases como `px-3` lo pisaban y el texto largo
+   quedaba debajo de la flecha (se notaba en selectores angostos, en mobile).
+   Aqui se asegura ese espacio en todos y el texto largo termina en "...". */
+@layer utilities {
+    select:not([size]) {
+        padding-inline-end: 2.5rem;
+        text-overflow: ellipsis;
+    }
+}
