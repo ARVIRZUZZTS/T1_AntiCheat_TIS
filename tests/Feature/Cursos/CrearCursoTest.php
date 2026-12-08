@@ -9,6 +9,7 @@
  *
  * @updated 2026-11-28
  * @updated 2026-11-30
+ * @updated 2026-12-08
  *
  * @description
  * Pruebas de integración del alta de curso (POST /cursos) contra el esquema
@@ -29,6 +30,8 @@
  *   nombre autogenerado, duplicado por materia+grupo+gestión+año y tope de 5.
  * - 2026-11-30  [Valery D. Ortuno P]  test: el grupo acepta letras y números
  *   (1A, JJ) en mayúsculas, hasta 4.
+ * - 2026-12-08  [Valery D. Ortuno P]  test: otro docente puede crear la misma
+ *   materia, grupo y gestión.
  */
 
 namespace Tests\Feature\Cursos;
@@ -124,6 +127,19 @@ class CrearCursoTest extends TestCase
             ->assertSessionHasErrors(['curso' => 'Ya existe un curso de Prueba Alta Curso grupo 3 en esta gestion.']);
 
         $this->assertSame(1, DB::table('curso')->where('sis_doc', self::ID_DOCENTE)->count());
+    }
+
+    public function test_otro_docente_puede_tener_la_misma_materia_grupo_y_gestion(): void
+    {
+        $this->post(route('cursos.store'), $this->datosValidos())->assertSessionHasNoErrors();
+
+        // Otro docente crea el mismo curso: no choca con el del primero.
+        DB::table('usuario')->insert(['id_usuario' => 900403, 'cod_sis' => 'DOC900403', 'password' => 'x', 'nombre_usuario' => 'OtroDocenteAltaCurso', 'apellido' => 'Alta Curso']);
+        DB::table('rol_usuario')->insert(['id_usuario' => 900403, 'id_rol' => $this->idRol(Rol::NOMBRE_DOCENTE)]);
+        $this->actingAs(Usuario::findOrFail(900403));
+
+        $this->post(route('cursos.store'), $this->datosValidos())->assertSessionHasNoErrors();
+        $this->assertSame(1, DB::table('curso')->where('sis_doc', 900403)->count());
     }
 
     public function test_el_mismo_curso_se_puede_en_otra_gestion_u_otro_anio(): void
