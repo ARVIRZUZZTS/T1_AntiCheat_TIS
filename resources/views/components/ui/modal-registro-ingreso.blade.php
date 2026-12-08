@@ -2,11 +2,15 @@
     @file    modal-registro-ingreso.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
     @updated 2026-10-10
+    @updated 2026-12-08
 
     Modal de registro de ingreso; recibe los datos mediante `abrir-modal-ingreso`.
 
     @changelog
     - [David E. Chavez T.] Modal de ingreso con estado y datos del estudiante.
+    - 2026-12-08  [Valery D. Ortuno P]  fix: el selector "Aula de ingreso"
+      muestra el aula que se eligio antes (antes volvia a la primera) y la
+      recuerda al recargar; en mobile la flecha ya no tapa el texto.
 --}}
 
 @props([])
@@ -109,9 +113,15 @@
             <template x-if="ambientes.length > 1">
                 <div class="space-y-2">
                     <label class="block text-sm font-medium text-heading">Aula de ingreso</label>
-                    <select x-model="$store.aulaIngreso.id" class="block w-full rounded-base border border-default bg-neutral-secondary-medium p-2.5 text-sm text-heading">
+                    {{-- pe-10: deja lugar a la flecha para que no tape el texto en mobile.
+                         :selected marca la opcion guardada (con x-for, x-model sola
+                         mostraba la primera). El aula elegida se recuerda tambien
+                         al recargar la pagina. --}}
+                    <select x-model="$store.aulaIngreso.id"
+                            @change="try { localStorage.setItem('aulaIngreso', $store.aulaIngreso.id) } catch (e) {}"
+                            class="block w-full truncate rounded-base border border-default bg-neutral-secondary-medium py-2.5 ps-3 pe-10 text-sm text-heading">
                         <template x-for="ambiente in ambientes" :key="ambiente.id">
-                            <option :value="String(ambiente.id)" x-text="ambiente.nombre"></option>
+                            <option :value="String(ambiente.id)" :selected="String(ambiente.id) === String($store.aulaIngreso.id)" x-text="ambiente.nombre"></option>
                         </template>
                     </select>
                 </div>
