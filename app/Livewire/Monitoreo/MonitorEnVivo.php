@@ -6,6 +6,7 @@
  * @author  David E. Chavez T. <virzuzz12345@gmail.com>
  *
  * @updated 2026-11-23
+ * @updated 2026-12-08
  *
  * Monitor de ingresos e incidencias, con búsqueda, paginación y exámenes compartidos.
  * Los parámetros de los eventos deben coincidir con los enviados por los modales.
@@ -16,6 +17,14 @@
  * - [T1] Optimización del informe calculado.
  * - [Diego Tejerina] Filtros, búsqueda y caché del informe.
  * - [Valery D. Ortuno P] Incidencias, acceso de auxiliares y exámenes compartidos.
+ * - 2026-12-08  [Valery D. Ortuno P]  feat: tiempo real. Cada 5 s la vista
+ *   llama a `verificarCambios()`, que con una sola consulta liviana revisa si
+ *   hubo ingresos, incidencias o cambios de estado en el examen; solo si los
+ *   hubo vuelve a armar la lista, si no, no se redibuja nada. Sin examen
+ *   abierto, cada 30 s `verificarApertura()` revisa si alguno ya entro en su
+ *   horario y lo muestra sin recargar la pagina. Con dos examenes seguidos,
+ *   el que esta en curso tiene prioridad y, al terminar, el monitor pasa solo
+ *   al siguiente.
  */
 
 namespace App\Livewire\Monitoreo;
@@ -67,6 +76,13 @@ class MonitorEnVivo extends Component
      * Página actual de la tabla de estudiantes.
      */
     public int $pagina = 1;
+
+    /**
+     * Huella del examen en la última verificación (ingresos, incidencias y
+     * estados); vacía hasta la primera. Ver `verificarCambios()`.
+     */
+    #[Locked]
+    public string $firmaCambios = '';
 
     /**
      * Filtro activo de la tabla: 'todos', 'pendientes' o 'tramposos'.
@@ -146,23 +162,7 @@ class MonitorEnVivo extends Component
         // 1. Se prioriza un examen cuya ventana incluya el momento actual
         //    (registro abierto o en curso), para que el monitor no "pierda" el
         //    examen cuando llega su hora de inicio.
-        $examen = null;
-        foreach ($consulta->get() as $candidato) {
-            $inicio = Carbon::parse($candidato->fecha.' '.$candidato->hora_inicio);
-            $fin = $candidato->duracion !== null
-                ? $inicio->copy()->addMinutes((int) $candidato->duracion)
-                : ($candidato->hora_fin !== null
-                    ? Carbon::parse($candidato->fecha.' '.$candidato->hora_fin)->addDays(
-                        Carbon::parse($candidato->fecha.' '.$candidato->hora_fin)->lte($inicio) ? 1 : 0
-                    )
-                    : $inicio->copy()->addMinutes(60));
-            $apertura = $inicio->copy()->subMinutes(15);
-
-            if ($ahora->between($apertura, $fin)) {
-                $examen = $candidato;
-                break;
-            }
-        }
+        $examen = $this->examenAbiertoAhora();
 
         // 2. Si no hay uno en curso, el más próximo a futuro.
         if ($examen === null) {
@@ -957,6 +957,147 @@ class MonitorEnVivo extends Component
         }
 
         return (int) $examen->creador;
+    }
+
+    /**
+     * Examen accesible abierto ahora: primero uno que ya esta en curso; si no
+     * hay, uno en sus 15 min previos al inicio. Asi, con dos examenes seguidos
+     * (uno termina a las 14:00 y el otro empieza a las 14:00), el siguiente no
+     * se adelanta mientras el primero sigue en curso. Null si no hay ninguno.
+     */
+    private function examenAbiertoAhora(): ?Examen
+    {
+        $ahora = now();
+        $porAbrir = null;
+
+        foreach ($this->consultaExamenesAccesibles()->get() as $candidato) {
+            [$apertura, $inicio, $fin] = $this->ventanaDe($candidato);
+
+            if ($ahora->between($inicio, $fin)) {
+                return $candidato;
+            }
+
+            if ($porAbrir === null && $ahora->between($apertura, $inicio)) {
+                $porAbrir = $candidato;
+            }
+        }
+
+        return $porAbrir;
+    }
+
+    /**
+     * Apertura (15 min antes), inicio y fin de un examen.
+     *
+     * @return array{0: Carbon, 1: Carbon, 2: Carbon}
+     */
+    private function ventanaDe(Examen $examen): array
+    {
+        $inicio = Carbon::parse($examen->fecha.' '.$examen->hora_inicio);
+        $fin = $examen->duracion !== null
+            ? $inicio->copy()->addMinutes((int) $examen->duracion)
+            : ($examen->hora_fin !== null
+                ? Carbon::parse($examen->fecha.' '.$examen->hora_fin)->addDays(
+                    Carbon::parse($examen->fecha.' '.$examen->hora_fin)->lte($inicio) ? 1 : 0
+                )
+                : $inicio->copy()->addMinutes(60));
+
+        return [$inicio->copy()->subMinutes(15), $inicio, $fin];
+    }
+
+    /**
+     * Mientras no hay examen abierto (lo llama `wire:poll` cada 30 s): con una
+     * sola consulta revisa si alguno de los examenes del usuario ya entro en su
+     * horario (15 min antes del inicio). Si es asi, el monitor lo toma y se
+     * dibuja; si no, no se redibuja nada.
+     */
+    public function verificarApertura(): void
+    {
+        $examen = $this->examenAbiertoAhora();
+
+        if ($examen === null) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->tomarExamen($examen);
+    }
+
+    /**
+     * Pasa el monitor a otro examen y limpia lo que dependia del anterior.
+     */
+    private function tomarExamen(Examen $examen): void
+    {
+        $habilidad = $this->modoVista === 'ingreso' ? 'ingresar' : 'monitorear';
+        Gate::authorize($habilidad, $examen);
+
+        $this->idExamen = (int) $examen->id_examen;
+        $this->idDocenteConfiguracion = $this->resolverDocenteConfiguracion($examen);
+        $this->firmaCambios = '';
+        $this->pagina = 1;
+        Cache::forget($this->claveCacheInforme());
+        unset($this->informe, $this->examen);
+    }
+
+    /**
+     * Tiempo real (lo llama `wire:poll` cada 5 s). Con una sola consulta
+     * liviana compara la huella del examen con la anterior: si nadie registró
+     * nada, no se redibuja; si hubo un ingreso, una incidencia o un cambio de
+     * estado (de cualquier usuario), limpia el informe cacheado y la lista se
+     * vuelve a armar con los datos nuevos.
+     */
+    public function verificarCambios(): void
+    {
+        if ($this->idExamen === 0) {
+            $this->skipRender();
+
+            return;
+        }
+
+        // Si el examen ya termino, pasa al siguiente abierto (si lo hay) o se
+        // redibuja mostrando que no hay examen en curso.
+        $actual = Examen::query()->find($this->idExamen, ['id_examen', 'fecha', 'hora_inicio', 'duracion']);
+        if ($actual === null || now()->gt($this->ventanaDe($actual)[2])) {
+            $siguiente = $this->examenAbiertoAhora();
+            if ($siguiente !== null && (int) $siguiente->id_examen !== $this->idExamen) {
+                $this->tomarExamen($siguiente);
+            } else {
+                $this->olvidarInformes();
+                unset($this->informe, $this->examen);
+            }
+
+            return;
+        }
+
+        $firma = $this->firmaExamen();
+
+        if ($firma === $this->firmaCambios || $this->firmaCambios === '') {
+            $this->firmaCambios = $firma;
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->firmaCambios = $firma;
+        $this->olvidarInformes();
+        unset($this->informe);
+    }
+
+    /**
+     * Huella del examen: cantidad y último id de ingresos e incidencias, y
+     * última modificación de las habilitaciones. Cambia con cualquier
+     * registro nuevo o cambio de estado.
+     */
+    private function firmaExamen(): string
+    {
+        $fila = DB::selectOne(
+            "select (select count(*) || '.' || coalesce(max(id_ingreso), 0) from registro_asistencia where id_examen = ?) as ingresos,"
+            ." (select count(*) || '.' || coalesce(max(id_registro), 0) from central_riesgo where id_examen = ?) as incidencias,"
+            ." (select count(*) || '.' || coalesce(cast(max(fecha_modificacion) as varchar), '') from estudiante_examen where id_examen = ?) as estados",
+            [$this->idExamen, $this->idExamen, $this->idExamen],
+        );
+
+        return $fila->ingresos.'|'.$fila->incidencias.'|'.$fila->estados;
     }
 
     /**

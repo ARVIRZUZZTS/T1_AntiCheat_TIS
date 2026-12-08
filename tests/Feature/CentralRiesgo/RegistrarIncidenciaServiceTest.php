@@ -8,6 +8,7 @@
  * @created 2026-10-25
  *
  * @updated 2026-11-07
+ * @updated 2026-12-08
  *
  * @description
  * Pruebas de integración del registro de incidencias (HU 5) contra el esquema
@@ -23,6 +24,8 @@
  * - 2026-11-07  [Valery D. Ortuno P]  test: varios motivos por incidencia
  *   (se guardan todos, sin repetir; al menos uno; "Otro" combinado también
  *   exige descripción). El SIS de un estudiante nuevo tiene 9 dígitos.
+ * - 2026-12-08  [Valery D. Ortuno P]  test: desde Ingreso el tipo también
+ *   depende del rol (docente: tramposo; auxiliar: sospechoso).
  *
  * @see  App\Services\CentralRiesgo\RegistrarIncidenciaService
  */
@@ -127,6 +130,19 @@ class RegistrarIncidenciaServiceTest extends TestCase
         $registro = $this->registrar(self::AUXILIAR, $this->datos(self::SIS_INSCRITO));
 
         $this->assertSame(TipoInfraccion::Sospechoso, $registro->tipo_infraccion);
+    }
+
+    /** Desde Ingreso el tipo depende del rol, igual que desde Monitor. */
+    public function test_desde_ingreso_el_docente_confirma_y_el_auxiliar_queda_en_revision(): void
+    {
+        $ingreso = fn (): RegistroIncidenciaDTO => $this->datos(
+            self::SIS_INSCRITO,
+            origen: RegistroIncidenciaDTO::ORIGEN_INGRESO,
+            motivos: [Motivo::AulaEquivocada],
+        );
+
+        $this->assertSame(TipoInfraccion::Tramposo, $this->registrar(self::DOCENTE, $ingreso())->tipo_infraccion);
+        $this->assertSame(TipoInfraccion::Sospechoso, $this->registrar(self::AUXILIAR, $ingreso())->tipo_infraccion);
     }
 
     /** No inscrito: el primer curso del registrador en el examen. */
