@@ -7,6 +7,8 @@
  *
  * @created 2026-11-30
  *
+ * @updated 2026-12-08
+ *
  * @description
  * El comando `admin:crear` crea el administrador protegido (sin correo, con rol
  * administrador y `es_protegido`), y es idempotente: correrlo otra vez no crea
@@ -14,6 +16,8 @@
  *
  * @changelog
  * - 2026-11-30  [T1]  feat: creación inicial.
+ * - 2026-12-08  [Valery D. Ortuno P]  test: el correo del administrador es el
+ *   relleno `sin-correo-{id}@usuarios.invalid` (la columna es obligatoria).
  */
 
 namespace Tests\Feature\Admin;
@@ -34,7 +38,8 @@ class CrearAdministradorCommandTest extends TestCase
         $admin = Usuario::query()->where('nombre_usuario', 'admintest')->firstOrFail();
 
         $this->assertTrue($admin->es_protegido);
-        $this->assertNull($admin->correo);
+        // Sin correo propio: la columna es obligatoria y lleva un relleno.
+        $this->assertSame('sin-correo-'.$admin->id_usuario.'@usuarios.invalid', $admin->correo);
         $this->assertSame('admintest', $admin->cod_sis);
         $this->assertSame('habilitada', $admin->estado_cuenta);
         $this->assertTrue($admin->esAdministrador());
