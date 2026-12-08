@@ -115,13 +115,20 @@
 [x-cloak] {
     display: none !important;
 }
-/* Selectores: la flecha la dibuja Flowbite como imagen a la derecha y le deja
-   2.5rem de relleno, pero clases como `px-3` lo pisaban y el texto largo
-   quedaba debajo de la flecha (se notaba en selectores angostos, en mobile).
-   Aqui se asegura ese espacio en todos y el texto largo termina en "...". */
-@layer utilities {
-    select:not([size]) {
-        padding-inline-end: 2.5rem;
-        text-overflow: ellipsis;
-    }
+
+/* El monitor ya dibuja su propia "x" gris para limpiar la busqueda. Ocultamos
+   la que agrega el navegador a los input[type=search] para no mostrar dos. */
+#monitor-busqueda::-webkit-search-cancel-button,
+#monitor-busqueda::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* Bloquea el fondo de la pagina mientras un modal de incidencia esta abierto.
+   En mobile scrollea el body; en desktop, <main>. Se cubren ambos. */
+html.modal-incidencia-abierto,
+html.modal-incidencia-abierto body,
+html.modal-incidencia-abierto main {
+    overflow: hidden !important;
+    overscroll-behavior: none;
 }
