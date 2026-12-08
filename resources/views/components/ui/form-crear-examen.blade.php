@@ -517,11 +517,11 @@
         },
         // El alta se frena solo cuando ya hay otro examen ese dia.
         async confirmarCreacion(evento) {
+            evento.preventDefault();
+
             if (this.confirmacionAceptada || this.confirmando || this.avisoMismoDia) {
                 return;
             }
-
-            evento.preventDefault();
 
             this.errorValidacion = '';
             this.confirmando = true;
@@ -632,18 +632,27 @@
             this.guardar();
         },
 
-        // Segundo envio: la bandera evita que vuelva a abrirse el aviso.
+        // Envio definitivo: el formulario ya se valido, asi que se envia de una
+        // sola vez sin volver a pasar por el handler que abriria el aviso.
         enviarCreacion() {
             this.avisoMismoDia = false;
             this.confirmacionAceptada = true;
 
             const formulario = this.$el.querySelector('form');
 
-            if (typeof formulario.requestSubmit === 'function') {
-                formulario.requestSubmit();
-            } else {
-                formulario.submit();
+            if (! formulario) {
+                this.confirmacionAceptada = false;
+
+                return;
             }
+
+            if (typeof formulario.reportValidity === 'function' && ! formulario.reportValidity()) {
+                this.confirmacionAceptada = false;
+
+                return;
+            }
+
+            HTMLFormElement.prototype.submit.call(formulario);
         },
 
         // Precarga el formulario con lo que devuelve el endpoint de edicion.
@@ -1196,7 +1205,7 @@
                                     @click="agregarCurso(curso.id)"
                                     class="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-start text-sm hover:bg-neutral-secondary-medium focus:outline-none focus:ring-2 focus:ring-brand-medium"
                                     :class="posicion === indiceCursoResaltado ? 'bg-neutral-secondary-medium text-heading' : 'text-body'">
-                                <span class="truncate" x-text="curso.nombre"></span>
+                                <span class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-start" x-text="curso.nombre"></span>
                                 <svg class="w-4 h-4 shrink-0 text-fg-brand" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m7-7H5"/></svg>
                             </button>
                         </li>
@@ -1210,7 +1219,7 @@
                 <ul class="mt-3 flex flex-col gap-2">
                     <template x-for="curso in cursosElegidos" :key="curso.id">
                         <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-base border border-default bg-neutral-secondary-soft">
-                            <span class="truncate text-sm text-heading" x-text="curso.nombre"></span>
+                            <span class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-sm text-heading" x-text="curso.nombre"></span>
                             <button type="button" @click="quitarCurso(curso.id)"
                                     class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-base text-body hover:text-fg-danger hover:bg-neutral-secondary-medium focus:outline-none focus:ring-2 focus:ring-danger-medium"
                                     :aria-label="'Quitar ' + curso.nombre" title="Quitar curso">

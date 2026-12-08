@@ -341,6 +341,8 @@ class ListadoExamenesVistaTest extends TestCase
         $this->assertStringContainsString("{{ \$esEdicion ? 'Guardar cambios' : 'Crear' }}", $formulario);
         $this->assertMatchesRegularExpression('/>\s*Cancelar\s*</', $formulario);
         $this->assertStringContainsString('enviarCreacion()', $formulario);
+        $this->assertStringContainsString('HTMLFormElement.prototype.submit.call(formulario)', $formulario);
+        $this->assertStringNotContainsString('requestSubmit', $formulario);
     }
 
     public function test_el_alta_valida_antes_de_mostrar_el_aviso_de_fecha_repetida(): void
