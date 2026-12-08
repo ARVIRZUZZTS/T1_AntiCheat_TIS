@@ -6,6 +6,7 @@
     @description Pantalla de inicio de sesión.
     @updated 2026-11-07
     @updated 2026-11-08
+    @updated 2026-12-08
     @author Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
     @changelog
     - 2026-11-07  [Alisson D. Alvarado]  feat: identificar el acceso a crear cuenta.
@@ -13,6 +14,8 @@
     - 2026-11-08  [Valery D. Ortuno P]  fix: el acceso rápido llena el nombre de
       usuario (Roberto, Patricia, Diego) y no el código SIS: el login busca por
       nombre de usuario y con el SIS rechazaba las credenciales.
+    - 2026-12-08  [Valery D. Ortuno P]  fix: se quitan los "Accesos de prueba"
+      (Roberto, Patricia, Diego) para el despliegue.
 --}}
 @extends('layouts.guest')
 
@@ -33,7 +36,6 @@
         verPassword: false,
         enviando: false,
         error: '',
-        rellenar(usuario, pass) { this.nombreUsuario = usuario; this.password = pass; },
         async ingresar() {
             if (this.enviando) return;
             this.enviando = true;
@@ -103,16 +105,5 @@
             </p>
         </form>
 
-        <div class="mt-6 border-t border-default pt-5">
-            <p class="mb-3 text-center text-xs font-medium uppercase tracking-wide text-muted">Accesos de prueba</p>
-            <div class="grid gap-2">
-                <x-ui.button variant="secondary" type="button" class="w-full justify-center"
-                             @click="rellenar('Roberto', 'pass123')">Docente — Roberto Silva</x-ui.button>
-                <x-ui.button variant="secondary" type="button" class="w-full justify-center"
-                             @click="rellenar('Patricia', 'pass456')">Docente — Patricia Rojas</x-ui.button>
-                <x-ui.button variant="secondary" type="button" class="w-full justify-center"
-                             @click="rellenar('Diego', 'pass789')">Auxiliar — Diego Mendoza</x-ui.button>
-            </div>
-        </div>
     </div>
 @endsection
