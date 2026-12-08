@@ -14,6 +14,7 @@
     @updated 2026-11-24
     @updated 2026-11-28
     @updated 2026-11-29
+    @updated 2026-12-08
 
     @description
     Sidebar de navegacion del panel, en formato acordeon. Cada seccion
@@ -125,6 +126,8 @@
       las iniciales.
       El alto pasa a `h-dvh` para que en el celular la barra del navegador no
       tape Cerrar sesion.
+    - 2026-12-08  [Valery D. Ortuno P]  style: "Habilitar estudiantes" pasa a
+      llamarse "Deshabilitar estudiantes", que es su accion principal.
 --}}
 
 
@@ -197,7 +200,7 @@
             // se resalta "Ver estudiantes" como acceso principal.
             ['label' => 'Ver estudiantes', 'route' => 'cursos.ver-estudiantes', 'match' => ['cursos.detalle', 'cursos.ver']],
             ['label' => 'Eliminar estudiantes', 'route' => 'cursos.eliminar-estudiantes'],
-            ['label' => 'Habilitar estudiantes', 'route' => 'cursos.habilitar-estudiantes'],
+            ['label' => 'Deshabilitar estudiantes', 'route' => 'cursos.habilitar-estudiantes'],
         ]],
         ['label' => 'Examenes', 'children' => [
             ['label' => 'Ver examenes', 'route' => 'examenes'],

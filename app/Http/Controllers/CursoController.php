@@ -6,6 +6,7 @@
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
  * @updated 2026-11-22
+ * @updated 2026-12-08
  *
  * Orquesta las vistas y acciones de cursos del docente.
  * Los servicios resuelven los datos y CursoPolicy controla la pertenencia.
@@ -14,6 +15,8 @@
  * - [Valery D. Ortuno P] Alta, selección y validaciones de cursos.
  * - [Alex Candia] Vistas de estudiantes y eliminación de cursos.
  * - [OchoaCesar] Navegación unificada para archivar y restaurar.
+ * - 2026-12-08  [Valery D. Ortuno P]  style: la página de habilitación se
+ *   titula "Deshabilitar estudiantes" (la ruta no cambia).
  */
 
 namespace App\Http\Controllers;
@@ -335,7 +338,7 @@ class CursoController extends Controller
             'cursos' => $cursos,
             'cursoSeleccionado' => $cursoSeleccionado,
             'soloTab' => $soloTab,
-            'titulo' => $esEstudiantes ? 'Ver estudiantes' : 'Habilitar estudiantes',
+            'titulo' => $esEstudiantes ? 'Ver estudiantes' : 'Deshabilitar estudiantes',
             'mensajeSinCursos' => 'No tienes cursos activos con estudiantes.',
             'accionUrl' => $esEstudiantes
                 ? route('cursos.ver-estudiantes')

@@ -7,11 +7,13 @@
  *
  * @created 2026-11-28
  *
+ * @updated 2026-12-08
+ *
  * @description
  * "Cursos > Eliminar estudiantes" (HU 34): lista los cursos activos del
  * docente con estudiantes, quita la lista de un curso (inscripciones,
- * habilitaciones con sus ambientes y estudiantes que quedan sin nada) y no lo
- * permite si el curso ya tomo un examen o tiene ingresos o incidencias.
+ * habilitaciones con sus ambientes; los estudiantes se conservan en la base) y
+ * no lo permite si el curso ya tomo un examen o tiene ingresos o incidencias.
  *
  * Usa SQLite en memoria con un esquema minimo, asi que no lee ni escribe en la
  * base de desarrollo.
@@ -19,6 +21,10 @@
  * @see App\Livewire\Cursos\EliminarEstudiantes
  * @see App\Services\Curso\ListarCursosEliminarEstudiantesService
  * @see App\Services\Curso\EliminarEstudiantesCursoService
+ *
+ * @changelog
+ * - 2026-12-08  [Valery D. Ortuno P]  test: los estudiantes quitados del
+ *   curso siguen en la base.
  */
 
 namespace Tests\Feature\Cursos;
@@ -115,8 +121,8 @@ class EliminarEstudiantesCursoTest extends TestCase
         $this->assertSame(0, DB::table('estudiante_curso')->where('id_curso', self::LIBRE)->count());
         $this->assertSame(0, DB::table('estudiante_examen')->where('id_curso', self::LIBRE)->count());
         $this->assertSame(0, DB::table('estudiante_examen_ambiente')->where('id_ee', 1)->count());
-        // Los que quedaron sin nada se borran; el que esta en otro curso queda.
-        $this->assertEqualsCanonicalizing(['S3', 'S4', 'S5', 'S6'], DB::table('estudiante')->pluck('sis_estudiante')->all());
+        // Se quitan del curso, pero ningun estudiante se borra de la base.
+        $this->assertEqualsCanonicalizing(['S1', 'S2', 'S3', 'S4', 'S5', 'S6'], DB::table('estudiante')->pluck('sis_estudiante')->all());
         $this->assertSame(1, DB::table('estudiante_curso')->where('id_curso', self::AJENO)->count());
         // El curso ya no aparece en la lista.
         $this->assertNotContains(self::LIBRE, $componente->instance()->filtrados()->pluck('id')->all());

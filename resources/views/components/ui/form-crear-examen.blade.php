@@ -11,6 +11,7 @@
     @updated 2026-11-14
     @updated 2026-11-19
     @updated 2026-11-27
+    @updated 2026-12-08
 
     @description
     Componente UI Blade reutilizable con el formulario de alta de un examen en
@@ -211,6 +212,9 @@
     @see  App\Services\Norma\ListarNormasService
     - 2026-11-28  [Valery D. Ortuno P]  fix: aviso de examen el mismo dia sin
       acentos.
+    - 2026-12-08  [Valery D. Ortuno P]  fix: "Guardar examen" guarda con un
+      solo clic (el envio buscaba el form desde el propio form y fallaba); el
+      aviso del mismo dia sale solo si el curso ya tiene otro examen ese dia.
 --}}
 
 @php
@@ -476,6 +480,7 @@
         // se bloquea el formulario por un problema de red.
         async hayExamenEnFecha(fecha, idExcluido = null) {
             this.confirmando = true;
+            const cursos = this.idsCursosDelExamen();
 
             try {
                 const respuesta = await fetch(this.urlListaExamenes, {
@@ -489,9 +494,11 @@
 
                 const cuerpo = await respuesta.json().catch(() => ({}));
 
+                // Solo cuenta si el otro examen es de alguno de estos cursos.
                 return (cuerpo.datos ?? []).some((examen) =>
                     String(examen.fecha ?? '').slice(0, 10) === fecha
                     && String(examen.id ?? '') !== String(idExcluido ?? '')
+                    && (examen.cursos ?? []).some((curso) => cursos.includes(Number(curso.id)))
                 );
             } catch (error) {
                 return false;
@@ -500,6 +507,14 @@
             }
         },
 
+        // Cursos del examen que se crea o edita (los elegidos, o el del curso).
+        idsCursosDelExamen() {
+            if (this.tieneSelectorCurso && this.cursosElegidos.length > 0) {
+                return this.cursosElegidos.map((curso) => Number(curso.id));
+            }
+
+            return [Number(this.cursoId)];
+        },
         cursoValido() {
             if (! /^\d+$/.test(String(this.cursoId)) || Number(this.cursoId) <= 0) {
                 return false;
@@ -542,7 +557,7 @@
                 const fecha = this.fechaIso();
 
                 if (fecha !== '' && await this.hayExamenEnFecha(fecha)) {
-                    this.mensajeMismoDia = `Ya tiene un examen programado para el ${this.fecha}. ¿Esta seguro de crear otro examen para ese dia?`;
+                    this.mensajeMismoDia = `Este curso ya tiene un examen programado para el ${this.fecha}. ¿Esta seguro de crear otro examen para ese dia?`;
                     this.avisoMismoDia = true;
 
                     return;
@@ -638,7 +653,10 @@
             this.avisoMismoDia = false;
             this.confirmacionAceptada = true;
 
-            const formulario = this.$el.querySelector('form');
+            // $refs y no $el: aqui $el es el propio form (o el boton del
+            // aviso) y no encontraba el formulario, por eso habia que
+            // presionar dos veces.
+            const formulario = this.$refs.formulario;
 
             if (! formulario) {
                 this.confirmacionAceptada = false;
@@ -706,7 +724,7 @@
 
                 if (fecha !== '' && this.fecha !== this.fechaOriginal
                     && await this.hayExamenEnFecha(fecha, this.examenId)) {
-                    this.mensajeMismoDia = `Ya tiene un examen programado para el ${this.fecha}. ¿Esta seguro de guardar el examen en ese dia?`;
+                    this.mensajeMismoDia = `Este curso ya tiene un examen programado para el ${this.fecha}. ¿Esta seguro de guardar el examen en ese dia?`;
                     this.avisoMismoDia = true;
 
                     return;
@@ -1153,7 +1171,7 @@
     @endif
     class="w-full"
 >
-    <form method="POST" x-bind:action="urlAccion"
+    <form method="POST" x-bind:action="urlAccion" x-ref="formulario"
         @if ($esEdicion)
             x-on:submit.prevent
         @else

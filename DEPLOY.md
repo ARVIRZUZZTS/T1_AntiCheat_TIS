@@ -349,6 +349,8 @@ Se administra **enteramente por phpPgAdmin**, no hay linea de comandos.
 | Tablas de Laravel (`users`, `sessions`, `cache`, `jobs`) | `database/sql/003_tablas_laravel.sql` |
 | Datos de prueba basicos | `database/sql/002_seed_data.sql` |
 | Parche idempotente sobre una base ya cargada | `database/sql/004_actualizar_usuario.sql` |
+| Crear la cuenta de administrador | `database/sql/007_crear_administrador.sql` |
+| Correcciones de base del 30/11 al 08/12 (grupo con letras, auxiliares eliminados, incidencias) | `database/sql/008_correcciones_finales.sql` |
 | Verificacion | `database/sql/verificar.sql` |
 
 > **Para levantar una base nueva, usa `000_deploy_completo.sql`.** Es un
@@ -371,6 +373,30 @@ Se administra **enteramente por phpPgAdmin**, no hay linea de comandos.
 > Y hay que quitarle a mano las lineas `\restrict` / `\unrestrict` que pg_dump
 > 15.19 agrega al principio y al final: son meta-comandos de psql y phpPgAdmin
 > los toma como SQL y falla.
+
+### Cambios de base posteriores al `000`
+
+El `000` es del 28/11. Lo que cambio despues esta en `database/migrations/`
+(una migracion por cambio, con fecha en el nombre). Como el servidor no corre
+`php artisan migrate`, cada cambio se aplica con SQL en phpPgAdmin. Los de las
+correcciones finales ya estan juntos en `008_correcciones_finales.sql`; se
+puede correr mas de una vez.
+
+### Cuenta de administrador
+
+El administrador solo entra a Bitacora y Backups. Se crea una sola vez con
+`007_crear_administrador.sql` (en local seria `php artisan admin:crear`):
+
+1. En tu PC, genera el hash de la contrasena:
+   `php -r "echo password_hash('TU_CONTRASENA', PASSWORD_BCRYPT), PHP_EOL;"`
+2. En el SQL, reemplaza `__HASH__` por ese resultado (empieza con `$2y$`).
+   Si no lo reemplazas, el script no crea nada.
+3. Correlo en phpPgAdmin. El usuario es `admin` (se cambia en el mismo SQL).
+
+La cuenta queda protegida (no se puede deshabilitar ni eliminar desde el
+sistema) y sin correo propio, asi que "Olvidaste tu contrasena" no le sirve:
+para cambiarla, genera otro hash y corre
+`UPDATE usuario SET password = '<hash>' WHERE nombre_usuario = 'admin';`.
 
 ### Alternativa: el seeder de Laravel
 

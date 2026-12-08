@@ -6,6 +6,7 @@
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
  * @updated 2026-11-30
+ * @updated 2026-12-08
  *
  * Registra un curso y su gestión en una transacción.
  * El bloqueo protege la asignación del identificador y la comprobación de duplicados.
@@ -13,6 +14,8 @@
  * @changelog
  * - [Valery D. Ortuno P] Registro, control de duplicados y grupo alfanumérico.
  * - [Diego Tejerina] Materia de catálogo y relación con el docente.
+ * - 2026-12-08  [Valery D. Ortuno P]  fix: el duplicado (materia, grupo,
+ *   gestión y año) se mide solo entre los cursos del mismo docente.
  */
 
 namespace App\Services\Curso;
@@ -67,7 +70,7 @@ class RegistrarCursoService
             // La materia queda ligada al docente (sin tope de materias).
             $this->docenteMaterias->agregar($idDocente, $idMateria);
 
-            if ($this->existe($idMateria, $numeroGrupo, $gestion)) {
+            if ($this->existe($idMateria, $numeroGrupo, $gestion, $idDocente)) {
                 throw new InvalidArgumentException(
                     sprintf('Ya existe un curso de %s grupo %s en esta gestion.', $materia->nombre, $numeroGrupo),
                 );
@@ -94,8 +97,8 @@ class RegistrarCursoService
     }
 
     /**
-     * Si ya hay un curso de esa materia y grupo en la misma gestión y año, de
-     * cualquier docente (un grupo de una materia es uno solo por gestión).
+     * Si el docente ya tiene un curso de esa materia y grupo en la misma
+     * gestión y año (los cursos de otros docentes no cuentan).
      *
      * @param  int  $idMateria  Materia.
      * @param  int  $numeroGrupo  Grupo.
@@ -106,10 +109,11 @@ class RegistrarCursoService
      * @author Diego Tejerina <josediegotejerinamolina@gmail.com>
      * @since  2026-11-28
      */
-    private function existe(int $idMateria, string $numeroGrupo, GestionCursoDTO $gestion): bool
+    private function existe(int $idMateria, string $numeroGrupo, GestionCursoDTO $gestion, int $idDocente): bool
     {
         return DB::table('curso as c')
             ->join('curso_tipo_gestion as ctg', 'ctg.id_curso', '=', 'c.id_curso')
+            ->where('c.sis_doc', $idDocente)
             ->where('c.id_materia', $idMateria)
             ->where('c.numero_grupo', $numeroGrupo)
             ->where('ctg.id_tg', $gestion->idTipoGestion)

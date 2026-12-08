@@ -5,11 +5,16 @@
  *
  * @author  T1 - Tech One SRL
  *
+ * @updated 2026-12-08
+ *
  * Crea el administrador protegido con contraseña almacenada como hash.
  * El identificador se usa como código SIS y nombre de usuario.
  *
  * @changelog
  * - [T1] Alta del administrador protegido.
+ * - 2026-12-08  [Valery D. Ortuno P]  fix: el correo es obligatorio en la
+ *   base; el administrador (que no tiene correo) recibe uno de relleno,
+ *   `sin-correo-{id}@usuarios.invalid`, como hace database/sql/006.
  */
 
 namespace App\Services\Usuario;
@@ -54,7 +59,9 @@ class CrearAdministradorService
             $usuario->id_usuario = $id;
             $usuario->cod_sis = $identificador;
             $usuario->nombre_usuario = $identificador;
-            $usuario->correo = null;
+            // El administrador no tiene correo, pero la columna es obligatoria:
+            // se usa el mismo relleno que database/sql/006.
+            $usuario->correo = 'sin-correo-'.$id.'@usuarios.invalid';
             $usuario->nombre = null;
             // `apellido` es NOT NULL en el esquema; el admin no tiene apellido.
             $usuario->apellido = '';

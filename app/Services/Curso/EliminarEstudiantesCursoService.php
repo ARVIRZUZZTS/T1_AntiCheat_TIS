@@ -5,8 +5,16 @@
  *
  * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
  *
- * Elimina la lista de estudiantes de un curso activo (HU 34).
+ * @updated 2026-12-08
+ *
+ * Elimina la lista de estudiantes de un curso activo (HU 34): quita sus
+ * inscripciones y habilitaciones del curso, pero los estudiantes se conservan
+ * en la base (asi su SIS se reconoce en otros cursos o en incidencias).
  * El historial se comprueba dentro de la transacción con el curso bloqueado.
+ *
+ * @changelog
+ * - 2026-12-08  [Valery D. Ortuno P]  fix: ya no borra de la base a los
+ *   estudiantes que quedaban sin curso; solo los quita del curso.
  */
 
 namespace App\Services\Curso;
@@ -78,33 +86,8 @@ class EliminarEstudiantesCursoService
                 $this->rechazar(self::MENSAJE_SIN_ESTUDIANTES);
             }
 
-            $this->borrarHuerfanos($sis);
-
             return count($sis);
         });
-    }
-
-    /**
-     * Borra de `estudiante` a los que ya no están en ningún curso ni tienen
-     * habilitaciones, ingresos o incidencias.
-     *
-     * @param  list<string>  $sis
-     *
-     * @author Valery D. Ortuno P <valerydariana98@gmail.com>
-     *
-     * @since  2026-11-28
-     */
-    private function borrarHuerfanos(array $sis): void
-    {
-        foreach (array_chunk($sis, 500) as $lote) {
-            DB::table('estudiante as s')
-                ->whereIn('s.sis_estudiante', $lote)
-                ->whereNotExists(fn ($q) => $q->from('estudiante_curso')->whereColumn('estudiante_curso.sis_estudiante', 's.sis_estudiante'))
-                ->whereNotExists(fn ($q) => $q->from('estudiante_examen')->whereColumn('estudiante_examen.sis_estudiante', 's.sis_estudiante'))
-                ->whereNotExists(fn ($q) => $q->from('registro_asistencia')->whereColumn('registro_asistencia.id_estudiante', 's.sis_estudiante'))
-                ->whereNotExists(fn ($q) => $q->from('central_riesgo')->whereColumn('central_riesgo.sis_estudiante', 's.sis_estudiante'))
-                ->delete();
-        }
     }
 
     /** @throws ValidationException */
