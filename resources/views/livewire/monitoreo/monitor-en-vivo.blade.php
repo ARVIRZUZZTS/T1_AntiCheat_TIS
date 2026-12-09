@@ -167,11 +167,17 @@
         };
 
         [$evento, $etiqueta] = match ($estadoVisual) {
-                        'ingreso' => ['abrir-modal-ingresado', 'Reporte'],
+            'ingreso' => ['abrir-modal-ingresado', 'Reporte'],
             'rechazado' => ['abrir-modal-no-habilitado', 'Ingreso'],
             'central' => ['abrir-modal-central-riesgos', 'Reporte'],
             default => ['abrir-modal-ingreso', 'Ingreso'],
         };
+
+        // En el monitor el estudiante ya ingresó: aunque esté en central de
+        // riesgos solo corresponde registrar incidencia (M2), no permitir/rechazar.
+        if ($this->modoVista === 'monitor' && $estadoVisual === 'central') {
+            [$evento, $etiqueta] = ['abrir-modal-ingresado', 'Reporte'];
+        }
 
         $nombreCompleto = trim($estudiante['nombre'].' '.$estudiante['apellido']);
         $horaIngreso = $estudiante['hora_ingreso'] ? substr($estudiante['hora_ingreso'], 0, 5) : '—';
