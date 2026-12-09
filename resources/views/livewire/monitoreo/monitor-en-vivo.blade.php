@@ -175,9 +175,10 @@
 
         $nombreCompleto = trim($estudiante['nombre'].' '.$estudiante['apellido']);
         $horaIngreso = $estudiante['hora_ingreso'] ? substr($estudiante['hora_ingreso'], 0, 5) : '—';
+        // Sin ingreso aún: el modal muestra la hora actual al abrirse.
         $horaModal = $estudiante['hora_ingreso']
             ? substr($estudiante['hora_ingreso'], 0, 8)
-            : substr((string) $examen->hora_inicio, 0, 8);
+            : '';
 
         $aulaAsignada = $formatearAulas($estudiante['aula'] ?? null);
 
