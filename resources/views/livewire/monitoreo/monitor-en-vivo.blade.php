@@ -435,6 +435,17 @@
                         :rows="$filas"
                     />
                 </div>
+
+                {{-- Monitor: si la búsqueda no encuentra a ningún estudiante que
+                     ya ingresó (solo pendientes, sin acción), también se ofrece
+                     registrar la incidencia como en el buscador de ingreso.
+                     (En monitor los grupos se invierten: $filasPendientes son los ingresados.) --}}
+                @if ($modoVista === 'monitor' && trim($busqueda) !== '' && $filasPendientes === [])
+                    <div class="text-center pt-6">
+                        <p class="text-sm text-body pb-3">No se encontró ningún estudiante que haya ingresado.</p>
+                        <x-ui.button wire:click="abrirRegistroNoInscrito" variant="danger">Registrar incidencia</x-ui.button>
+                    </div>
+                @endif
             @endif
         </div>
 
