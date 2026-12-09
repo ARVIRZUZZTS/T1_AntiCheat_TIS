@@ -180,17 +180,25 @@
         };
 
         [$evento, $etiqueta] = match ($estadoVisual) {
-                        'ingreso' => ['abrir-modal-ingresado', 'Reporte'],
+            'ingreso' => ['abrir-modal-ingresado', 'Reporte'],
             'rechazado' => ['abrir-modal-no-habilitado', 'Ingreso'],
             'central' => ['abrir-modal-central-riesgos', 'Reporte'],
             default => ['abrir-modal-ingreso', 'Ingreso'],
         };
 
+        // En el monitor no se permite ni rechaza ingreso: a todos (ingresados,
+        // central de riesgos, pendientes y rechazados) solo se les puede
+        // registrar incidencia (M2) por si se encuentra algo.
+        if ($this->modoVista === 'monitor') {
+            [$evento, $etiqueta] = ['abrir-modal-ingresado', 'Reporte'];
+        }
+
         $nombreCompleto = trim($estudiante['nombre'].' '.$estudiante['apellido']);
         $horaIngreso = $estudiante['hora_ingreso'] ? substr($estudiante['hora_ingreso'], 0, 5) : '—';
+        // Sin ingreso aún: el modal muestra la hora actual al abrirse.
         $horaModal = $estudiante['hora_ingreso']
             ? substr($estudiante['hora_ingreso'], 0, 8)
-            : substr((string) $examen->hora_inicio, 0, 8);
+            : '';
 
         $aulaAsignada = $formatearAulas($estudiante['aula'] ?? null);
 
@@ -228,11 +236,7 @@
         }
 
         $fila[] = ['html' => $badgesHtml];
-        if ($this->modoVista === 'monitor' && $estadoVisual === 'pendiente') {
-            $fila[] = '-';
-        } else {
-            $fila[] = ['html' => $boton($datos, $evento, $etiqueta)];
-        }
+        $fila[] = ['html' => $boton($datos, $evento, $etiqueta)];
 
                 if ($estadoVisual === 'ingreso') {
             $filasIngresados[] = $fila;
@@ -252,7 +256,7 @@
                 'hora' => $horaIngreso,
                 'registrador' => $estudiante['registrador'] ?? '—',
                 'estadoHtml' => $badgesHtml,
-                'botonHtml' => ($this->modoVista === 'monitor' && $estadoVisual === 'pendiente') ? '-' : $boton($datos, $evento, $etiqueta),
+                'botonHtml' => $boton($datos, $evento, $etiqueta),
             ];
         }
     }
@@ -463,6 +467,17 @@
                         :rows="$filas"
                     />
                 </div>
+
+                {{-- Monitor: si la búsqueda no encuentra a ningún estudiante que
+                     ya ingresó (solo pendientes, sin acción), también se ofrece
+                     registrar la incidencia como en el buscador de ingreso.
+                     (En monitor los grupos se invierten: $filasPendientes son los ingresados.) --}}
+                @if ($modoVista === 'monitor' && trim($busqueda) !== '' && $filasPendientes === [])
+                    <div class="text-center pt-6">
+                        <p class="text-sm text-body pb-3">No se encontró ningún estudiante que haya ingresado.</p>
+                        <x-ui.button wire:click="abrirRegistroNoInscrito" variant="danger">Registrar incidencia</x-ui.button>
+                    </div>
+                @endif
             @endif
         </div>
 

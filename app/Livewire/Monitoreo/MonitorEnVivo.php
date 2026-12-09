@@ -304,7 +304,7 @@ class MonitorEnVivo extends Component
         if ($this->modoVista === 'ingreso') {
             $todos = $todos->whereIn('estado_asistencia', ['pendiente', 'presente', 'rechazado'])->values();
         } else {
-            $todos = $todos->whereIn('estado_asistencia', ['presente', 'pendiente'])->values();
+            $todos = $todos->whereIn('estado_asistencia', ['presente', 'pendiente', 'rechazado'])->values();
         }
 
         $filtrados = match ($this->filtro) {

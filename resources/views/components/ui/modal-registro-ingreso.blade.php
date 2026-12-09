@@ -48,7 +48,7 @@
                 $store.aulaIngreso.id = idsAmbientes[0] || '';
             }
 
-            this.horaRegistro = datos.horaRegistro || '';
+            this.horaRegistro = datos.horaRegistro || new Date().toTimeString().slice(0, 8);
             this.materialPermitido = datos.materialPermitido || '';
             this.show = true;
         }
