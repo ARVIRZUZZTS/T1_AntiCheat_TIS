@@ -154,7 +154,8 @@ class ListarIncidenciasTramposoService
             ->select('central_riesgo.*')
             ->selectRaw('estudiante.nombre_estudiante as lista_est_nombre')
             ->selectRaw('estudiante.apellido_estudiante as lista_est_apellido')
-            ->selectRaw('estudiante.verificado as lista_est_verificado')
+            // Verificado = inscrito en el curso donde se registró la incidencia.
+            ->selectRaw('exists (select 1 from estudiante_curso ec_ver where ec_ver.sis_estudiante = central_riesgo.sis_estudiante and ec_ver.id_curso = central_riesgo.id_curso) as lista_est_verificado')
             ->conNumeroIncidencia('lista_numero_incidencia')
             // El curso es el que quedó registrado en la incidencia.
             ->selectRaw('curso.nombre_curso as lista_curso');

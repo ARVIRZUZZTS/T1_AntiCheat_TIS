@@ -243,7 +243,7 @@
                             <p class="font-semibold text-fg-danger-strong">{{ $detalle['estudiante_nombre'] ?? 'Estudiante desconocido' }}</p>
                             <p class="mt-1 text-sm text-fg-danger">Codigo SIS: <span class="font-mono">{{ $detalle['sis_estudiante'] }}</span></p>
                             @if (! ($detalle['estudiante_verificado'] ?? true))
-                                <p class="mt-1 text-xs text-fg-danger">Estudiante no verificado: sus datos se registraron desde una incidencia.</p>
+                                <p class="mt-1 text-xs text-fg-danger">Estudiante no verificado: no pertenece al curso donde se registró la incidencia.</p>
                             @endif
                         </div>
 
