@@ -173,9 +173,10 @@
             default => ['abrir-modal-ingreso', 'Ingreso'],
         };
 
-        // En el monitor el estudiante ya ingresó: aunque esté en central de
-        // riesgos solo corresponde registrar incidencia (M2), no permitir/rechazar.
-        if ($this->modoVista === 'monitor' && $estadoVisual === 'central') {
+        // En el monitor no se permite ni rechaza ingreso: a todos (ingresados,
+        // central de riesgos, pendientes y rechazados) solo se les puede
+        // registrar incidencia (M2) por si se encuentra algo.
+        if ($this->modoVista === 'monitor') {
             [$evento, $etiqueta] = ['abrir-modal-ingresado', 'Reporte'];
         }
 
@@ -222,11 +223,7 @@
         }
 
         $fila[] = ['html' => $badgesHtml];
-        if ($this->modoVista === 'monitor' && $estadoVisual === 'pendiente') {
-            $fila[] = '-';
-        } else {
-            $fila[] = ['html' => $boton($datos, $evento, $etiqueta)];
-        }
+        $fila[] = ['html' => $boton($datos, $evento, $etiqueta)];
 
                 if ($estadoVisual === 'ingreso') {
             $filasIngresados[] = $fila;
@@ -246,7 +243,7 @@
                 'hora' => $horaIngreso,
                 'registrador' => $estudiante['registrador'] ?? '—',
                 'estadoHtml' => $badgesHtml,
-                'botonHtml' => ($this->modoVista === 'monitor' && $estadoVisual === 'pendiente') ? '-' : $boton($datos, $evento, $etiqueta),
+                'botonHtml' => $boton($datos, $evento, $etiqueta),
             ];
         }
     }
