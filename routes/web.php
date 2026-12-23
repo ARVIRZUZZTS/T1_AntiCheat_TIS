@@ -71,6 +71,15 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/monitoreo/proximos', AccesoMonitor::class)->name('monitoreo.proximos');
     Route::get('/monitoreo/ingreso', MonitorEnVivo::class)->defaults('modo', 'ingreso')->name('monitoreo.ingreso');
     Route::get('/monitoreo', MonitorEnVivo::class)->defaults('modo', 'monitor')->name('monitoreo');
+    Route::get('/monitoreo/reportes/asistencia', MonitorEnVivo::class)
+        ->defaults('modo', 'reportes')->defaults('tabReporte', 'asistencia')
+        ->name('monitoreo.reportes.asistencia');
+    Route::get('/monitoreo/reportes/horario-ingreso', MonitorEnVivo::class)
+        ->defaults('modo', 'reportes')->defaults('tabReporte', 'horarios')
+        ->name('monitoreo.reportes.horario-ingreso');
+    Route::get('/monitoreo/reportes/ingresos-no-autorizados', MonitorEnVivo::class)
+        ->defaults('modo', 'reportes')->defaults('tabReporte', 'ingresos')
+        ->name('monitoreo.reportes.ingresos-no-autorizados');
     // Ruta vieja: redirige a la nueva pantalla de proximos examenes.
     Route::redirect('/monitoreo/acceso', '/monitoreo/proximos');
 

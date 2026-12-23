@@ -115,6 +115,11 @@ class ExamenPolicy
             ->exists();
 
         if (! $esDocente) {
+            if ($usuario->roles()->where('nombre_rol', Rol::NOMBRE_AUXILIAR)->exists()) {
+                return $this->monitorear($usuario, $examen)
+                    && $examen->cursos()->where('id_curso', $idCurso)->exists();
+            }
+
             return false;
         }
 

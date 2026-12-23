@@ -32,7 +32,11 @@
       Habilitados y Deshabilitados en la misma fila.
 --}}
 
-@section('title', $modoVista === 'monitor' ? 'Monitor en vivo' : 'Registro de ingresos')
+@section('title', match ($modoVista) {
+    'monitor' => 'Monitor en vivo',
+    'reportes' => 'Reportes en vivo',
+    default => 'Registro de ingresos',
+})
 
 @php
     use Illuminate\View\ComponentAttributeBag;
@@ -347,6 +351,7 @@
     {{-- Tiempo real: revisa cada 5 s si hubo cambios en el examen (consulta
          liviana); solo redibuja cuando los hay. --}}
     <div wire:poll.5s="verificarCambios" class="hidden" aria-hidden="true"></div>
+    @if ($modoVista !== 'reportes')
     <div class="bg-neutral-primary-soft border border-default rounded-base shadow-xs p-6">
         {{-- Una sola fila: título de la tabla, buscador y filtros, en ese
              orden. El buscador crece para ocupar el hueco (`flex-1`) y
@@ -509,6 +514,56 @@
             </div>
         @endif
     </div>
+    @endif
+
+    @if ($modoVista === 'reportes')
+        <section aria-label="Reportes en vivo">
+            @if ($this->estadoAcceso() === 'en_curso' && $this->idCursoReporte !== null)
+                @php
+                    $parcialesReporte = [
+                        'asistencia' => 'partials.reportes.asistencia',
+                        'ingresos' => 'partials.reportes.ingresos-ilegales',
+                        'horarios' => 'partials.reportes.horario-ingreso',
+                    ];
+                @endphp
+                <div
+                    wire:key="reportes-en-vivo-{{ $this->idExamen }}-{{ $this->idCursoReporte }}"
+                    x-data="{
+                        tab: @js($this->tabReporte),
+                        idCurso: @js((string) $this->idCursoReporte),
+                        idExamen: @js((string) $this->idExamen),
+                        nombreMateria: @js($materia),
+                        tipoExamen: @js($tipoExamen),
+                        fechaExamen: @js($fechaExamen),
+
+                        actualizarReportes(enVivo = false) {
+                            this.$dispatch('reporte-seleccion-actualizada', {
+                                idCurso: this.idCurso,
+                                idExamen: this.idExamen,
+                                nombreMateria: this.nombreMateria,
+                                tipoExamen: this.tipoExamen,
+                                fechaExamen: this.fechaExamen,
+                                enVivo: enVivo,
+                                tab: this.tab
+                            });
+                        },
+
+                        init() {
+                            this.$nextTick(() => this.actualizarReportes());
+                        }
+                    }"
+                    x-on:monitor-reportes-actualizar.window="actualizarReportes(true)"
+                    class="bg-neutral-primary-soft border border-default rounded-base shadow-xs p-6"
+                >
+                    <h2 class="text-lg font-semibold text-heading">Reportes en vivo</h2>
+
+                    <section class="mt-4">
+                        @include($parcialesReporte[$this->tabReporte])
+                    </section>
+                </div>
+            @endif
+        </section>
+    @endif
 
     @else
         {{-- Sin examen abierto: cada 30 s revisa si alguno ya entro en su
@@ -521,8 +576,8 @@
     <x-ui.modal-estudiante-ingresado />
     <x-ui.modal-no-habilitado />
     <x-ui.modal-central-riesgos />
-    <x-ui.modal-registrar-tramposo :contexto="$modoVista" :como-auxiliar="$this->registraComoAuxiliar" />
-    <x-ui.modal-registrar-no-inscrito :contexto="$modoVista" :como-auxiliar="$this->registraComoAuxiliar" />
+    <x-ui.modal-registrar-tramposo :contexto="$modoVista === 'reportes' ? 'monitor' : $modoVista" :como-auxiliar="$this->registraComoAuxiliar" />
+    <x-ui.modal-registrar-no-inscrito :contexto="$modoVista === 'reportes' ? 'monitor' : $modoVista" :como-auxiliar="$this->registraComoAuxiliar" />
     <x-ui.modal-opciones-rechazo />
 
     @if ($incidenciaRegistrada)

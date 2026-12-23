@@ -54,6 +54,9 @@
 
         actualizarSeleccion(evento) {
             const detalle = evento && evento.detail ? evento.detail : {};
+            if (detalle.enVivo === true && detalle.tab !== 'horarios') {
+                return;
+            }
             this.idCurso = detalle.idCurso ?? null;
             this.idExamen = detalle.idExamen ?? null;
             this.materiaSeleccionada = detalle.nombreMateria ?? '';
@@ -72,7 +75,7 @@
             }
 
             const clave = this.idCurso + '|' + this.idExamen;
-            if (this.cache[clave]) {
+            if (! detalle.enVivo && this.cache[clave]) {
                 if (this.abortController) {
                     this.abortController.abort();
                     this.abortController = null;
