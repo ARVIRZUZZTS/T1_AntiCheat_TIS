@@ -84,6 +84,10 @@ Route::middleware(['web', 'auth:web'])->group(function (): void {
         ->whereNumber('idIncidencia')
         ->name('api.incidencias.detalle');
 
+    Route::get('/incidencias/{idIncidencia}/evidencia', [DetalleIncidenciaController::class, 'evidencia'])
+        ->whereNumber('idIncidencia')
+        ->name('api.incidencias.evidencia');
+
     // Notificaciones del usuario autenticado: historial, badge de nuevas y
     // marcado de leídas. Docentes y auxiliares ven solo lo que se les dirige.
     Route::get('/notificaciones', [NotificacionController::class, 'index'])
