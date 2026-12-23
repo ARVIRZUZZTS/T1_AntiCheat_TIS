@@ -12,6 +12,7 @@
     @updated 2026-11-19
     @updated 2026-11-27
     @updated 2026-12-08
+    @updated 2026-12-23
 
     @description
     Componente UI Blade reutilizable con el formulario de alta de un examen en
@@ -215,6 +216,8 @@
     - 2026-12-08  [Valery D. Ortuno P]  fix: "Guardar examen" guarda con un
       solo clic (el envio buscaba el form desde el propio form y fallaba); el
       aviso del mismo dia sale solo si el curso ya tiene otro examen ese dia.
+    - 2026-12-23  [Valery D. Ortuno P]  style: en mobile la barra de botones
+      (Cancelar / Guardar examen) queda fija abajo al bajar por el formulario.
 --}}
 
 @php
@@ -1618,7 +1621,9 @@
             </div>
         </div>
 
-    <div class="border-t border-default pt-4 flex flex-col-reverse gap-[2vh] sm:flex-row">
+    {{-- En mobile la barra de botones queda fija abajo al bajar por el
+         formulario (es largo), asi "Guardar examen" siempre esta a la vista. --}}
+    <div class="border-t border-default pt-4 flex flex-col-reverse gap-[2vh] sm:flex-row max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:-mx-4 max-lg:-mb-4 max-lg:bg-neutral-primary-soft max-lg:px-4 max-lg:pb-4">
         {{-- {{ }} y no la directiva js: dentro del atributo de un componente
              Blade las directivas no se compilan y llegaban tal cual al
              navegador, así que el clic fallaba y no volvía. --}}

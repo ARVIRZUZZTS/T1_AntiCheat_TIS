@@ -7,6 +7,9 @@
     @changelog
     - [Alisson D. Alvarado] Modal inicial de deshabilitación.
     - [Diego Tejerina] Adaptación móvil y texto compatible con pruebas.
+    - 2026-12-23  [Valery D. Ortuno P]  style: cabecera y botones quedan
+      fijos; solo el cuerpo se desplaza (en mobile, con el teclado
+      abierto, los botones siguen a la vista).
 --}}
 
 @props([
@@ -30,9 +33,9 @@
 @if ($show)
     <div tabindex="-1" aria-hidden="true" class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full md:inset-0 h-full max-h-full bg-overlay-modal/50">
         <div class="relative p-4 w-full max-w-md max-h-full">
-            <div class="relative bg-neutral-primary-soft border border-default rounded-base shadow-sm p-4 md:p-6">
+            <div class="relative flex max-h-[calc(100dvh-2rem)] flex-col bg-neutral-primary-soft border border-default rounded-base shadow-sm p-4 md:p-6">
                 <!-- Header -->
-                <div class="flex items-center justify-between border-b border-default pb-4 md:pb-5">
+                <div class="flex shrink-0 items-center justify-between border-b border-default pb-4 md:pb-5">
                     <h3 class="text-lg font-medium text-heading">
                         Deshabilitar estudiante
                     </h3>
@@ -46,8 +49,8 @@
                     </button>
                 </div>
 
-                <!-- Body -->
-                <div class="space-y-4 py-4">
+                <!-- Body: solo esta parte se desplaza; los botones quedan a la vista. -->
+                <div class="min-h-0 flex-1 space-y-4 overflow-y-auto py-4">
                     <p class="text-sm text-body">
                         El estudiante quedará deshabilitado para rendir los próximos exámenes.
                     </p>
@@ -95,7 +98,7 @@
                 </div>
 
                 <!-- Modal footer -->
-                <div class="flex flex-col gap-3 border-t border-default pt-4 sm:flex-row sm:items-center">
+                <div class="flex shrink-0 flex-col gap-3 border-t border-default pt-4 sm:flex-row sm:items-center">
                     @if ($esLivewire)
                         <x-ui.button variant="danger" class="w-full justify-center sm:w-auto" wire:click="{{ $wireConfirm }}">Deshabilitar</x-ui.button>
                         <x-ui.button-cancelar class="w-full justify-center sm:w-auto" wire:click="{{ $wireClose }}">Cancelar</x-ui.button-cancelar>

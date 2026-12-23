@@ -3,6 +3,7 @@
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
     @updated 2026-10-10
     @updated 2026-12-08
+    @updated 2026-12-23
 
     Modal de registro de ingreso; recibe los datos mediante `abrir-modal-ingreso`.
 
@@ -11,6 +12,9 @@
     - 2026-12-08  [Valery D. Ortuno P]  fix: el selector "Aula de ingreso"
       muestra el aula que se eligio antes (antes volvia a la primera) y la
       recuerda al recargar; en mobile la flecha ya no tapa el texto.
+    - 2026-12-23  [Valery D. Ortuno P]  style: cabecera y botones quedan fijos
+      y solo el cuerpo se desplaza, asi en mobile los botones siempre
+      estan a la vista.
 --}}
 
 @props([])
@@ -66,9 +70,9 @@
     class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full md:inset-0 h-full max-h-full bg-overlay-modal/50"
 >
     <div class="relative p-4 w-full max-w-md max-h-full">
-        <div class="relative bg-neutral-primary-soft border border-default rounded-base shadow-sm p-4 md:p-6">
+        <div class="relative flex max-h-[calc(100dvh-2rem)] flex-col bg-neutral-primary-soft border border-default rounded-base shadow-sm p-4 md:p-6">
             {{-- Cabecera --}}
-            <div class="flex items-start justify-between gap-3 border-b border-default pb-4 md:pb-5">
+            <div class="shrink-0 flex items-start justify-between gap-3 border-b border-default pb-4 md:pb-5">
                 <div>
                     <h3 id="titulo-modal-ingreso" class="text-lg font-medium text-heading">Registro de Ingreso</h3>
                     <p class="text-sm font-medium text-body" x-text="examen"></p>
@@ -84,6 +88,8 @@
                 </button>
             </div>
 
+            {{-- Solo el cuerpo se desplaza: cabecera y botones quedan a la vista. --}}
+            <div class="min-h-0 flex-1 overflow-y-auto">
             {{-- Cuerpo --}}
             <div class="space-y-4 py-4">
                 <div class="rounded-base border-l-4 p-5 text-center md:p-6" :class="habilitacion === 'Habilitada' ? 'bg-status-habilitado-bg border-brand' : 'bg-status-no-habilitado-bg border-danger'">
@@ -127,8 +133,9 @@
                 </div>
             </template>
 
+            </div>
             {{-- Pie --}}
-            <div class="border-t border-default pt-4 space-y-[2vh]">
+            <div class="shrink-0 border-t border-default pt-4 space-y-[2vh]">
                 <x-ui.button
                     variant="default"
                     class="w-full"

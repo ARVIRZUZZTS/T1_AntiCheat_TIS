@@ -2,12 +2,16 @@
     @file    modal-registrar-no-inscrito.blade.php
     @author  Valery D. Ortuno P <valerydariana98@gmail.com>
     @updated 2026-11-07
+    @updated 2026-12-23
 
     Registro de incidencias de estudiantes no inscritos (HU 5).
     Consulta el SIS mediante eventos y admite varios motivos.
 
     @changelog
     - [Valery D. Ortuno P] Registro de no inscritos y motivos múltiples.
+    - 2026-12-23  [Valery D. Ortuno P]  style: cabecera y botones quedan fijos
+      y solo el cuerpo se desplaza, asi en mobile los botones siempre
+      estan a la vista.
 --}}
 
 @props([
@@ -109,9 +113,9 @@
     class="overscroll-contain overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full md:inset-0 h-full max-h-full bg-overlay-modal/50"
 >
     <div class="relative p-4 w-full max-w-md max-h-full">
-        <div class="relative bg-neutral-primary-soft border border-default rounded-base shadow-sm p-4 md:p-6">
+        <div class="relative flex max-h-[calc(100dvh-2rem)] flex-col bg-neutral-primary-soft border border-default rounded-base shadow-sm p-4 md:p-6">
             {{-- Cabecera: misma que el registro rápido. --}}
-            <div class="flex items-start justify-between gap-3 border-b border-default pb-4 md:pb-5">
+            <div class="shrink-0 flex items-start justify-between gap-3 border-b border-default pb-4 md:pb-5">
                 <div>
                     <h3 id="titulo-modal-no-inscrito" class="text-lg font-medium text-heading">Registrar incidencia</h3>
                     {{-- El estudiante ya se ve en el cuerpo; acá solo se avisa
@@ -128,6 +132,8 @@
                 </button>
             </div>
 
+            {{-- Solo el cuerpo se desplaza: cabecera y botones quedan a la vista. --}}
+            <div class="min-h-0 flex-1 overflow-y-auto">
             {{-- Cuerpo --}}
             <div class="space-y-4 py-4">
                 <div>
@@ -181,8 +187,9 @@
                 ])
             </div>
 
+            </div>
             {{-- Pie: mismo que el registro rápido. --}}
-            <div class="border-t border-default pt-4 space-y-[2vh]">
+            <div class="shrink-0 border-t border-default pt-4 space-y-[2vh]">
                 <button
                     type="button"
                     :disabled="! completo"

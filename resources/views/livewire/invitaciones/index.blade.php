@@ -2,6 +2,7 @@
     @file    index.blade.php
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
     @updated 2026-11-28
+    @updated 2026-12-23
 
     Vista de envío y aceptación de invitaciones a exámenes compartidos.
 
@@ -9,6 +10,9 @@
     - [David E. Chavez T.] Vista inicial de invitaciones.
     - [Diego Tejerina] Separación de las páginas de envío y aceptación.
     - [Valery D. Ortuno P] Búsqueda, selección de cursos y confirmaciones.
+    - 2026-12-23  [Valery D. Ortuno P]  style: la lista de docentes
+      encontrados tiene altura limitada con desplazamiento, asi "Enviar
+      invitacion" queda a la vista.
 --}}
 
 @section('title', $tab === 'enviar' ? 'Enviar invitacion' : 'Aceptar invitacion')
@@ -184,7 +188,9 @@
             </div>
 
             @if (count($docentes) > 0)
-                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {{-- Altura limitada con desplazamiento: con muchos resultados el
+                     boton "Enviar invitacion" sigue a la vista. --}}
+                <div class="-m-1 grid max-h-72 grid-cols-1 gap-2 overflow-y-auto p-1 sm:grid-cols-2">
                     @foreach ($docentes as $docente)
                         <button type="button" wire:key="docente-{{ $docente['id'] }}" wire:click="seleccionarDocente({{ $docente['id'] }})"
                                 aria-pressed="{{ $docenteSeleccionado === $docente['id'] ? 'true' : 'false' }}"
