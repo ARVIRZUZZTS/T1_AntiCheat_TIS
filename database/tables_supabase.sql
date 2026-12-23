@@ -270,6 +270,15 @@ CREATE TABLE public.central_riesgo (
   CONSTRAINT fk_cr_inscripcion FOREIGN KEY (id_estudiante_examen) REFERENCES public.estudiante_examen(id_estudiante_examen),
   CONSTRAINT fk_cr_registrador FOREIGN KEY (id_registrador) REFERENCES public.usuario(id_usuario)
 );
+CREATE TABLE public.central_riesgo_evidencia (
+  id_registro integer NOT NULL,
+  contenido bytea NOT NULL,
+  mime_type character varying(100) NOT NULL,
+  nombre_archivo character varying(255),
+  created_at timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT central_riesgo_evidencia_pkey PRIMARY KEY (id_registro),
+  CONSTRAINT fk_central_riesgo_evidencia_registro FOREIGN KEY (id_registro) REFERENCES public.central_riesgo(id_registro) ON DELETE CASCADE
+);
 CREATE TABLE public.notificacion_docente (
   id_notificacion integer NOT NULL,
   id_central_riesgo integer,

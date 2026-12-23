@@ -319,6 +319,14 @@ CREATE TABLE IF NOT EXISTS "central_riesgo" (
     "id_estudiante_examen" integer
 );
 
+CREATE TABLE IF NOT EXISTS "central_riesgo_evidencia" (
+    "id_registro" integer NOT NULL,
+    "contenido" bytea NOT NULL,
+    "mime_type" character varying(100) NOT NULL,
+    "nombre_archivo" character varying(255),
+    "created_at" timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS "estudiante_examen_ambiente" (
     "id_ee" integer NOT NULL,
     "id_ambiente" integer NOT NULL
@@ -450,6 +458,8 @@ ALTER TABLE "central_riesgo" ADD CONSTRAINT "fk_cr_examen" FOREIGN KEY (id_exame
 ALTER TABLE "central_riesgo" ADD CONSTRAINT "fk_cr_inscripcion" FOREIGN KEY (id_estudiante_examen) REFERENCES estudiante_examen(id_estudiante_examen);
 ALTER TABLE "central_riesgo" ADD CONSTRAINT "fk_cr_registrador" FOREIGN KEY (id_registrador) REFERENCES usuario(id_usuario);
 ALTER TABLE "central_riesgo" ADD CONSTRAINT "central_riesgo_pkey" PRIMARY KEY (id_registro);
+ALTER TABLE "central_riesgo_evidencia" ADD CONSTRAINT "central_riesgo_evidencia_pkey" PRIMARY KEY (id_registro);
+ALTER TABLE "central_riesgo_evidencia" ADD CONSTRAINT "fk_central_riesgo_evidencia_registro" FOREIGN KEY (id_registro) REFERENCES central_riesgo(id_registro) ON DELETE CASCADE;
 ALTER TABLE "estudiante_examen_ambiente" ADD CONSTRAINT "fk_eea_ambiente" FOREIGN KEY (id_ambiente) REFERENCES ambiente(id_ambiente);
 ALTER TABLE "estudiante_examen_ambiente" ADD CONSTRAINT "fk_eea_ee" FOREIGN KEY (id_ee) REFERENCES estudiante_examen(id_estudiante_examen);
 ALTER TABLE "estudiante_examen_ambiente" ADD CONSTRAINT "estudiante_examen_ambiente_pkey" PRIMARY KEY (id_ee, id_ambiente);
