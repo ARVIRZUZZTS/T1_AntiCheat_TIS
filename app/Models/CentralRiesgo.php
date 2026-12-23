@@ -23,6 +23,7 @@ use App\Services\CentralRiesgo\CacheCentralRiesgo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -124,6 +125,12 @@ class CentralRiesgo extends Model
         return $this->belongsTo(EstudianteExamen::class, 'id_estudiante_examen');
     }
 
+    /** @return HasOne<CentralRiesgoEvidencia, $this> */
+    public function evidencia(): HasOne
+    {
+        return $this->hasOne(CentralRiesgoEvidencia::class, 'id_registro', 'id_registro');
+    }
+
     public function scopeDelDocente(Builder $query, int $idDocente): Builder
     {
         return $query->whereHas('curso', fn (Builder $curso): Builder => $curso
@@ -145,6 +152,7 @@ class CentralRiesgo extends Model
      * @param  string  $alias  Columna en la que llega el número.
      *
      * @author Valery D. Ortuno P <valerydariana98@gmail.com>
+     *
      * @since  2026-11-07
      */
     public function scopeConNumeroIncidencia(Builder $query, string $alias = 'numero_incidencia'): Builder
