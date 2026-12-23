@@ -187,6 +187,15 @@
         ? \App\Services\Docente\ListarSolicitudesRegistroService::contarPendientes()
         : 0;
 
+    $reportesMonitor = [
+        'label' => 'Reportes',
+        'children' => [
+            ['label' => 'Asistencia', 'route' => 'monitoreo.reportes.asistencia'],
+            ['label' => 'Horario de Ingreso', 'route' => 'monitoreo.reportes.horario-ingreso'],
+            ['label' => 'Ingresos No Autorizados', 'route' => 'monitoreo.reportes.ingresos-no-autorizados'],
+        ],
+    ];
+
     $defaultItems = [
         ['label' => 'Cursos', 'children' => [
             ['label' => 'Ver cursos', 'route' => 'cursos'],
@@ -212,6 +221,7 @@
         ['label' => 'Monitor en vivo', 'children' => [
             ['label' => 'Ingreso', 'route' => 'monitoreo.ingreso'],
             ['label' => 'Monitor', 'route' => 'monitoreo'],
+            $reportesMonitor,
         ]],
         ['label' => 'Reportes', 'children' => [
             ['label' => 'Asistencia', 'route' => 'reportes.asistencia'],
@@ -253,6 +263,7 @@
     $monitorAuxiliar = array_values(array_filter([
         $paginasAuxiliar['ingreso'] ? ['label' => 'Ingreso', 'route' => 'monitoreo.ingreso'] : null,
         $paginasAuxiliar['monitor'] ? ['label' => 'Monitor', 'route' => 'monitoreo'] : null,
+        $paginasAuxiliar['monitor'] ? $reportesMonitor : null,
     ]));
 
     $auxiliarItems = array_values(array_filter([
@@ -348,7 +359,15 @@
                         // El grupo arranca abierto si alguna de sus subopciones
                         // es la pagina actual, para que el usuario vea donde esta
                         // parado sin tener que expandir a mano.
-                        $grupoAbierto = collect($children)->contains(fn (array $hijo): bool => $esActivo($hijo['route'] ?? null, $hijo['match'] ?? []));
+                        $grupoAbierto = collect($children)->contains(function (array $hijo) use ($esActivo): bool {
+                            if (! empty($hijo['children'])) {
+                                return collect($hijo['children'])->contains(
+                                    fn (array $nieto): bool => $esActivo($nieto['route'] ?? null, $nieto['match'] ?? [])
+                                );
+                            }
+
+                            return $esActivo($hijo['route'] ?? null, $hijo['match'] ?? []);
+                        });
                         $idSubmenu = $id.'-grupo-'.$indice;
                     @endphp
                     <li x-data="{ abierto: {{ $grupoAbierto ? 'true' : 'false' }} }">
@@ -372,17 +391,50 @@
 
                         <ul id="{{ $idSubmenu }}" x-show="abierto" x-cloak class="mt-1 space-y-1 ps-3 border-s border-brand-medium/40">
                             @foreach ($children as $hijo)
-                                @php $hijoActivo = $esActivo($hijo['route'] ?? null, $hijo['match'] ?? []); @endphp
-                                <li>
-                                    <a href="{{ route($hijo['route']) }}" data-drawer-hide="{{ $id }}" @class([
-                                        'flex items-center ps-3 pe-3 py-1.5 rounded-base text-sm group',
-                                        'bg-neutral-primary-soft text-fg-brand' => $hijoActivo,
-                                        'text-brand-subtle hover:bg-brand-active hover:text-neutral-primary' => ! $hijoActivo,
-                                    ])
-                                       @if ($hijoActivo) aria-current="page" @endif>
-                                        <span class="flex-1 whitespace-nowrap">{{ $hijo['label'] }}</span>
-                                    </a>
-                                </li>
+                                @if (! empty($hijo['children']))
+                                    @php
+                                        $subAbierto = collect($hijo['children'])->contains(
+                                            fn (array $nieto): bool => $esActivo($nieto['route'] ?? null, $nieto['match'] ?? [])
+                                        );
+                                        $idSubSubmenu = $idSubmenu.'-'.$loop->index;
+                                    @endphp
+                                    <li x-data="{ abierto: {{ $subAbierto ? 'true' : 'false' }} }">
+                                        <button type="button" x-on:click="abierto = ! abierto"
+                                                :aria-expanded="abierto ? 'true' : 'false'" aria-controls="{{ $idSubSubmenu }}"
+                                                class="flex w-full items-center ps-3 pe-3 py-1.5 rounded-base text-sm text-brand-subtle hover:bg-brand-active hover:text-neutral-primary">
+                                            <span class="flex-1 text-start whitespace-nowrap">{{ $hijo['label'] }}</span>
+                                            <svg class="w-4 h-4 ms-2 shrink-0 transition-transform" :class="abierto ? 'rotate-180' : ''"
+                                                 aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/></svg>
+                                        </button>
+                                        <ul id="{{ $idSubSubmenu }}" x-show="abierto" x-cloak class="mt-1 space-y-1 ps-3 border-s border-brand-medium/40">
+                                            @foreach ($hijo['children'] as $nieto)
+                                                @php $nietoActivo = $esActivo($nieto['route'] ?? null, $nieto['match'] ?? []); @endphp
+                                                <li>
+                                                    <a href="{{ route($nieto['route']) }}" data-drawer-hide="{{ $id }}" @class([
+                                                        'flex items-center ps-3 pe-3 py-1.5 rounded-base text-sm group',
+                                                        'bg-neutral-primary-soft text-fg-brand' => $nietoActivo,
+                                                        'text-brand-subtle hover:bg-brand-active hover:text-neutral-primary' => ! $nietoActivo,
+                                                    ])
+                                                       @if ($nietoActivo) aria-current="page" @endif>
+                                                        <span class="flex-1 whitespace-nowrap">{{ $nieto['label'] }}</span>
+                                                    </a>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </li>
+                                @else
+                                    @php $hijoActivo = $esActivo($hijo['route'] ?? null, $hijo['match'] ?? []); @endphp
+                                    <li>
+                                        <a href="{{ route($hijo['route']) }}" data-drawer-hide="{{ $id }}" @class([
+                                            'flex items-center ps-3 pe-3 py-1.5 rounded-base text-sm group',
+                                            'bg-neutral-primary-soft text-fg-brand' => $hijoActivo,
+                                            'text-brand-subtle hover:bg-brand-active hover:text-neutral-primary' => ! $hijoActivo,
+                                        ])
+                                           @if ($hijoActivo) aria-current="page" @endif>
+                                            <span class="flex-1 whitespace-nowrap">{{ $hijo['label'] }}</span>
+                                        </a>
+                                    </li>
+                                @endif
                             @endforeach
                         </ul>
                     </li>

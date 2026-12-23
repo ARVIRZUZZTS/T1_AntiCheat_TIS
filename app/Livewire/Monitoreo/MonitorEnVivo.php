@@ -101,6 +101,12 @@ class MonitorEnVivo extends Component
     public string $modoVista = 'ingreso';
 
     /**
+     * Reporte activo cuando `modoVista` es 'reportes'.
+     */
+    #[Locked]
+    public string $tabReporte = 'asistencia';
+
+    /**
      * Mensaje de éxito de la última acción, vacío mientras no haya ninguna.
      */
     public string $mensajeExito = '';
@@ -151,9 +157,12 @@ class MonitorEnVivo extends Component
     /**
      * Fija el examen más reciente, que es el que el monitor sigue.
      */
-    public function mount(string $modo = 'ingreso'): void
+    public function mount(string $modo = 'ingreso', string $tabReporte = 'asistencia'): void
     {
-        $this->modoVista = $modo === 'monitor' ? 'monitor' : 'ingreso';
+        $this->modoVista = in_array($modo, ['ingreso', 'monitor', 'reportes'], true) ? $modo : 'ingreso';
+        $this->tabReporte = in_array($tabReporte, ['asistencia', 'horarios', 'ingresos'], true)
+            ? $tabReporte
+            : 'asistencia';
 
         $ahora = now();
 
@@ -243,6 +252,17 @@ class MonitorEnVivo extends Component
         }
 
         return $this->informe['examen'];
+    }
+
+    /**
+     * Curso usado para los reportes en vivo del examen que sigue el monitor.
+     */
+    #[Computed]
+    public function idCursoReporte(): ?int
+    {
+        $curso = $this->examen?->cursos->sortBy('id_curso')->first();
+
+        return $curso === null ? null : (int) $curso->id_curso;
     }
 
     /**
@@ -776,6 +796,7 @@ class MonitorEnVivo extends Component
         }
 
         $this->olvidarInformes();
+        $this->dispatch('monitor-reportes-actualizar');
         $this->incidenciaRegistrada = true;
         $this->busqueda = '';
         $this->pagina = 1;
@@ -855,6 +876,7 @@ class MonitorEnVivo extends Component
         try {
             $accion();
             $this->olvidarInformes();
+            $this->dispatch('monitor-reportes-actualizar');
             $this->mensajeExito = $exito;
             $this->busqueda = '';
             $this->pagina = 1;
@@ -1071,8 +1093,7 @@ class MonitorEnVivo extends Component
 
         $firma = $this->firmaExamen();
 
-        if ($firma === $this->firmaCambios || $this->firmaCambios === '') {
-            $this->firmaCambios = $firma;
+        if ($firma === $this->firmaCambios) {
             $this->skipRender();
 
             return;
@@ -1081,6 +1102,7 @@ class MonitorEnVivo extends Component
         $this->firmaCambios = $firma;
         $this->olvidarInformes();
         unset($this->informe);
+        $this->dispatch('monitor-reportes-actualizar');
     }
 
     /**
