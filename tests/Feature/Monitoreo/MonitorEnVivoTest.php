@@ -296,9 +296,7 @@ class MonitorEnVivoTest extends TestCase
             ->assertSee('Iniciar examen')
             ->call('iniciarExamen')
             ->assertSet('mensajeError', '')
-            ->assertSet('mensajeExito', '')
-            ->assertDontSee('Examen iniciado.')
-            ->assertDontSee('Listo')
+            ->assertSet('mensajeExito', 'Examen iniciado.')
             ->assertDontSee('Iniciar examen')
             ->assertSee('Tiempo efectivo');
 
@@ -317,7 +315,7 @@ class MonitorEnVivoTest extends TestCase
         Livewire::test(MonitorEnVivo::class)
             ->call('iniciarExamen')
             ->assertSet('mensajeError', '')
-            ->assertSet('mensajeExito', '');
+            ->assertSet('mensajeExito', 'Examen iniciado.');
 
         $this->assertSame(
             $inicio->toDateTimeString(),

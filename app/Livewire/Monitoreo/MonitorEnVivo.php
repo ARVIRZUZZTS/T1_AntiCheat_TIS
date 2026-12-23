@@ -29,10 +29,10 @@
  * - 2026-12-23  [OchoaCesar]  feat: tiempo efectivo. `iniciarExamen()` guarda
  *   el clic de «Iniciar examen» en `examen.iniciado_en` (idempotente, con
  *   lectura fresca de la columna para no pisar el inicio de otro docente y
- *   solo en la ventana del examen) sin mostrar alerta de éxito; la huella del
- *   poll de 5 s incluye esa columna, así los demás monitores cambian de botón
- *   a cronómetro solos. `conteoIngresados()` suma los presentes sobre el
- *   total de inscritos para el contador de la cabecera.
+ *   solo en la ventana del examen); la huella del poll de 5 s incluye esa
+ *   columna, así los demás monitores cambian de botón a cronómetro solos.
+ *   `conteoIngresados()` suma los presentes sobre el total de inscritos para
+ *   el contador del título.
  */
 
 namespace App\Livewire\Monitoreo;
@@ -710,7 +710,7 @@ class MonitorEnVivo extends Component
 
             $examen->iniciado_en = now();
             $examen->save();
-        }, '');
+        }, 'Examen iniciado.');
     }
 
     /**
@@ -941,7 +941,6 @@ class MonitorEnVivo extends Component
         try {
             $accion();
             $this->olvidarInformes();
-            unset($this->informe, $this->examen, $this->estudiantes, $this->conteoIngresados);
             $this->dispatch('monitor-reportes-actualizar');
             $this->mensajeExito = $exito;
             $this->busqueda = '';
@@ -1167,7 +1166,7 @@ class MonitorEnVivo extends Component
 
         $this->firmaCambios = $firma;
         $this->olvidarInformes();
-        unset($this->informe, $this->examen, $this->estudiantes, $this->conteoIngresados);
+        unset($this->informe);
         $this->dispatch('monitor-reportes-actualizar');
     }
 
