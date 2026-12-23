@@ -17,6 +17,7 @@
 @props([
     'contexto' => 'monitor',
     'comoAuxiliar' => false,
+    'evidenciaSeleccionada' => null,
 ])
 
 <div
@@ -31,6 +32,7 @@
         sugerido: { nombre: '', apellido: '' },
         motivos: [],
         detalle: '',
+        evidenciaNombre: '',
         ahora: '',
         temporizador: null,
         abrir(datos) {
@@ -41,6 +43,7 @@
             this.apellido = '';
             this.motivos = [];
             this.detalle = '';
+            this.evidenciaNombre = '';
             this.ahora = new Date().toLocaleString('es-BO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
             this.recibir(estudiante);
             this.show = true;
@@ -108,8 +111,8 @@
     aria-labelledby="titulo-modal-no-inscrito"
     @abrir-modal-no-inscrito.window="abrir($event.detail)"
     @estudiante-no-inscrito-consultado.window="recibir($event.detail.estudiante || {})"
-    @click.self="show = false"
-    @keydown.escape.window="show = false"
+    @click.self="show = false; $wire.$set('evidenciaIncidencia', null)"
+    @keydown.escape.window="if (show) { show = false; $wire.$set('evidenciaIncidencia', null) }"
     class="overscroll-contain overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full md:inset-0 h-full max-h-full bg-overlay-modal/50"
 >
     <div class="relative p-4 w-full max-w-md max-h-full">
@@ -124,7 +127,7 @@
                 </div>
                 <button
                     type="button"
-                    @click="show = false"
+                    @click="show = false; $wire.$set('evidenciaIncidencia', null)"
                     class="text-body bg-transparent hover:bg-neutral-tertiary hover:text-heading rounded-base text-sm w-9 h-9 ms-auto inline-flex justify-center items-center cursor-pointer"
                 >
                     <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 17.94 6M18 18 6.06 6"/></svg>
@@ -184,6 +187,7 @@
                     'contexto' => $contexto,
                     'comoAuxiliar' => $comoAuxiliar,
                     'prefijo' => 'no-inscrito',
+                    'evidenciaSeleccionada' => $evidenciaSeleccionada,
                 ])
             </div>
 
@@ -192,12 +196,14 @@
             <div class="shrink-0 border-t border-default pt-4 space-y-[2vh]">
                 <button
                     type="button"
+                wire:loading.attr="disabled"
+                wire:target="evidenciaIncidencia"
                     :disabled="! completo"
                     :class="completo ? 'text-white bg-danger border-transparent hover:bg-danger-strong cursor-pointer' : 'text-fg-disabled bg-disabled border-default-medium cursor-not-allowed'"
                     class="w-full inline-flex items-center justify-center box-border border focus:ring-4 focus:ring-danger-medium shadow-xs font-medium leading-5 rounded-base focus:outline-none px-4 py-2.5 text-sm"
                     @click="registrar()"
                 >Registrar incidencia</button>
-                <x-ui.button-cancelar class="w-full" @click="show = false">Cancelar</x-ui.button-cancelar>
+                <x-ui.button-cancelar class="w-full" @click="show = false; $wire.$set('evidenciaIncidencia', null)">Cancelar</x-ui.button-cancelar>
             </div>
         </div>
     </div>
