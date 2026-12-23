@@ -31,6 +31,8 @@ use App\Models\Rol;
 use App\Models\Usuario;
 use App\Services\Notificacion\NotificacionService;
 use App\Support\DTO\RegistroIncidenciaDTO;
+use App\Support\EvidenciaImagen;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -38,6 +40,9 @@ class RegistrarIncidenciaService
 {
     /** Tope de caracteres de la descripción del hecho. */
     public const DESCRIPCION_MAXIMO = 300;
+
+    /** Tope de tamaño de la imagen de evidencia, en bytes (5 MB). */
+    public const EVIDENCIA_MAX_BYTES = 5 * 1024 * 1024;
 
     /** Tope de caracteres de nombres y de apellidos (columnas de `estudiante`). */
     public const NOMBRE_MAXIMO = 50;
@@ -74,7 +79,12 @@ class RegistrarIncidenciaService
      * @author Valery D. Ortuno P <valerydariana98@gmail.com>
      * @since  2026-10-25
      */
-    public function ejecutar(RegistroIncidenciaDTO $datos, Usuario $registrador, int $idDocente): CentralRiesgo
+    public function ejecutar(
+        RegistroIncidenciaDTO $datos,
+        Usuario $registrador,
+        int $idDocente,
+        ?UploadedFile $evidencia = null,
+    ): CentralRiesgo
     {
         $examen = Examen::query()->findOrFail($datos->idExamen);
         $this->editable->asegurarExamenEditable($examen, 'examen');
@@ -87,15 +97,18 @@ class RegistrarIncidenciaService
             throw new InvalidArgumentException(self::MENSAJE_SIS);
         }
 
+        $evidenciaLeida = $this->prepararEvidencia($evidencia);
         $esAuxiliar = self::esAuxiliar($registrador);
 
-        $registro = DB::transaction(function () use ($datos, $sis, $motivos, $detalle, $registrador, $idDocente, $esAuxiliar): CentralRiesgo {
+        $registro = DB::transaction(function () use ($datos, $sis, $motivos, $detalle, $registrador, $idDocente, $esAuxiliar, $evidenciaLeida): CentralRiesgo {
             $estudiante = $this->estudianteConInscripcion($sis, $datos->idExamen, $idDocente)
                 ?? $this->altaNoVerificado($sis, $datos);
             $idInscripcion = $estudiante->getAttribute('inscripcion_id');
             $idCursoInscripcion = $estudiante->getAttribute('inscripcion_curso');
 
-            DB::statement('LOCK TABLE central_riesgo IN EXCLUSIVE MODE');
+            if (DB::getDriverName() === 'pgsql') {
+                DB::statement('LOCK TABLE central_riesgo IN EXCLUSIVE MODE');
+            }
 
             $incidencia = CentralRiesgo::create([
                 'id_registro' => (int) CentralRiesgo::query()->max('id_registro') + 1,
@@ -117,10 +130,33 @@ class RegistrarIncidenciaService
 
             MotivosIncidencia::guardar($incidencia->id_registro, $motivos);
 
+            if ($evidenciaLeida !== null) {
+                $creada = now();
+
+                if (DB::getDriverName() === 'pgsql') {
+                    DB::insert(
+                        "insert into central_riesgo_evidencia (id_registro, contenido, mime_type, nombre_archivo, created_at) values (?, decode(?, 'base64'), ?, ?, ?)",
+                        [$incidencia->id_registro, base64_encode($evidenciaLeida['contenido']), $evidenciaLeida['mime'], $evidenciaLeida['nombre'], $creada],
+                    );
+                } else {
+                    DB::table('central_riesgo_evidencia')->insert([
+                        'id_registro' => $incidencia->id_registro,
+                        'contenido' => $evidenciaLeida['contenido'],
+                        'mime_type' => $evidenciaLeida['mime'],
+                        'nombre_archivo' => $evidenciaLeida['nombre'],
+                        'created_at' => $creada,
+                    ]);
+                }
+            }
+
             // Las notificaciones leen el estudiante de la incidencia: ya lo
             // tenemos, así que no hace falta otra consulta.
             return $incidencia->setRelation('estudiante', $estudiante);
         });
+
+        // El detalle cacheado también contiene evidencia_url. Invalidarlo tras
+        // persistir la incidencia evita conservar un detalle anterior sin foto.
+        CacheCentralRiesgo::invalidar();
 
         // El servicio de notificaciones decide qué aviso aplica: "Posible
         // tramposo" al docente del curso si lo reporta un auxiliar (HU 12), o
@@ -148,6 +184,61 @@ class RegistrarIncidenciaService
         }
 
         return $registro;
+    }
+
+    /**
+     * Valida y lee la imagen de evidencia antes de abrir la transacción.
+     *
+     * @return ?array{contenido: string, mime: string, nombre: string}
+     *
+     * @throws InvalidArgumentException  Si la imagen no es válida, supera el tope o no se puede leer.
+     */
+    private function prepararEvidencia(?UploadedFile $evidencia): ?array
+    {
+        if ($evidencia === null) {
+            return null;
+        }
+
+        if (! $evidencia->isValid()) {
+            throw new InvalidArgumentException('La evidencia debe ser una imagen valida.');
+        }
+
+        $tamano = $evidencia->getSize();
+        if ($tamano === false) {
+            throw new InvalidArgumentException('No se pudo leer la imagen de evidencia.');
+        }
+
+        if ($tamano > self::EVIDENCIA_MAX_BYTES) {
+            throw new InvalidArgumentException('La imagen no debe superar los 5 MB.');
+        }
+
+        $mime = EvidenciaImagen::normalizarMime($evidencia->getMimeType());
+        if ($mime === null) {
+            throw new InvalidArgumentException('La evidencia debe estar en formato JPG, PNG o WebP.');
+        }
+
+        $ruta = $evidencia->getRealPath();
+        if ($ruta === false) {
+            throw new InvalidArgumentException('No se pudo leer la imagen de evidencia.');
+        }
+
+        $contenido = file_get_contents($ruta);
+        if (! is_string($contenido) || $contenido === '') {
+            throw new InvalidArgumentException('No se pudo leer la imagen de evidencia.');
+        }
+
+        $nombre = basename($evidencia->getClientOriginalName());
+        if ($nombre === '' || $nombre === '.' || $nombre === '..') {
+            $nombre = 'evidencia';
+        }
+
+        $nombre = mb_substr($nombre, 0, 255);
+
+        return [
+            'contenido' => $contenido,
+            'mime' => $mime,
+            'nombre' => $nombre,
+        ];
     }
 
     /**
