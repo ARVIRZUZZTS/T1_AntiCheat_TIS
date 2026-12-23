@@ -6,6 +6,7 @@
  * @author  Diego Tejerina <josediegotejerinamolina@gmail.com>
  *
  * @updated 2026-10-05
+ * @updated 2026-12-23
  *
  * Modelo de examen y sus relaciones. La hora final se deriva del inicio y la duración.
  *
@@ -13,6 +14,8 @@
  * - [T1, OchoaCesar] Modelo inicial y relación de asistencia.
  * - [Diego Tejerina] Propiedades y relación con cursos.
  * - [Alex Candia] Relaciones de examen y hora final derivada.
+ * - 2026-12-23  [OchoaCesar]  feat: `iniciado_en`, inicio efectivo del
+ *   cronómetro del monitor (NULL mientras nadie presione «Iniciar examen»).
  */
 
 namespace App\Models;
@@ -33,6 +36,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ?int $duracion
  * @property int $creador
  * @property ?int $tipo_examen
+ * @property Carbon|null $iniciado_en Momento en que se presionó «Iniciar examen»; NULL si nadie lo inició.
  */
 class Examen extends Model
 {
@@ -54,7 +58,15 @@ class Examen extends Model
         'duracion',
         'creador',
         'tipo_examen',
+        'iniciado_en',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'iniciado_en' => 'datetime',
+        ];
+    }
 
     public function scopeParaDocente(Builder $query, int $idDocente): Builder
     {

@@ -10,6 +10,7 @@
  * @updated 2026-10-10
  * @updated 2026-10-25
  * @updated 2026-11-07
+ * @updated 2026-12-23
  *
  * @description
  * Pruebas de integración del monitor en vivo (issue de ingreso con Livewire):
@@ -39,6 +40,11 @@
  * - 2026-11-07  [Valery D. Ortuno P]  test: los registros mandan `motivos`
  *   (lista) y los motivos se guardan en `central_riesgo_motivo`; el SIS del
  *   no inscrito tiene 9 dígitos.
+ * - 2026-12-23  [OchoaCesar]  test: tiempo efectivo. Iniciar el examen en su
+ *   ventana guarda `iniciado_en`, el segundo clic no lo pisa y la vista
+ *   cambia del botón al cronómetro; el contador suma el ingreso reciente
+ *   sobre el total de inscritos. Ojo: al volver la BD de tests hay que
+ *   correr `php artisan migrate` (columna nueva en `examen`).
  */
 
 namespace Tests\Feature\Monitoreo;
@@ -53,6 +59,7 @@ use App\Models\EstudianteExamen;
 use App\Models\Examen;
 use App\Models\RegistroAsistencia;
 use App\Services\Asistencia\RegistroIngresoService;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -99,6 +106,17 @@ class MonitorEnVivoTest extends TestCase
             'estado' => EstadoEstudianteExamen::Habilitado->value,
             'motivo' => null,
         ]);
+    }
+
+    /**
+     * Deja el reloj en su valor real: el test de ventana fija la hora con
+     * `Carbon::setTestNow()` y no debe filtrarse a los demás tests.
+     */
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
     }
 
     public function test_confirmar_ingreso_persiste_la_asistencia_y_marca_presente(): void
@@ -253,5 +271,84 @@ class MonitorEnVivoTest extends TestCase
             ->set('busqueda', 'Monitor');
 
         $this->assertGreaterThan(0, $componente->instance()->estudiantes()->total());
+    }
+
+    /**
+     * Iniciar el examen en su ventana guarda `iniciado_en` con el momento
+     * del clic y la vista cambia del botón al cronómetro; repetir el clic
+     * (u otro docente) no pisa el primer inicio.
+     */
+    public function test_iniciar_examen_persiste_el_inicio_y_es_idempotente(): void
+    {
+        $examen = Examen::query()->findOrFail($this->idExamen);
+        $inicio = Carbon::parse($examen->fecha.' '.$examen->hora_inicio);
+
+        // Reloj dentro de la ventana del examen sembrado: estadoAcceso()
+        // da 'en_curso' sin importar la fecha programada.
+        Carbon::setTestNow($inicio->copy()->addMinute());
+
+        // Un inicio que haya quedado de una corrida anterior no debe
+        // confundir el render inicial (la transacción revierte la base,
+        // no un inicio ya commiteado).
+        Examen::query()->whereKey($this->idExamen)->update(['iniciado_en' => null]);
+
+        Livewire::test(MonitorEnVivo::class)
+            ->assertSee('Iniciar examen')
+            ->call('iniciarExamen')
+            ->assertSet('mensajeError', '')
+            ->assertSet('mensajeExito', '')
+            ->assertDontSee('Examen iniciado.')
+            ->assertDontSee('Listo')
+            ->assertDontSee('Iniciar examen')
+            ->assertSee('Tiempo efectivo');
+
+        $iniciado = Examen::query()->findOrFail($this->idExamen)->iniciado_en;
+
+        $this->assertNotNull($iniciado, 'El inicio efectivo debe quedar en la base.');
+        $this->assertSame(
+            Carbon::now()->toDateTimeString(),
+            $iniciado->toDateTimeString(),
+            'El inicio debe ser el momento del clic.',
+        );
+
+        // Si otro docente ya lo inició, el segundo clic no lo pisa.
+        Examen::query()->whereKey($this->idExamen)->update(['iniciado_en' => $inicio]);
+
+        Livewire::test(MonitorEnVivo::class)
+            ->call('iniciarExamen')
+            ->assertSet('mensajeError', '')
+            ->assertSet('mensajeExito', '');
+
+        $this->assertSame(
+            $inicio->toDateTimeString(),
+            Examen::query()->findOrFail($this->idExamen)->iniciado_en->toDateTimeString(),
+            'El segundo inicio no debe pisar el primero.',
+        );
+    }
+
+    /** El contador del título suma el ingreso reciente sobre el total. */
+    public function test_conteo_de_ingresados_sobre_el_total(): void
+    {
+        $antes = Livewire::test(MonitorEnVivo::class)
+            ->instance()
+            ->conteoIngresados();
+
+        $componente = Livewire::test(MonitorEnVivo::class)
+            ->call('confirmarIngreso', self::SIS)
+            ->assertSet('mensajeError', '')
+            ->assertSee('Ingresados');
+
+        $despues = $componente->instance()->conteoIngresados();
+
+        $this->assertSame(
+            $antes['ingresados'] + 1,
+            $despues['ingresados'],
+            'El ingreso confirmado debe sumar al contador.',
+        );
+        $this->assertSame(
+            $antes['total'],
+            $despues['total'],
+            'El total de inscritos no cambia con un ingreso.',
+        );
     }
 }

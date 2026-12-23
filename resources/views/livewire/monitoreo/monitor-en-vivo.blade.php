@@ -3,6 +3,7 @@
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
     @updated 2026-11-29
     @updated 2026-12-08
+    @updated 2026-12-23
 
     Vista del monitor y registro de ingresos con modales para sus acciones.
     Los eventos de los modales son atendidos por el componente MonitorEnVivo.
@@ -30,6 +31,13 @@
       solo el buscador y los filtros (el nombre ya esta en la cabecera).
     - 2026-12-08  [Valery D. Ortuno P]  feat: el Monitor suma los filtros
       Habilitados y Deshabilitados en la misma fila.
+    - 2026-12-23  [OchoaCesar]  feat: tiempo efectivo. En la cabecera del
+      examen se integran tarjetas coherentes con el sistema de diseño: «Iniciar
+      examen» guarda el inicio en `examen.iniciado_en` (sin mostrar alerta
+      "Listo") y se reemplaza por el cronómetro de «Tiempo efectivo» (Alpine);
+      la tarjeta «Ingresados» muestra `X de Y` sobre el total de inscritos.
+      Botón y cronómetro solo en la ventana del examen; el contador, siempre
+      que haya examen.
 --}}
 
 @section('title', match ($modoVista) {
@@ -44,6 +52,19 @@
 
     if ($this->idExamen > 0) {
         $examen = $this->examen;
+        $conteoIngresados = $this->conteoIngresados;
+
+        // Texto inicial del cronómetro para no pintar 00:00:00 un instante
+        // antes de que Alpine arranque; después el reloj corre solo.
+        $segundosEfectivos = $examen->iniciado_en !== null
+            ? max(0, now()->getTimestamp() - $examen->iniciado_en->getTimestamp())
+            : 0;
+        $textoEfectivo = sprintf(
+            '%02d:%02d:%02d',
+            intdiv($segundosEfectivos, 3600),
+            intdiv($segundosEfectivos % 3600, 60),
+            $segundosEfectivos % 60,
+        );
     $ambientesIngreso = $examen->ambientes
         ->map(fn ($ambiente) => [
             'id' => (string) $ambiente->id_ambiente,
@@ -315,20 +336,115 @@
         }
     "
 >
-    {{-- Examen que se esta controlando, como titulo de la pagina (antes iba
-         de subtitulo en la cabecera y en mobile se cortaba). --}}
-    <div class="space-y-0.5">
-        @isset($tipoExamen)
-            <h2 class="text-base font-semibold text-heading break-words">{{ collect([$tipoExamen, $materia])->filter()->implode(' · ') }}</h2>
-            @if ($fechaHoraExamen !== '')
-                <p class="text-sm text-body">{{ $fechaHoraExamen }}</p>
+    @php
+        $enVentanaExamen = $this->idExamen > 0 && in_array($this->estadoAcceso(), ['registro_abierto', 'en_curso'], true);
+    @endphp
+
+    {{-- Cabecera del examen integrado con las métricas de tiempo efectivo e
+         ingresados usando las tarjetas y tokens del sistema de diseño. --}}
+    @if ($this->idExamen > 0)
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 items-stretch">
+            <div @class([
+                'flex items-center gap-3.5 bg-neutral-primary-soft border border-default rounded-base shadow-xs p-4 sm:p-5 min-w-0',
+                'sm:col-span-2 lg:col-span-6' => $enVentanaExamen,
+                'sm:col-span-1 lg:col-span-8' => ! $enVentanaExamen,
+            ])>
+                <span class="shrink-0 flex items-center justify-center size-10 sm:size-12 rounded-base bg-brand-softer text-fg-brand-strong">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 2v4a2 2 0 0 0 2 2h4"/><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M10 9H8m8 4H8m8 4H8"/></svg>
+                </span>
+                <div class="min-w-0 flex-1 space-y-0.5">
+                    @isset($tipoExamen)
+                        <h2 class="text-base font-semibold text-heading break-words">{{ collect([$tipoExamen, $materia])->filter()->implode(' · ') }}</h2>
+                        @if ($fechaHoraExamen !== '')
+                            <p class="text-sm text-body">{{ $fechaHoraExamen }}</p>
+                        @endif
+                    @endisset
+                    @unless ($enVentanaExamen)
+                        <p class="pt-0.5 text-xs text-muted">El ingreso y el monitor se abren 15 min antes del inicio.</p>
+                    @endunless
+                </div>
+            </div>
+
+            @if ($enVentanaExamen)
+                @if ($examen->iniciado_en !== null)
+                    <x-ui.stat-card
+                        wire:key="tiempo-efectivo-{{ $examen->iniciado_en->getTimestamp() }}"
+                        class="lg:col-span-3"
+                        label="Tiempo efectivo"
+                        tone="brand"
+                        label-first
+                        nowrap
+                        role="timer"
+                        x-data="{
+                            inicioMs: @js($examen->iniciado_en->getTimestamp() * 1000),
+                            servidorMs: @js(now()->getTimestamp() * 1000),
+                            desfaseMs: 0,
+                            segundos: 0,
+                            intervalo: null,
+                            get texto() {
+                                const s = this.segundos;
+                                return String(Math.floor(s / 3600)).padStart(2, '0')
+                                    + ':' + String(Math.floor((s % 3600) / 60)).padStart(2, '0')
+                                    + ':' + String(s % 60).padStart(2, '0');
+                            },
+                            arrancar() {
+                                this.desfaseMs = this.servidorMs - Date.now();
+                                const tick = () => {
+                                    this.segundos = Math.max(0, Math.floor((Date.now() + this.desfaseMs - this.inicioMs) / 1000));
+                                };
+                                tick();
+                                clearInterval(this.intervalo);
+                                this.intervalo = setInterval(tick, 1000);
+                            },
+                        }"
+                        x-init="arrancar()"
+                    >
+                        <x-slot:metric>
+                            <span class="tabular-nums text-lg sm:text-2xl" x-text="texto">{{ $textoEfectivo }}</span>
+                        </x-slot:metric>
+                        <x-slot:icon>
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v5l3 2"/></svg>
+                        </x-slot:icon>
+                    </x-ui.stat-card>
+                @else
+                    <div
+                        wire:key="tiempo-efectivo-pendiente"
+                        class="lg:col-span-3 flex items-center justify-between gap-3 bg-neutral-primary-soft p-4 sm:p-5 border border-default rounded-base shadow-xs min-w-0"
+                    >
+                        <div class="min-w-0">
+                            <p class="text-sm text-body truncate">Tiempo efectivo</p>
+                            <div class="mt-1">
+                                <x-ui.button wire:click="iniciarExamen" wire:loading.attr="disabled" variant="default" size="sm" class="gap-1.5 whitespace-nowrap">
+                                    <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7Z"/></svg>
+                                    Iniciar examen
+                                </x-ui.button>
+                            </div>
+                        </div>
+                        <span class="shrink-0 flex items-center justify-center size-10 sm:size-12 rounded-base bg-neutral-secondary-soft text-fg-brand">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v5l3 2"/></svg>
+                        </span>
+                    </div>
+                @endif
             @endif
-        @endisset
-        {{-- Solo mientras el examen todavia no se abre. --}}
-        @unless ($this->idExamen > 0 && in_array($this->estadoAcceso(), ['registro_abierto', 'en_curso']))
-            <p class="text-sm text-muted">El ingreso y el monitor se abren 15 min antes del inicio.</p>
-        @endunless
-    </div>
+
+            <x-ui.stat-card
+                class="{{ $enVentanaExamen ? 'lg:col-span-3' : 'lg:col-span-4' }}"
+                label="Ingresados"
+                tone="success"
+                label-first
+            >
+                <x-slot:metric>
+                    <span class="tabular-nums">{{ $conteoIngresados['ingresados'] }}</span>
+                    <span class="text-sm font-normal text-muted">de {{ $conteoIngresados['total'] }}</span>
+                </x-slot:metric>
+                <x-slot:icon>
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M16 19h4a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-2m-2.236-4a3 3 0 1 0 0-4M3 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+                </x-slot:icon>
+            </x-ui.stat-card>
+        </div>
+    @else
+        <p class="text-sm text-muted">El ingreso y el monitor se abren 15 min antes del inicio.</p>
+    @endif
     {{-- Los dos avisos se autodescartan a los 4s: antes se quedaban en
          pantalla para siempre hasta la próxima acción. `limpiarMensajes()`
          siempre vacía los dos mensajes ANTES de fijar uno nuevo (ver

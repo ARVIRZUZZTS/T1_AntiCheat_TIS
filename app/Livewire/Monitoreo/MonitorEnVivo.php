@@ -7,6 +7,7 @@
  *
  * @updated 2026-11-23
  * @updated 2026-12-08
+ * @updated 2026-12-23
  *
  * Monitor de ingresos e incidencias, con búsqueda, paginación y exámenes compartidos.
  * Los parámetros de los eventos deben coincidir con los enviados por los modales.
@@ -25,6 +26,13 @@
  *   horario y lo muestra sin recargar la pagina. Con dos examenes seguidos,
  *   el que esta en curso tiene prioridad y, al terminar, el monitor pasa solo
  *   al siguiente.
+ * - 2026-12-23  [OchoaCesar]  feat: tiempo efectivo. `iniciarExamen()` guarda
+ *   el clic de «Iniciar examen» en `examen.iniciado_en` (idempotente, con
+ *   lectura fresca de la columna para no pisar el inicio de otro docente y
+ *   solo en la ventana del examen) sin mostrar alerta de éxito; la huella del
+ *   poll de 5 s incluye esa columna, así los demás monitores cambian de botón
+ *   a cronómetro solos. `conteoIngresados()` suma los presentes sobre el
+ *   total de inscritos para el contador de la cabecera.
  */
 
 namespace App\Livewire\Monitoreo;
@@ -295,6 +303,31 @@ class MonitorEnVivo extends Component
             $pagina,
             ['path' => LengthAwarePaginator::resolveCurrentPath()],
         );
+    }
+
+    /**
+     * Ingresados sobre el total de inscritos, para el contador del título.
+     *
+     * Sale del informe completo (no de la página visible ni del filtro
+     * actual): `presente` es quien ya tiene fila en `registro_asistencia`.
+     * El poll de 5 s invalida el informe cuando entra alguien, así que el
+     * contador se actualiza solo en menos de 5 s.
+     *
+     * @return array{ingresados: int, total: int}
+     */
+    #[Computed]
+    public function conteoIngresados(): array
+    {
+        if ($this->idExamen === 0) {
+            return ['ingresados' => 0, 'total' => 0];
+        }
+
+        $estudiantes = $this->informe()['estudiantes'];
+
+        return [
+            'ingresados' => $estudiantes->where('estado_asistencia', 'presente')->count(),
+            'total' => $estudiantes->count(),
+        ];
     }
 
     /**
@@ -649,6 +682,38 @@ class MonitorEnVivo extends Component
     }
 
     /**
+     * Inicia el examen: guarda el momento efectivo (`examen.iniciado_en`),
+     * desde el que corre el cronómetro del título (tiempo efectivo).
+     *
+     * Idempotente: el segundo clic no pisa el primer inicio. Lee la columna
+     * directo de la base (no desde el informe cacheado) para que, si otro
+     * docente del examen compartido lo inició hace un instante, el clic
+     * local no lo sobrescriba. Solo informativo: la ventana programada del
+     * examen (apertura, inicio y fin) no cambia.
+     */
+    public function iniciarExamen(): void
+    {
+        $this->ejecutarAccion(function (): void {
+            $examen = Examen::query()->find($this->idExamen);
+
+            if ($examen === null) {
+                throw new InvalidArgumentException('No hay examen en curso.');
+            }
+
+            if (! in_array($this->estadoAcceso(), ['registro_abierto', 'en_curso'], true)) {
+                throw new InvalidArgumentException('El examen no está disponible para iniciar.');
+            }
+
+            if ($examen->iniciado_en !== null) {
+                return;
+            }
+
+            $examen->iniciado_en = now();
+            $examen->save();
+        }, '');
+    }
+
+    /**
      * Confirma el ingreso de un estudiante (modal M1).
      *
      * @param  string  $sis  Código SIS del estudiante.
@@ -876,6 +941,7 @@ class MonitorEnVivo extends Component
         try {
             $accion();
             $this->olvidarInformes();
+            unset($this->informe, $this->examen, $this->estudiantes, $this->conteoIngresados);
             $this->dispatch('monitor-reportes-actualizar');
             $this->mensajeExito = $exito;
             $this->busqueda = '';
@@ -1101,25 +1167,27 @@ class MonitorEnVivo extends Component
 
         $this->firmaCambios = $firma;
         $this->olvidarInformes();
-        unset($this->informe);
+        unset($this->informe, $this->examen, $this->estudiantes, $this->conteoIngresados);
         $this->dispatch('monitor-reportes-actualizar');
     }
 
     /**
-     * Huella del examen: cantidad y último id de ingresos e incidencias, y
-     * última modificación de las habilitaciones. Cambia con cualquier
-     * registro nuevo o cambio de estado.
+     * Huella del examen: cantidad y último id de ingresos e incidencias,
+     * última modificación de las habilitaciones y el inicio efectivo
+     * (`examen.iniciado_en`). Cambia con cualquier registro nuevo, cambio
+     * de estado o cuando alguien presiona «Iniciar examen».
      */
     private function firmaExamen(): string
     {
         $fila = DB::selectOne(
             "select (select count(*) || '.' || coalesce(max(id_ingreso), 0) from registro_asistencia where id_examen = ?) as ingresos,"
             ." (select count(*) || '.' || coalesce(max(id_registro), 0) from central_riesgo where id_examen = ?) as incidencias,"
-            ." (select count(*) || '.' || coalesce(cast(max(fecha_modificacion) as varchar), '') from estudiante_examen where id_examen = ?) as estados",
-            [$this->idExamen, $this->idExamen, $this->idExamen],
+            ." (select count(*) || '.' || coalesce(cast(max(fecha_modificacion) as varchar), '') from estudiante_examen where id_examen = ?) as estados,"
+            ." (select coalesce(cast(iniciado_en as varchar), '') from examen where id_examen = ?) as inicio",
+            [$this->idExamen, $this->idExamen, $this->idExamen, $this->idExamen],
         );
 
-        return $fila->ingresos.'|'.$fila->incidencias.'|'.$fila->estados;
+        return $fila->ingresos.'|'.$fila->incidencias.'|'.$fila->estados.'|'.$fila->inicio;
     }
 
     /**
