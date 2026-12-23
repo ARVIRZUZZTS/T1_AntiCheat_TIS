@@ -267,6 +267,7 @@ class GenerarReporteAsistenciaService
         // Los motivos (pueden ser varios) entran en la misma consulta.
         return CentralRiesgo::query()
             ->select('central_riesgo.*')
+            ->selectRaw('exists (select 1 from central_riesgo_evidencia cre where cre.id_registro = central_riesgo.id_registro) as tiene_evidencia')
             ->tap(fn ($consulta) => MotivosIncidencia::seleccionar($consulta, 'motivos_texto'))
             ->where('id_examen', $idExamen)
             ->orderBy('id_registro')
@@ -284,6 +285,9 @@ class GenerarReporteAsistenciaService
                 'estado' => (string) $riesgo->tipo_infraccion?->estado(),
                 // Todos los motivos en una línea: "Motivo 1 · Motivo 2".
                 'motivo_etiqueta' => Motivo::etiquetas($riesgo->getAttribute('motivos_texto')),
+                'evidencia_url' => (bool) $riesgo->getAttribute('tiene_evidencia')
+                    ? route('api.incidencias.evidencia', ['idIncidencia' => $riesgo->id_registro])
+                    : null,
             ]);
     }
 
