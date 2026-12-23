@@ -288,6 +288,18 @@
                                 <dt class="text-[10px] font-medium uppercase tracking-wider text-body">Descripcion del hecho</dt>
                                 <dd class="mt-1 whitespace-pre-line break-words text-heading">{{ $detalle['descripcion'] ?: 'Sin descripcion' }}</dd>
                             </div>
+                            <div>
+                                <dt class="text-[10px] font-medium uppercase tracking-wider text-body">Evidencia adjunta</dt>
+                                <dd class="mt-2">
+                                    @if (! empty($detalle['evidencia_url']))
+                                        <a href="{{ $detalle['evidencia_url'] }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir evidencia de la incidencia">
+                                            <img src="{{ $detalle['evidencia_url'] }}" alt="Evidencia fotografica de la incidencia" class="h-auto max-w-full max-h-80 w-full rounded-lg border border-default object-contain">
+                                        </a>
+                                    @else
+                                        <span class="text-sm text-body">Sin evidencia adjunta</span>
+                                    @endif
+                                </dd>
+                            </div>
                         </dl>
                     </div>
 
