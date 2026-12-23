@@ -3,6 +3,7 @@
     @author  David E. Chavez T. <virzuzz12345@gmail.com>
     @updated 2026-11-29
     @updated 2026-12-08
+    @updated 2026-12-23
 
     Vista del monitor y registro de ingresos con modales para sus acciones.
     Los eventos de los modales son atendidos por el componente MonitorEnVivo.
@@ -30,6 +31,12 @@
       solo el buscador y los filtros (el nombre ya esta en la cabecera).
     - 2026-12-08  [Valery D. Ortuno P]  feat: el Monitor suma los filtros
       Habilitados y Deshabilitados en la misma fila.
+    - 2026-12-23  [OchoaCesar]  feat: tiempo efectivo. En el titulo, el boton
+      «Iniciar examen» guarda el inicio en examen.iniciado_en y lo reemplaza
+      por un cronómetro (Alpine, arranca desde el instante del servidor y
+      cuenta solo); el contador «Ingresados X de Y» suma los presentes sobre
+      el total de inscritos. Boton y cronometro solo en la ventana del
+      examen; el contador, siempre que haya examen.
 --}}
 
 @section('title', match ($modoVista) {
@@ -44,6 +51,19 @@
 
     if ($this->idExamen > 0) {
         $examen = $this->examen;
+        $conteoIngresados = $this->conteoIngresados;
+
+        // Texto inicial del cronómetro para no pintar 00:00:00 un instante
+        // antes de que Alpine arranque; después el reloj corre solo.
+        $segundosEfectivos = $examen->iniciado_en !== null
+            ? max(0, now()->getTimestamp() - $examen->iniciado_en->getTimestamp())
+            : 0;
+        $textoEfectivo = sprintf(
+            '%02d:%02d:%02d',
+            intdiv($segundosEfectivos, 3600),
+            intdiv($segundosEfectivos % 3600, 60),
+            $segundosEfectivos % 60,
+        );
     $ambientesIngreso = $examen->ambientes
         ->map(fn ($ambiente) => [
             'id' => (string) $ambiente->id_ambiente,
@@ -324,6 +344,56 @@
                 <p class="text-sm text-body">{{ $fechaHoraExamen }}</p>
             @endif
         @endisset
+        {{-- Tiempo efectivo (en el titulo, para ambas vistas): el docente
+             inicia el examen con el boton y todos los monitores del examen
+             compartido ven el mismo cronómetro, que arranca en
+             examen.iniciado_en (instante absoluto: sin importar la zona
+             horaria del navegador, la resta contra Date.now() da lo mismo).
+             El contador suma los presentes sobre el total de inscritos; el
+             poll de 5 s lo refresca cuando alguien ingresa. --}}
+        @if ($this->idExamen > 0)
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+                @if ($examen->iniciado_en !== null)
+                    <span
+                        class="inline-flex items-center gap-2 text-sm font-semibold text-heading"
+                        role="timer"
+                        x-data="{
+                            inicioMs: @js($examen->iniciado_en->getTimestamp() * 1000),
+                            segundos: 0,
+                            intervalo: null,
+                            get texto() {
+                                const s = this.segundos;
+                                return String(Math.floor(s / 3600)).padStart(2, '0')
+                                    + ':' + String(Math.floor((s % 3600) / 60)).padStart(2, '0')
+                                    + ':' + String(s % 60).padStart(2, '0');
+                            },
+                            arrancar() {
+                                const tick = () => {
+                                    this.segundos = Math.max(0, Math.floor((Date.now() - this.inicioMs) / 1000));
+                                };
+                                tick();
+                                clearInterval(this.intervalo);
+                                this.intervalo = setInterval(tick, 1000);
+                            },
+                        }"
+                        x-init="arrancar()"
+                    >
+                        <span aria-hidden="true">⏱</span>
+                        <span x-text="texto">{{ $textoEfectivo }}</span>
+                        <span class="font-normal text-muted">Tiempo efectivo</span>
+                    </span>
+                @elseif (in_array($this->estadoAcceso(), ['registro_abierto', 'en_curso'], true))
+                    <x-ui.button wire:click="iniciarExamen" variant="default">Iniciar examen</x-ui.button>
+                @endif
+
+                <p class="text-sm text-body">
+                    Ingresados
+                    <span class="font-semibold text-heading">{{ $conteoIngresados['ingresados'] }}</span>
+                    de
+                    <span class="font-semibold text-heading">{{ $conteoIngresados['total'] }}</span>
+                </p>
+            </div>
+        @endif
         {{-- Solo mientras el examen todavia no se abre. --}}
         @unless ($this->idExamen > 0 && in_array($this->estadoAcceso(), ['registro_abierto', 'en_curso']))
             <p class="text-sm text-muted">El ingreso y el monitor se abren 15 min antes del inicio.</p>
