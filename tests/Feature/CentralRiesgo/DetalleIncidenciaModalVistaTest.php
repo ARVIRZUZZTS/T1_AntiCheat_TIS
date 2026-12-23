@@ -43,6 +43,7 @@ class DetalleIncidenciaModalVistaTest extends TestCase
     public function test_las_rutas_de_la_api_estan_registradas(): void
     {
         $this->assertSame('/api/incidencias/__ID__', route('api.incidencias.detalle', ['idIncidencia' => '__ID__'], false));
+        $this->assertSame('/api/incidencias/__ID__/evidencia', route('api.incidencias.evidencia', ['idIncidencia' => '__ID__'], false));
         $this->assertSame('/api/incidencias/__ID__/confirmar', route('api.incidencias.confirmar', ['idIncidencia' => '__ID__'], false));
         $this->assertSame('/api/incidencias/__ID__/rechazar', route('api.incidencias.rechazar', ['idIncidencia' => '__ID__'], false));
     }
@@ -53,5 +54,14 @@ class DetalleIncidenciaModalVistaTest extends TestCase
         $layout = $this->fuente('views/layouts/app.blade.php');
         $this->assertStringContainsString('<meta name="csrf-token"', $layout);
         $this->assertStringContainsString('csrf_token()', $layout);
+    }
+
+    /** @throws \Throwable Si el modal no muestra el fallback cuando no hay evidencia. */
+    public function test_el_modal_de_central_riesgos_muestra_el_fallback_sin_evidencia(): void
+    {
+        $this->assertStringContainsString(
+            'Sin evidencia adjunta',
+            $this->fuente('views/components/ui/modal-central-riesgos.blade.php'),
+        );
     }
 }
