@@ -54,6 +54,9 @@ use App\Models\Examen;
 use App\Models\RegistroAsistencia;
 use App\Services\Asistencia\RegistroIngresoService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -73,6 +76,10 @@ class MonitorEnVivoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        if (! Schema::hasTable('central_riesgo_evidencia')) {
+            (require database_path('migrations/2026_12_23_000001_agregar_evidencia_a_incidencias.php'))->up();
+        }
 
         $examen = Examen::query()
             ->orderByDesc('fecha')
@@ -209,6 +216,38 @@ class MonitorEnVivoTest extends TestCase
             CentralRiesgo::query()->where('id_examen', $this->idExamen)->count(),
             'Con un motivo inválido no se debe escribir ninguna incidencia.',
         );
+    }
+
+    public function test_registrar_tramposo_guarda_la_imagen_en_la_base_de_datos(): void
+    {
+        $componente = Livewire::test(MonitorEnVivo::class)
+            ->set('evidenciaIncidencia', UploadedFile::fake()->image('evidencia.png', 8, 8))
+            ->call('cambiarVista', 'monitor')
+            ->call('registrarTramposo', self::SIS, [Motivo::CopiaOIntercambioDeRespuestas->value], 'Evidencia adjunta.')
+            ->assertSet('mensajeError', '')
+            ->assertSet('evidenciaIncidencia', null);
+
+        $incidencia = CentralRiesgo::query()->where('id_examen', $this->idExamen)->latest('id_registro')->firstOrFail();
+        $evidencia = DB::table('central_riesgo_evidencia')->where('id_registro', $incidencia->id_registro)->first();
+
+        $this->assertNotNull($evidencia);
+        $this->assertSame('image/png', $evidencia->mime_type);
+        $this->assertNotSame('', (string) $evidencia->contenido);
+        $componente->assertSet('incidenciaRegistrada', true);
+    }
+
+    public function test_rechaza_un_archivo_que_no_es_imagen_y_no_registra_la_incidencia(): void
+    {
+        $antes = CentralRiesgo::query()->where('id_examen', $this->idExamen)->count();
+
+        Livewire::test(MonitorEnVivo::class)
+            ->set('evidenciaIncidencia', UploadedFile::fake()->createWithContent('evidencia.png', 'esto no es una imagen'))
+            ->call('cambiarVista', 'monitor')
+            ->call('registrarTramposo', self::SIS, [Motivo::CopiaOIntercambioDeRespuestas->value])
+            ->assertSet('mensajeError', 'La evidencia debe ser una imagen valida.')
+            ->assertSet('incidenciaRegistrada', false);
+
+        $this->assertSame($antes, CentralRiesgo::query()->where('id_examen', $this->idExamen)->count());
     }
 
     /** Los motivos dependen de la vista: uno del monitor no vale en el ingreso. */
