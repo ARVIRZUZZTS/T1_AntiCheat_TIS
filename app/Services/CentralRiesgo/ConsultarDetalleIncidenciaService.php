@@ -109,6 +109,7 @@ class ConsultarDetalleIncidenciaService
             ->selectRaw('usuario.nombre_usuario as det_usr_nombre')
             ->selectRaw('usuario.apellido as det_usr_apellido')
             ->selectRaw('curso.nombre_curso as det_curso')
+            ->selectRaw('exists (select 1 from central_riesgo_evidencia cre where cre.id_registro = central_riesgo.id_registro) as det_tiene_evidencia')
             ->conNumeroIncidencia('det_numero_incidencia')
             ->tap(fn ($consulta) => MotivosIncidencia::seleccionar($consulta, 'det_motivos'))
             // Rol (docente/auxiliar) del registrador, sin segunda consulta.
@@ -164,6 +165,9 @@ class ConsultarDetalleIncidenciaService
             'fecha_registro' => $incidencia->fecha_registro->format('Y-m-d H:i:s'),
             'estado' => $this->estado($incidencia),
             'descripcion' => $incidencia->detalle_motivo,
+            'evidencia_url' => (bool) $incidencia->getAttribute('det_tiene_evidencia')
+                ? route('api.incidencias.evidencia', ['idIncidencia' => $incidencia->id_registro])
+                : null,
         ];
     }
 

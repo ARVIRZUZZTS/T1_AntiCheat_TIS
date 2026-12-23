@@ -23,6 +23,7 @@
         materiaOrigen: '',
         estadoOrigen: '',
         motivoRegistrado: '',
+        evidenciaUrl: '',
         abrir(datos) {
             datos = datos || {};
             this.nombre = datos.nombre || '';
@@ -33,6 +34,7 @@
             this.materiaOrigen = datos.materiaOrigen || '';
             this.estadoOrigen = datos.estadoOrigen || '';
             this.motivoRegistrado = datos.motivoRegistrado || '';
+            this.evidenciaUrl = datos.evidenciaUrl || '';
             this.show = true;
         }
     }"
@@ -93,6 +95,15 @@
                 <div class="rounded-base border border-danger-subtle bg-danger-soft p-4">
                     <p class="text-sm font-semibold text-fg-danger-strong">Motivo registrado</p>
                     <p class="mt-1 text-sm text-fg-danger" x-text="motivoRegistrado"></p>
+                </div>
+                <div>
+                    <p class="mb-2 text-sm font-semibold text-heading">Evidencia adjunta</p>
+                    <template x-if="evidenciaUrl">
+                        <a :href="evidenciaUrl" target="_blank" rel="noopener noreferrer" aria-label="Abrir evidencia de la incidencia">
+                            <img :src="evidenciaUrl" alt="Evidencia fotografica de la incidencia" class="h-auto max-w-full max-h-72 w-full rounded-lg border border-default object-contain">
+                        </a>
+                    </template>
+                    <p x-show="! evidenciaUrl" class="text-sm text-body">Sin evidencia adjunta</p>
                 </div>
             </div>
 

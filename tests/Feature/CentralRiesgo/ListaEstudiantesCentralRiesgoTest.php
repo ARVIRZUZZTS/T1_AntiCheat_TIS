@@ -165,6 +165,39 @@ class ListaEstudiantesCentralRiesgoTest extends TestCase
         $this->assertStringNotContainsString('No verificado', Livewire::test(ListaEstudiantes::class)->set('busqueda', self::LUIS)->html());
     }
 
+    public function test_el_docente_ve_la_evidencia_al_revisar_un_sospechoso(): void
+    {
+        $sis = '900000043';
+        $this->crearEstudiante($sis, 'Pedro', 'Incidencia Pendiente');
+        $this->crearIncidencia($sis, self::EXAMEN_A, 'sospechoso', '2026-10-05 09:00:00');
+        $idIncidencia = $this->idDeIncidencia($sis);
+        DB::table('central_riesgo_evidencia')->insert([
+            'id_registro' => $idIncidencia,
+            'contenido' => "\x89PNG\r\n\x1a\nprueba",
+            'mime_type' => 'image/png',
+            'nombre_archivo' => 'evidencia.png',
+            'created_at' => now(),
+        ]);
+
+        Livewire::test(ListaEstudiantes::class, ['modo' => ListaEstudiantes::ALCANCE_SOSPECHOSOS])
+            ->call('verDetalle', $idIncidencia)
+            ->assertSee('Evidencia adjunta')
+            ->assertSee(route('api.incidencias.evidencia', ['idIncidencia' => $idIncidencia]), false);
+    }
+
+    public function test_el_detalle_muestra_el_fallback_cuando_no_hay_evidencia(): void
+    {
+        $sis = '900000044';
+        $this->crearEstudiante($sis, 'Sofia', 'Sin Evidencia');
+        $this->crearIncidencia($sis, self::EXAMEN_A, 'sospechoso', '2026-10-05 09:00:00');
+        $idIncidencia = $this->idDeIncidencia($sis);
+
+        Livewire::test(ListaEstudiantes::class, ['modo' => ListaEstudiantes::ALCANCE_SOSPECHOSOS])
+            ->call('verDetalle', $idIncidencia)
+            ->assertSee('Evidencia adjunta')
+            ->assertSee('Sin evidencia adjunta');
+    }
+
     public function test_la_lista_muestra_estudiante_codigo_sis_materia_motivo_y_ver_detalle(): void
     {
         $componente = $this->institucion();
@@ -601,7 +634,7 @@ class ListaEstudiantesCentralRiesgoTest extends TestCase
 
     /**
      * @param  int|null|false  $curso  Curso registrado; false toma el curso del
-     *         examen (el examen compartido queda en el curso del usuario).
+     *                                 examen (el examen compartido queda en el curso del usuario).
      */
     private function crearIncidencia(
         string $sis,
@@ -694,6 +727,13 @@ class ListaEstudiantesCentralRiesgoTest extends TestCase
             $tabla->string('tipo_infraccion');
             $tabla->foreign('sis_estudiante')->references('sis_estudiante')->on('estudiante');
         });
+        Schema::create('central_riesgo_evidencia', function (Blueprint $tabla): void {
+            $tabla->integer('id_registro')->primary();
+            $tabla->binary('contenido');
+            $tabla->string('mime_type', 100);
+            $tabla->string('nombre_archivo', 255)->nullable();
+            $tabla->dateTime('created_at');
+        });
 
         // Los motivos van en su propia tabla (una incidencia puede tener varios).
         (require database_path('migrations/2026_11_07_000001_motivos_multiples_incidencia.php'))->up();
@@ -751,5 +791,13 @@ class ListaEstudiantesCentralRiesgoTest extends TestCase
         // Jaime: examen compartido, registrado en la materia del usuario.
         $this->crearEstudiante(self::JAIME, 'Jaime', 'Paredes Rojas');
         $this->crearIncidencia(self::JAIME, self::EXAMEN_COMPARTIDO, 'tramposo', '2026-09-28 09:00:00');
+
+        DB::table('estudiante_curso')->insert([
+            ['sis_estudiante' => self::ANA, 'id_curso' => self::CURSO_A],
+            ['sis_estudiante' => self::LUIS, 'id_curso' => self::CURSO_A],
+            ['sis_estudiante' => self::PEDRO_SOSPECHOSO, 'id_curso' => self::CURSO_A],
+            ['sis_estudiante' => self::CARLA, 'id_curso' => self::CURSO_A],
+            ['sis_estudiante' => self::JAIME, 'id_curso' => self::CURSO_A],
+        ]);
     }
 }

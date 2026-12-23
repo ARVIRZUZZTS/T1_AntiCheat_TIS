@@ -99,6 +99,7 @@ class DetalleIncidenciaTest extends TestCase
                     'fecha_registro' => '2026-10-05 10:30:00',
                     'estado' => 'Confirmado',
                     'descripcion' => 'Copia visible desde el celular en el momento del examen.',
+                    'evidencia_url' => null,
                 ],
                 'mensaje' => 'Detalle de la incidencia obtenido correctamente.',
             ]);
@@ -132,6 +133,77 @@ class DetalleIncidenciaTest extends TestCase
     public function test_requiere_autenticacion(): void
     {
         $this->getJson('/api/incidencias/1')->assertUnauthorized();
+    }
+
+    public function test_devuelve_la_evidencia_binaria_como_imagen_autenticada(): void
+    {
+        $contenido = "\x89PNG\r\n\x1a\nprueba";
+        DB::table('central_riesgo_evidencia')->insert([
+            'id_registro' => 1,
+            'contenido' => $contenido,
+            'mime_type' => 'image/png',
+            'nombre_archivo' => 'evidencia.png',
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs(Usuario::findOrFail(1), 'web')
+            ->getJson('/api/incidencias/1')
+            ->assertOk()
+            ->assertJsonPath('datos.evidencia_url', route('api.incidencias.evidencia', ['idIncidencia' => 1]));
+
+        $respuesta = $this->actingAs(Usuario::findOrFail(1), 'web')
+            ->get(route('api.incidencias.evidencia', ['idIncidencia' => 1]));
+
+        $respuesta->assertOk();
+        $this->assertSame('image/png', $respuesta->headers->get('Content-Type'));
+        $this->assertSame('inline', $respuesta->headers->get('Content-Disposition'));
+        $this->assertSame((string) strlen($contenido), $respuesta->headers->get('Content-Length'));
+        $this->assertSame($contenido, $respuesta->getContent());
+    }
+
+    public function test_la_evidencia_requiere_autenticacion(): void
+    {
+        $this->getJson('/api/incidencias/1/evidencia')->assertUnauthorized();
+    }
+
+    public function test_devuelve_404_cuando_la_incidencia_no_tiene_fila_de_evidencia(): void
+    {
+        $this->actingAs(Usuario::findOrFail(1), 'web')
+            ->getJson('/api/incidencias/1/evidencia')
+            ->assertNotFound()
+            ->assertExactJson(['mensaje' => 'La incidencia no tiene evidencia.']);
+    }
+
+    public function test_devuelve_404_cuando_la_evidencia_esta_vacia(): void
+    {
+        DB::table('central_riesgo_evidencia')->insert([
+            'id_registro' => 1,
+            'contenido' => '',
+            'mime_type' => 'image/png',
+            'nombre_archivo' => 'evidencia.png',
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs(Usuario::findOrFail(1), 'web')
+            ->getJson('/api/incidencias/1/evidencia')
+            ->assertNotFound()
+            ->assertExactJson(['mensaje' => 'La incidencia no tiene evidencia.']);
+    }
+
+    public function test_devuelve_404_cuando_el_mime_de_la_evidencia_no_esta_permitido(): void
+    {
+        DB::table('central_riesgo_evidencia')->insert([
+            'id_registro' => 1,
+            'contenido' => "\x89PNG\r\n\x1a\nprueba",
+            'mime_type' => 'image/svg+xml',
+            'nombre_archivo' => 'evidencia.svg',
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs(Usuario::findOrFail(1), 'web')
+            ->getJson('/api/incidencias/1/evidencia')
+            ->assertNotFound()
+            ->assertExactJson(['mensaje' => 'La incidencia no tiene evidencia.']);
     }
 
     private function crearEsquema(): void
@@ -175,6 +247,10 @@ class DetalleIncidenciaTest extends TestCase
             $tabla->foreign('id_examen')->references('id_examen')->on('examen');
             $tabla->foreign('id_curso')->references('id_curso')->on('curso');
         });
+        Schema::create('estudiante_curso', function (Blueprint $tabla): void {
+            $tabla->string('sis_estudiante');
+            $tabla->integer('id_curso');
+        });
         Schema::create('central_riesgo', function (Blueprint $tabla): void {
             $tabla->integer('id_registro')->primary();
             $tabla->integer('id_examen');
@@ -188,6 +264,13 @@ class DetalleIncidenciaTest extends TestCase
             $tabla->foreign('id_examen')->references('id_examen')->on('examen');
             $tabla->foreign('sis_estudiante')->references('sis_estudiante')->on('estudiante');
             $tabla->foreign('id_registrador')->references('id_usuario')->on('usuario');
+        });
+        Schema::create('central_riesgo_evidencia', function (Blueprint $tabla): void {
+            $tabla->integer('id_registro')->primary();
+            $tabla->binary('contenido');
+            $tabla->string('mime_type', 100);
+            $tabla->string('nombre_archivo', 255)->nullable();
+            $tabla->dateTime('created_at');
         });
     }
 
@@ -212,6 +295,7 @@ class DetalleIncidenciaTest extends TestCase
         DB::table('curso')->insert([
             'id_curso' => 1, 'nombre_curso' => 'Matemática Discreta - Grupo 3', 'sis_doc' => 1,
         ]);
+        DB::table('estudiante_curso')->insert(['sis_estudiante' => '20181111111', 'id_curso' => 1]);
         DB::table('examen')->insert(['id_examen' => 1]);
         DB::table('examen_curso')->insert(['id_examen' => 1, 'id_curso' => 1]);
         DB::table('central_riesgo')->insert([

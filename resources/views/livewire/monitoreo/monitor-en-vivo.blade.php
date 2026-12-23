@@ -243,6 +243,7 @@
             'materiaOrigen' => $materia,
             'estadoOrigen' => $incidencia['estado'] ?? '',
             'motivoRegistrado' => $incidencia['motivo_etiqueta'] ?? '',
+            'evidenciaUrl' => $incidencia['evidencia_url'] ?? '',
         ];
 
         $badgesHtml = $badgeHabilitacion((bool) ($estudiante['habilitado'] ?? true))
@@ -646,8 +647,8 @@
     <x-ui.modal-estudiante-ingresado />
     <x-ui.modal-no-habilitado />
     <x-ui.modal-central-riesgos />
-    <x-ui.modal-registrar-tramposo :contexto="$modoVista === 'reportes' ? 'monitor' : $modoVista" :como-auxiliar="$this->registraComoAuxiliar" />
-    <x-ui.modal-registrar-no-inscrito :contexto="$modoVista === 'reportes' ? 'monitor' : $modoVista" :como-auxiliar="$this->registraComoAuxiliar" />
+    <x-ui.modal-registrar-tramposo :contexto="$modoVista === 'reportes' ? 'monitor' : $modoVista" :como-auxiliar="$this->registraComoAuxiliar" :evidencia-seleccionada="$this->evidenciaIncidencia" />
+    <x-ui.modal-registrar-no-inscrito :contexto="$modoVista === 'reportes' ? 'monitor' : $modoVista" :como-auxiliar="$this->registraComoAuxiliar" :evidencia-seleccionada="$this->evidenciaIncidencia" />
     <x-ui.modal-opciones-rechazo />
 
     @if ($incidenciaRegistrada)

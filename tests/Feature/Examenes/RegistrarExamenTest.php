@@ -339,6 +339,18 @@ class RegistrarExamenTest extends TestCase
         ]))->assertSessionHasNoErrors();
     }
 
+    /** Acepta la hora futura de Bolivia aunque el proceso Laravel use UTC. */
+    public function test_acepta_hora_futura_local_con_zona_horaria_de_servidor_utc(): void
+    {
+        config(['app.timezone' => 'UTC']);
+        $this->travelTo(Carbon::parse('2026-11-04 20:35:00', 'UTC'));
+
+        $this->post(route('cursos.examenes.store', self::ID_CURSO), $this->datosValidos([
+            'fecha' => '04/11/2026',
+            'hora_inicio' => '16:40',
+        ]))->assertSessionHasNoErrors();
+    }
+
     /** La ventana horaria es 06:00-22:00, con los dos extremos incluidos. */
     public function test_la_hora_de_inicio_va_de_las_6_a_las_22(): void
     {

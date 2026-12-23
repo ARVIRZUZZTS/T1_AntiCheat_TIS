@@ -55,6 +55,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -62,6 +63,8 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 /**
  * @author   David E. Chavez T. <virzuzz12345@gmail.com>
@@ -70,6 +73,8 @@ use Livewire\Component;
  */
 class MonitorEnVivo extends Component
 {
+    use WithFileUploads;
+
     /**
      * Examen que sigue el monitor, fijado en `mount()` y no editable desde el
      * navegador.
@@ -123,6 +128,9 @@ class MonitorEnVivo extends Component
      * Mensaje de error de la última acción, vacío mientras no haya ninguna.
      */
     public string $mensajeError = '';
+
+    /** Evidencia opcional que acompaña la incidencia actual. */
+    public ?TemporaryUploadedFile $evidenciaIncidencia = null;
 
     /**
      * True mientras se muestra el modal de confirmación de una incidencia
@@ -832,10 +840,21 @@ class MonitorEnVivo extends Component
         $this->incidenciaRegistrada = false;
 
         try {
+            Validator::make(
+                ['evidenciaIncidencia' => $this->evidenciaIncidencia],
+                ['evidenciaIncidencia' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120']],
+                [
+                    'evidenciaIncidencia.image' => 'La evidencia debe ser una imagen valida.',
+                    'evidenciaIncidencia.mimes' => 'La evidencia debe estar en formato JPG, PNG o WebP.',
+                    'evidenciaIncidencia.max' => 'La imagen no debe superar los 5 MB.',
+                ],
+            )->validate();
+
             app(RegistrarIncidenciaService::class)->ejecutar(
                 $datos,
                 $this->registrador(),
                 $this->idDocenteConfiguracion,
+                $this->evidenciaIncidencia,
             );
 
             try {
@@ -863,6 +882,7 @@ class MonitorEnVivo extends Component
         $this->olvidarInformes();
         $this->dispatch('monitor-reportes-actualizar');
         $this->incidenciaRegistrada = true;
+        $this->reset('evidenciaIncidencia');
         $this->busqueda = '';
         $this->pagina = 1;
         $this->filtro = 'todos';

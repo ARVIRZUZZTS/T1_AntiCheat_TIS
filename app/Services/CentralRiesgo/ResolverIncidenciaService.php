@@ -61,6 +61,10 @@ class ResolverIncidenciaService
             return $incidencia;
         });
 
+        // El caso pasa de pendientes a confirmadas; renueva lista y detalle,
+        // incluida la URL de evidencia que se muestra en ambas vistas.
+        CacheCentralRiesgo::invalidar();
+
         // Bitácora (fuera de la transacción). Confirmar el caso lo da por
         // tramposo y, con eso, ingresa al estudiante a la central de riesgos:
         // se registran ambos hechos.
@@ -105,6 +109,8 @@ class ResolverIncidenciaService
             DB::table('notificacion_docente')->where('id_central_riesgo', $idIncidencia)->delete();
             $incidencia->delete();
         });
+
+        CacheCentralRiesgo::invalidar();
     }
 
     /** La fila bloqueada evita que confirmar y rechazar resuelvan simultáneamente el mismo caso. */

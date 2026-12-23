@@ -35,6 +35,8 @@ use Illuminate\Validation\Validator;
 
 class StoreExamenRequest extends FormRequest
 {
+    private const ZONA_HORARIA_EXAMENES = 'America/La_Paz';
+
     /**
      * Solo el docente responsable del curso puede crearle exámenes, y solo
      * mientras el curso siga en curso: el rol lo exige el middleware `docente`
@@ -107,7 +109,9 @@ class StoreExamenRequest extends FormRequest
                 return;
             }
 
-            $ahora = now();
+            // El formulario recibe la hora civil de Bolivia, aunque PHP o
+            // APP_TIMEZONE estén configurados en UTC.
+            $ahora = now(self::ZONA_HORARIA_EXAMENES);
 
             if ($fecha->lt($ahora->copy()->startOfDay())) {
                 $validator->errors()->add('fecha', 'Ingrese una fecha valida.');
@@ -185,7 +189,7 @@ class StoreExamenRequest extends FormRequest
             return null;
         }
 
-        $fecha = Carbon::createFromFormat('!d/m/Y', $texto);
+        $fecha = Carbon::createFromFormat('!d/m/Y', $texto, self::ZONA_HORARIA_EXAMENES);
 
         // El round-trip descarta fechas como 31/02, que createFromFormat corre
         // a marzo.
