@@ -1,0 +1,321 @@
+<?php
+
+/**
+ * @file    AsociarCursosInvitacionService.php
+ *
+ * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
+ *
+ * @updated 2026-11-23
+ *
+ * Acepta o rechaza invitaciones a exámenes compartidos (HU 132).
+ * Al aceptar, asocia los cursos e inscribe estudiantes en una transacción.
+ * Las reglas y materiales se comparten desde el examen, sin copiarlos.
+ *
+ * @changelog
+ * - [Valery D. Ortuno P] Respuesta y asociación de cursos en un paso.
+ */
+
+namespace App\Services\Invitacion;
+
+use App\Enums\CursoEstado;
+use App\Enums\EstadoEstudianteExamen;
+use App\Enums\InvitacionEstado;
+use App\Enums\TipoExamen;
+use App\Livewire\Monitoreo\MonitorEnVivo;
+use App\Models\InvitacionExamenCompartido;
+use App\Models\Usuario;
+use App\Services\Notificacion\NotificacionService;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class AsociarCursosInvitacionService
+{
+    public const MENSAJE_SIN_CURSOS = 'Elige al menos uno de tus cursos.';
+
+    public const MENSAJE_CURSO_INVALIDO = 'Elige solo tus cursos activos.';
+
+    public const MENSAJE_NO_EXISTE = 'La invitacion ya no existe.';
+
+    public const MENSAJE_NO_PENDIENTE = 'Esta invitacion ya fue respondida.';
+
+
+    public const MENSAJE_ARCHIVADO = 'El examen esta en un curso archivado y ya no se puede modificar.';
+
+    public function __construct(
+        private readonly NotificacionService $notificaciones,
+    ) {}
+
+    /**
+     * Invitaciones pendientes del docente para la pantalla "Aceptar
+     * invitacion", en una sola consulta. Al aceptar se eligen los cursos en el
+     * mismo paso, asi que no quedan aceptadas sin curso por asociar.
+     *
+     * @return list<array{id: int, estado: string, examen: string, fecha_examen: ?string, curso: ?string, invitador: string, enviada_en: ?string}>
+     */
+    public function listar(Usuario $docente): array
+    {
+        $idDocente = (int) $docente->id_usuario;
+
+        return DB::table('invitacion_examen_compartido as i')
+            ->join('examen as e', 'e.id_examen', '=', 'i.id_examen')
+            ->leftJoin('tipo_examen as t', 't.id_tipo_examen', '=', 'e.tipo_examen')
+            ->join('usuario as u', 'u.id_usuario', '=', 'i.id_docente_invitador')
+            ->where('i.id_docente_invitado', $idDocente)
+            ->where('i.estado', InvitacionEstado::Pendiente->value)
+            ->orderByDesc('i.created_at')
+            ->selectRaw(
+                'i.id_invitacion, i.estado, i.created_at, e.id_examen, e.nombre_examen, e.fecha, e.hora_inicio,'
+                .' t.nombre_tipo_examen, u.nombre_usuario, u.apellido,'
+                .' (select c.nombre_curso from examen_curso ec join curso c on c.id_curso = ec.id_curso'
+                .' where ec.id_examen = e.id_examen and c.sis_doc = i.id_docente_invitador order by c.nombre_curso limit 1) as curso'
+            )
+            ->get()
+            ->map(fn (object $fila): array => [
+                'id' => (int) $fila->id_invitacion,
+                'estado' => (string) $fila->estado,
+                'examen' => (string) ($fila->nombre_examen
+                    ?? TipoExamen::etiquetaDe($fila->nombre_tipo_examen)
+                    ?? 'Examen #'.$fila->id_examen),
+                'fecha_examen' => $fila->fecha
+                    ? Carbon::parse($fila->fecha)->format('d/m/Y').($fila->hora_inicio ? ' '.substr((string) $fila->hora_inicio, 0, 5) : '')
+                    : null,
+                'curso' => $fila->curso,
+                'invitador' => trim($fila->nombre_usuario.' '.$fila->apellido),
+                'enviada_en' => $fila->created_at ? Carbon::parse($fila->created_at)->format('d/m/Y') : null,
+            ])
+            ->all();
+    }
+
+    /**
+     * Cursos activos propios (no archivados ni finalizados).
+     *
+     * @return list<array{id: int, nombre: string}>
+     */
+    public function cursosDisponibles(Usuario $docente): array
+    {
+        return DB::table('curso')
+            ->where('sis_doc', $docente->id_usuario)
+            ->where('estado', CursoEstado::EnCurso->value)
+            ->orderBy('nombre_curso')
+            ->get(['id_curso', 'nombre_curso'])
+            ->map(fn (object $curso): array => ['id' => (int) $curso->id_curso, 'nombre' => (string) $curso->nombre_curso])
+            ->all();
+    }
+
+    /**
+     * Acepta la invitacion y asocia el examen a los cursos elegidos.
+     *
+     * @param  list<int>  $idsCursos
+     *
+     * @throws ValidationException
+     */
+    public function aceptar(Usuario $docente, int $idInvitacion, array $idsCursos): void
+    {
+        $idsCursos = $this->idsLimpios($idsCursos);
+
+        DB::transaction(function () use ($docente, $idInvitacion, $idsCursos): void {
+            $invitacion = $this->invitacionBloqueada($docente, $idInvitacion, $idsCursos);
+
+            if ($invitacion->estado !== InvitacionEstado::Pendiente->value) {
+                $this->rechazarCon('invitacion', self::MENSAJE_NO_PENDIENTE);
+            }
+
+            $this->exigirCursos($idsCursos, (int) $invitacion->cursos_validos);
+
+            DB::table('invitacion_examen_compartido')
+                ->where('id_invitacion', $idInvitacion)
+                ->update(['estado' => InvitacionEstado::Aceptada->value, 'updated_at' => now()]);
+
+            $idConfiguracion = $invitacion->config_propia !== null
+                ? (int) $invitacion->config_propia
+                : $this->crearConfiguracion((int) $invitacion->id_examen, (int) $docente->id_usuario);
+
+            $this->vincular((int) $invitacion->id_examen, $idConfiguracion, $idsCursos);
+
+            $this->notificaciones->notificarRespuestaInvitacion(
+                (new InvitacionExamenCompartido)->forceFill([
+                    'id_invitacion' => $idInvitacion,
+                    'id_docente_invitador' => (int) $invitacion->id_docente_invitador,
+                    'id_docente_invitado' => (int) $docente->id_usuario,
+                    'id_examen' => (int) $invitacion->id_examen,
+                ])
+            );
+
+            $this->olvidarMonitor((int) $invitacion->id_examen, (int) $docente->id_usuario);
+        });
+    }
+
+    /**
+     * Rechaza una invitacion pendiente y avisa a quien invito.
+     *
+     * @throws ValidationException
+     */
+    public function rechazar(Usuario $docente, int $idInvitacion): void
+    {
+        DB::transaction(function () use ($docente, $idInvitacion): void {
+            $invitacion = $this->invitacionBloqueada($docente, $idInvitacion);
+
+            if ($invitacion->estado !== InvitacionEstado::Pendiente->value) {
+                $this->rechazarCon('invitacion', self::MENSAJE_NO_PENDIENTE);
+            }
+
+            DB::table('invitacion_examen_compartido')
+                ->where('id_invitacion', $idInvitacion)
+                ->update(['estado' => InvitacionEstado::Rechazada->value, 'updated_at' => now()]);
+
+            $this->notificaciones->notificarRespuestaInvitacion(
+                (new InvitacionExamenCompartido)->forceFill([
+                    'id_invitacion' => $idInvitacion,
+                    'id_docente_invitador' => (int) $invitacion->id_docente_invitador,
+                    'id_docente_invitado' => (int) $docente->id_usuario,
+                    'id_examen' => (int) $invitacion->id_examen,
+                ])
+            );
+        });
+    }
+
+    /**
+     * La invitacion del docente, bloqueada, con lo necesario para responder en
+     * la misma consulta: su configuracion (si ya la tiene) y si el examen
+     * tiene un curso archivado.
+     *
+     * @throws ValidationException
+     */
+    /**
+     * @param  list<int>  $idsCursos  Cursos elegidos: cuantos son activos propios
+     *                                viaja en la misma consulta (`cursos_validos`).
+     */
+    private function invitacionBloqueada(Usuario $docente, int $idInvitacion, array $idsCursos = []): object
+    {
+        $cursosValidos = $idsCursos === []
+            ? '0'
+            : '(select count(*) from curso where id_curso in ('.implode(', ', array_fill(0, count($idsCursos), '?')).') and sis_doc = ? and estado = ?)';
+
+        $invitacion = DB::table('invitacion_examen_compartido as i')
+            ->where('i.id_invitacion', $idInvitacion)
+            ->where('i.id_docente_invitado', $docente->id_usuario)
+            ->selectRaw(
+                'i.id_invitacion, i.id_examen, i.id_docente_invitador, i.estado,'
+                .' (select id_configuracion_examen from configuracion_examen_docente where id_examen = i.id_examen and id_docente = i.id_docente_invitado) as config_propia,'
+                .' exists (select 1 from examen_curso ec join curso c on c.id_curso = ec.id_curso where ec.id_examen = i.id_examen and c.estado = ?) as archivado,'
+                .' '.$cursosValidos.' as cursos_validos',
+                array_merge(
+                    [CursoEstado::Archivado->value],
+                    $idsCursos === [] ? [] : [...$idsCursos, $docente->id_usuario, CursoEstado::EnCurso->value],
+                ),
+            )
+            ->lockForUpdate()
+            ->first();
+
+        if ($invitacion === null) {
+            $this->rechazarCon('invitacion', self::MENSAJE_NO_EXISTE);
+        }
+
+        if ((bool) $invitacion->archivado) {
+            $this->rechazarCon('invitacion', self::MENSAJE_ARCHIVADO);
+        }
+
+        return $invitacion;
+    }
+
+    /**
+     * Crea la configuracion del invitado: solo la fila, sin reglas ni
+     * materiales propios (el examen compartido usa los del examen).
+     */
+    private function crearConfiguracion(int $idExamen, int $idDocente): int
+    {
+        return (int) DB::table('configuracion_examen_docente')->insertGetId([
+            'id_examen' => $idExamen,
+            'id_docente' => $idDocente,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], 'id_configuracion_examen');
+    }
+
+    /**
+     * Pone el examen en los cursos que aun no lo tienen e inscribe a sus
+     * estudiantes con la configuracion del docente (los que ya estaban
+     * inscritos con ella no se repiten; un estudiante en dos de los cursos
+     * queda una sola vez, en el primero).
+     *
+     * @param  list<int>  $idsCursos
+     */
+    private function vincular(int $idExamen, int $idConfiguracion, array $idsCursos): void
+    {
+        DB::table('examen_curso')->insertUsing(
+            ['id_examen', 'id_curso'],
+            DB::table('curso as c')
+                ->whereIn('c.id_curso', $idsCursos)
+                ->whereNotExists(fn ($ya) => $ya->from('examen_curso as ec')
+                    ->where('ec.id_examen', $idExamen)
+                    ->whereColumn('ec.id_curso', 'c.id_curso')
+                    ->selectRaw('1'))
+                ->selectRaw('?, c.id_curso', [$idExamen]),
+        );
+
+        $pendientes = DB::table('estudiante_curso as ecur')
+            ->whereIn('ecur.id_curso', $idsCursos)
+            ->whereNotExists(fn ($ya) => $ya->from('estudiante_examen as ee')
+                ->where('ee.id_examen', $idExamen)
+                ->where('ee.id_configuracion_examen', $idConfiguracion)
+                ->whereColumn('ee.sis_estudiante', 'ecur.sis_estudiante')
+                ->selectRaw('1'))
+            ->groupBy('ecur.sis_estudiante')
+            ->selectRaw('ecur.sis_estudiante, min(ecur.id_curso) as id_curso');
+
+        DB::table('estudiante_examen')->insertUsing(
+            ['id_estudiante_examen', 'sis_estudiante', 'id_examen', 'id_curso', 'id_configuracion_examen', 'estado'],
+            DB::query()
+                ->fromSub($pendientes, 'x')
+                ->selectRaw(
+                    '(select coalesce(max(id_estudiante_examen), 0) from estudiante_examen)'
+                    .' + row_number() over (order by x.sis_estudiante), x.sis_estudiante, ?, x.id_curso, ?, ?',
+                    [$idExamen, $idConfiguracion, EstadoEstudianteExamen::Habilitado->value],
+                ),
+        );
+    }
+
+    /**
+     * Valida que los cursos sean activos y del docente.
+     *
+     * @param  list<int>  $idsCursos
+     *
+     * @throws ValidationException
+     */
+    /**
+     * @param  list<int>  $idsCursos
+     * @param  int  $validos  Cuantos son cursos activos propios (de la consulta del bloqueo).
+     */
+    private function exigirCursos(array $idsCursos, int $validos): void
+    {
+        if ($idsCursos === []) {
+            $this->rechazarCon('cursos', self::MENSAJE_SIN_CURSOS);
+        }
+
+        if ($validos !== count($idsCursos)) {
+            $this->rechazarCon('cursos', self::MENSAJE_CURSO_INVALIDO);
+        }
+    }
+
+    /**
+     * @param  list<mixed>  $ids
+     * @return list<int>
+     */
+    private function idsLimpios(array $ids): array
+    {
+        return collect($ids)->map(fn ($id): int => (int) $id)->filter(fn (int $id): bool => $id > 0)->unique()->values()->all();
+    }
+
+    private function olvidarMonitor(int $idExamen, int $idDocente): void
+    {
+        Cache::forget(MonitorEnVivo::CACHE_INFORME_PREFIJO.$idExamen.'.docente.'.$idDocente);
+    }
+
+    /** @throws ValidationException */
+    private function rechazarCon(string $campo, string $mensaje): never
+    {
+        throw ValidationException::withMessages([$campo => $mensaje]);
+    }
+}

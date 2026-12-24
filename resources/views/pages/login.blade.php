@@ -1,0 +1,113 @@
+{{--
+    @file    login.blade.php
+    @author  T1 - Tech One SRL
+    @created 2026-10-17
+    @updated 2026-10-17
+    @description Pantalla de inicio de sesión.
+    @updated 2026-11-07
+    @updated 2026-11-08
+    @updated 2026-12-05
+    @updated 2026-12-08
+    @author Alisson D. Alvarado <alvaradoalissondalet@gmail.com>
+    @changelog
+    - 2026-11-07  [Alisson D. Alvarado]  feat: identificar el acceso a crear cuenta.
+    - 2026-11-07  [Alisson D. Alvarado]  feat: conectar el inicio de sesión con el backend.
+    - 2026-11-08  [Valery D. Ortuno P]  fix: el acceso rápido llena el nombre de
+      usuario (Roberto, Patricia, Diego) y no el código SIS: el login busca por
+      nombre de usuario y con el SIS rechazaba las credenciales.
+    - 2026-12-05  [T1 - Tech One SRL]  fix: se quitan los accesos de prueba
+      (Roberto, Patricia, Diego) y su helper `rellenar`; se mostraban sin ningún
+      guard, así que en producción filtraban credenciales.
+    - 2026-12-08  [Valery D. Ortuno P]  fix: se quitan los "Accesos de prueba"
+      (Roberto, Patricia, Diego) para el despliegue.
+--}}
+@extends('layouts.guest')
+
+@section('title', 'Iniciar sesión')
+
+@section('brand')
+    @include('partials.marca-invitado', [
+        'titulo1' => 'Control de Ingreso',
+        'titulo2' => 'a Exámenes masivos',
+        'pie' => false,
+    ])
+@endsection
+
+@section('content')
+    <div class="w-full max-w-md rounded-base border border-default bg-neutral-primary-soft p-6 shadow-xs sm:p-8" x-data="{
+        nombreUsuario: '{{ old('nombreUsuario') }}',
+        password: '',
+        verPassword: false,
+        enviando: false,
+        error: '',
+        async ingresar() {
+            if (this.enviando) return;
+            this.enviando = true;
+            this.error = '';
+            try {
+                const respuesta = await fetch(@js(route('api.auth.login')), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+                    body: JSON.stringify({ nombreUsuario: this.nombreUsuario, contrasena: this.password })
+                });
+                const datos = await respuesta.json();
+                if (!respuesta.ok) {
+                    this.error = datos.mensaje || 'Introduce tu usuario y contraseña.';
+                    return;
+                }
+                window.location.assign(@js(route('inicio')));
+            } catch (error) {
+                this.error = 'No se pudo conectar con el servidor. Inténtalo nuevamente.';
+            } finally {
+                this.enviando = false;
+            }
+        }
+    }">
+        <h2 class="mb-6 text-center text-2xl font-semibold text-heading">Iniciar sesión</h2>
+
+        @if (session('status'))
+            <x-ui.alert type="success" title="Listo">
+                {{ session('status') }}
+            </x-ui.alert>
+        @endif
+
+        @if ($errors->any())
+            <x-ui.alert type="danger" title="Error">
+                {{ $errors->first() }}
+            </x-ui.alert>
+        @endif
+
+        <p x-cloak x-show="error" x-text="error" role="alert" class="mb-4 text-sm text-fg-danger-strong"></p>
+        <form method="POST" action="{{ route('login.store') }}" @submit.prevent="ingresar()">
+            @csrf
+
+            <div class="mb-4">
+                <x-ui.input name="nombreUsuario" label="CORREO O USUARIO" placeholder="correo o nombre.apellido"
+                            required autocomplete="username" x-model="nombreUsuario" />
+            </div>
+
+            <div class="mb-4 relative">
+                <x-ui.input name="password" label="CONTRASEÑA" type="password" placeholder="••••••••"
+                            required autocomplete="current-password" x-model="password" x-ref="pass" />
+                <button type="button"
+                        class="absolute end-3 top-9 text-body"
+                        @click="verPassword = !verPassword; $refs.pass.type = verPassword ? 'text' : 'password'">
+                    <span x-text="verPassword ? 'Ocultar' : 'Ver'"></span>
+                </button>
+            </div>
+
+            <div class="mb-4 flex flex-wrap items-center justify-end gap-3">
+                <a href="{{ route('password.recuperar') }}" class="text-sm font-semibold text-fg-brand">¿Olvidaste tu contraseña?</a>
+            </div>
+
+            <x-ui.button type="submit" class="w-full justify-center" x-bind:disabled="enviando">Entrar</x-ui.button>
+
+            <p class="mt-5 text-center text-sm text-body">
+                ¿Eres docente y no tienes cuenta?
+                <a href="{{ route('registro') }}" class="font-semibold text-fg-brand">Crear cuenta</a>
+            </p>
+        </form>
+
+    </div>
+@endsection

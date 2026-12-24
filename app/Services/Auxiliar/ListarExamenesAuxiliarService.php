@@ -1,0 +1,163 @@
+<?php
+
+/**
+ * @file    ListarExamenesAuxiliarService.php
+ *
+ * @author  Valery D. Ortuno P <valerydariana98@gmail.com>
+ *
+ * @updated 2026-11-30
+ *
+ * Lista exámenes accesibles al auxiliar con el formato de la vista compartida (HU 24).
+ *
+ * @changelog
+ * - [Valery D. Ortuno P] Listado compartido y filtro por curso.
+ * - [Alisson D. Alvarado] Permisos y filtrado de exámenes compartidos.
+ */
+
+namespace App\Services\Auxiliar;
+
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+class ListarExamenesAuxiliarService
+{
+    public const PROGRAMADO = 'Programado';
+
+    public const EN_CURSO = 'En curso';
+
+    public const FINALIZADO = 'Finalizado';
+
+    /**
+     * @param  int  $idAuxiliar  Auxiliar autenticado.
+     * @param  int|null  $idCurso  Solo los examenes de este curso (null = todos).
+     * @return list<array<string, mixed>> Proximos primero (del mas cercano) y
+     *                                    los finalizados al final.
+     */
+    public function ejecutar(int $idAuxiliar, ?int $idCurso = null): array
+    {
+        // Una fila por (examen, curso del examen), con la marca de si el
+        // auxiliar tiene ese curso activo.
+        $filas = DB::table('examen as e')
+            ->join('examen_curso as ec', 'ec.id_examen', '=', 'e.id_examen')
+            ->join('curso as c', 'c.id_curso', '=', 'ec.id_curso')
+            ->leftJoin('tipo_examen as t', 't.id_tipo_examen', '=', 'e.tipo_examen')
+            ->leftJoin('auxiliar_curso as ac', fn (JoinClause $union) => $union
+                ->on('ac.id_curso', '=', 'c.id_curso')
+                ->where('ac.id_auxiliar', '=', $idAuxiliar)
+                ->where('ac.estado', '=', AccesoAuxiliarService::ESTADO_ACTIVO))
+            ->whereIn('e.id_examen', $this->idsAsignados($idAuxiliar))
+            ->select([
+                'e.id_examen', 'e.fecha', 'e.hora_inicio', 'e.duracion', 'e.nombre_examen', 't.nombre_tipo_examen',
+                'c.id_curso', 'c.nombre_curso', 'ac.id_auxiliar as curso_asignado',
+            ])
+            ->selectRaw('(select count(*) from registro_asistencia ra where ra.id_examen = e.id_examen) as ingresados')
+            ->get();
+
+        if ($idCurso !== null) {
+            $conCurso = $filas->where('id_curso', $idCurso)->pluck('id_examen')->unique()->all();
+            $filas = $filas->whereIn('id_examen', $conCurso);
+        }
+
+        if ($filas->isEmpty()) {
+            return [];
+        }
+
+        $ambientes = DB::table('examen_ambiente as ea')
+            ->join('ambiente as a', 'a.id_ambiente', '=', 'ea.id_ambiente')
+            ->whereIn('ea.id_examen', $filas->pluck('id_examen')->unique()->values())
+            ->orderBy('a.nombre_ambiente')
+            ->get(['ea.id_examen', 'a.id_ambiente', 'a.nombre_ambiente'])
+            ->groupBy('id_examen');
+
+        $ahora = now();
+
+        return $filas->groupBy('id_examen')
+            ->map(fn (Collection $grupo): array => $this->examen($grupo, $ambientes->get($grupo->first()->id_examen, collect()), $ahora))
+            ->sortBy([['grupo', 'asc'], ['clave', 'asc']])
+            ->map(fn (array $examen): array => collect($examen)->except(['grupo', 'clave'])->all())
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Ids de los examenes asignados: los de sus cursos activos y los sueltos.
+     */
+    private function idsAsignados(int $idAuxiliar): Builder
+    {
+        $porCurso = DB::table('examen_curso as ec2')
+            ->join('auxiliar_curso as ac2', 'ac2.id_curso', '=', 'ec2.id_curso')
+            ->where('ac2.id_auxiliar', $idAuxiliar)
+            ->where('ac2.estado', AccesoAuxiliarService::ESTADO_ACTIVO)
+            ->select('ec2.id_examen');
+
+        return DB::table('auxiliar_examen')
+            ->where('id_auxiliar', $idAuxiliar)
+            ->where(fn (Builder $consulta) => $consulta
+                ->where('ver_ingreso', true)
+                ->orWhere('ver_monitor', true))
+            ->select('id_examen')
+            ->union($porCurso);
+    }
+
+    /**
+     * Un examen con el formato del listado del docente.
+     *
+     * @param  Collection<int, object>  $grupo  Filas del examen (una por curso).
+     * @param  Collection<int, object>  $ambientes
+     * @return array<string, mixed>
+     */
+    private function examen(Collection $grupo, Collection $ambientes, Carbon $ahora): array
+    {
+        $fila = $grupo->first();
+
+        $inicio = $fila->fecha && $fila->hora_inicio ? Carbon::parse(substr((string) $fila->fecha, 0, 10).' '.$fila->hora_inicio) : null;
+        $fin = $inicio && $fila->duracion ? $inicio->copy()->addMinutes((int) $fila->duracion) : null;
+
+        $estado = match (true) {
+            $inicio === null || $ahora->lt($inicio) => self::PROGRAMADO,
+            $fin === null || $ahora->lte($fin) => self::EN_CURSO,
+            default => self::FINALIZADO,
+        };
+
+        $cursos = $grupo->unique('id_curso')->sortBy('nombre_curso')
+            ->map(fn (object $curso): array => ['id' => (int) $curso->id_curso, 'nombre' => (string) $curso->nombre_curso])
+            ->values()->all();
+
+        // Como el docente ve sus cursos propios: el auxiliar ve los suyos, o
+        // todos si lo asignaron al examen suelto.
+        $asignados = $grupo->whereNotNull('curso_asignado')->pluck('nombre_curso')->unique()->sort()->values();
+
+        $tipo = trim((string) ($fila->nombre_examen ?? ''));
+        $tipo = $tipo === '' ? trim((string) $fila->nombre_tipo_examen) : $tipo;
+
+        return [
+            'id' => (int) $fila->id_examen,
+            // El auxiliar no es dueño ni anfitrion: sin etiquetas de compartido.
+            'es_propio' => true,
+            'es_anfitrion' => false,
+            'tipo' => $tipo === '' ? null : $tipo,
+            'fecha' => $fila->fecha === null ? null : substr((string) $fila->fecha, 0, 10),
+            'hora_inicio' => $inicio?->format('H:i'),
+            'hora_fin' => $fin?->format('H:i'),
+            'duracion' => $fila->duracion === null ? null : (int) $fila->duracion,
+            'cursos' => $cursos,
+            'curso' => ($asignados->isNotEmpty() ? $asignados : collect($cursos)->pluck('nombre'))->implode(', '),
+            'ingresados' => (int) $fila->ingresados,
+            'ambientes' => $ambientes->map(fn (object $ambiente): array => [
+                'id' => (int) $ambiente->id_ambiente,
+                'nombre' => (string) $ambiente->nombre_ambiente,
+            ])->values()->all(),
+            'estado' => $estado,
+            // Proximos primero (del mas cercano al mas lejano); los finalizados
+            // al final, del mas reciente al mas antiguo. Orden numerico: hay
+            // fechas viejas (1900) cuyo timestamp es negativo.
+            'grupo' => $estado === self::FINALIZADO ? 1 : 0,
+            'clave' => $estado === self::FINALIZADO
+                ? -($inicio?->timestamp ?? PHP_INT_MIN + 1)
+                : ($inicio?->timestamp ?? PHP_INT_MAX),
+        ];
+    }
+}

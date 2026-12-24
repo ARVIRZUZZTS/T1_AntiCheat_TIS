@@ -1,0 +1,101 @@
+<?php
+
+/**
+ * @file    ListarAuxiliaresDocenteService.php
+ *
+ * @author  OchoaCesar <cesareduardonick@gmail.com>
+ *
+ * Lista auxiliares y deriva su estado de las asignaciones activas.
+ *
+ * @changelog
+ * - [OchoaCesar] Listado y normalización de estado.
+ * - [Equipo T1] Estado derivado de asignaciones activas.
+ */
+
+namespace App\Services\Auxiliar;
+
+use App\Repositories\AuxiliarCursoRepository;
+use App\Support\NombreCurso;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+
+class ListarAuxiliaresDocenteService
+{
+    public function __construct(
+        private readonly AuxiliarCursoRepository $repositorio,
+    ) {}
+
+    /**
+     * Auxiliares del docente con el contrato de la fuente de la lista.
+     *
+     * @param  int  $idDocente  ID del usuario docente (`curso.sis_doc`).
+     * @return list<array{id: int, nombre: string, apellido: string, nombreCompleto: string, usuario: string, correo: string, carnet: string, codigoSis: string, curso: string, cursos: list<string>, examenes: list<string>, coordinador: bool, estado: string}>
+     */
+    public function ejecutar(int $idDocente): array
+    {
+        $asignaciones = $this->repositorio->asignacionesActivas($idDocente)
+            ->groupBy('id_auxiliar');
+        $asignacionesExamen = $this->repositorio->asignacionesExamen($idDocente)
+            ->groupBy('id_auxiliar');
+
+        return $this->repositorio->auxiliares()
+            ->map(function (object $auxiliar) use ($asignaciones, $asignacionesExamen): array {
+                $cursos = $asignaciones->get($auxiliar->id_usuario, collect())
+                    ->map(fn (object $asignacion): string => NombreCurso::conGestion(
+                        (string) $asignacion->nombre_curso,
+                        $asignacion->nombre_tipo_gestion !== null ? (string) $asignacion->nombre_tipo_gestion : null,
+                        $asignacion->anio !== null ? (int) $asignacion->anio : null,
+                    ))
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                $examenes = $asignacionesExamen->get($auxiliar->id_usuario, collect())
+                    ->unique('id_examen')
+                    ->map(fn (object $examen): string => $this->etiquetaExamen($examen))
+                    ->values()
+                    ->all();
+
+                $nombre = (string) ($auxiliar->nombre !== null && trim((string) $auxiliar->nombre) !== ''
+                    ? $auxiliar->nombre
+                    : $auxiliar->nombre_usuario);
+                $correo = trim((string) $auxiliar->correo);
+                $tipo = trim((string) ($auxiliar->tipo_auxiliar ?? ''));
+
+                return [
+                    'id' => (int) $auxiliar->id_usuario,
+                    'nombre' => $nombre,
+                    'apellido' => (string) $auxiliar->apellido,
+                    'nombreCompleto' => trim($nombre.' '.$auxiliar->apellido),
+                    // El usuario de acceso es el nombre de usuario generado.
+                    'usuario' => (string) $auxiliar->nombre_usuario,
+                    'correo' => $correo,
+                    'carnet' => trim((string) $auxiliar->carnet),
+                    'codigoSis' => (string) $auxiliar->cod_sis,
+                    'tipo' => $tipo === '' ? '' : Str::ucfirst($tipo),
+                    'curso' => implode(', ', $cursos),
+                    'cursos' => $cursos,
+                    'examenes' => $examenes,
+                    'coordinador' => (bool) $auxiliar->puede_crear_auxiliares,
+                    'estado' => ($cursos === [] && $examenes === []) ? 'INACTIVO' : 'ACTIVO',
+                ];
+            })
+            ->sortBy(fn (array $fila): string => ($fila['estado'] === 'INACTIVO' ? '1 ' : '0 ')
+                .mb_strtolower($fila['apellido']).' '.mb_strtolower($fila['nombre']))
+            ->values()
+            ->all();
+    }
+
+    /** Etiqueta corta de un examen asignado: "Examen parcial · 22/11/2026". */
+    private function etiquetaExamen(object $examen): string
+    {
+        $tipo = trim((string) ($examen->nombre_examen ?? ''));
+        $tipo = $tipo === '' ? trim((string) ($examen->nombre_tipo_examen ?? '')) : $tipo;
+        $tipo = $tipo === '' ? 'Examen' : ucfirst($tipo);
+        $fecha = $examen->fecha !== null
+            ? Carbon::parse($examen->fecha)->format('d/m/Y')
+            : 'sin fecha';
+
+        return $tipo.' · '.$fecha;
+    }
+}
